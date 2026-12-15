@@ -21,19 +21,13 @@ namespace CarMatch.Presentation
             Id = car.Id;
             body.sharedMaterial = color;
             onPressed = pressed;
-            Restore(car.Position);
+            transform.position = BoardView.World(car.Position);
         }
 
         public void OnPointerDown(PointerEventData eventData)
         {
             if (eventData.button == PointerEventData.InputButton.Left)
                 onPressed?.Invoke(Id);
-        }
-
-        internal void Restore(Cell cell)
-        {
-            transform.position = BoardView.World(cell);
-            visualRoot.SetLocalPositionAndRotation(Vector3.zero, Quaternion.identity);
         }
 
         internal IEnumerator Shake()
