@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "id": "level_04",
+  "order": 4,
+  "displayName": "Chain Reaction",
+  "width": 8,
+  "height": 8,
+  "holderCapacity": 7,
+  "walls": [
+    {"x": 0, "y": 2}, {"x": 2, "y": 2}, {"x": 3, "y": 2},
+    {"x": 4, "y": 2}, {"x": 5, "y": 2}, {"x": 7, "y": 2},
+    {"x": 0, "y": 3}, {"x": 2, "y": 3}, {"x": 3, "y": 3},
+    {"x": 4, "y": 3}, {"x": 5, "y": 3}, {"x": 7, "y": 3},
+    {"x": 3, "y": 4}, {"x": 4, "y": 4},
+    {"x": 1, "y": 5}, {"x": 3, "y": 5}, {"x": 4, "y": 5}, {"x": 6, "y": 5},
+    {"x": 1, "y": 6}, {"x": 3, "y": 6}, {"x": 4, "y": 6}, {"x": 6, "y": 6},
+    {"x": 1, "y": 7}, {"x": 3, "y": 7}, {"x": 4, "y": 7}, {"x": 6, "y": 7}
+  ],
+  "exits": [{"x": 3, "y": 0}],
+  "cars": [
+    {"id": 0, "color": "Red", "x": 1, "y": 2},
+    {"id": 1, "color": "Blue", "x": 6, "y": 2},
+    {"id": 2, "color": "Blue", "x": 1, "y": 3},
+    {"id": 3, "color": "Yellow", "x": 6, "y": 3},
+    {"id": 4, "color": "Green", "x": 1, "y": 4},
+    {"id": 5, "color": "Red", "x": 6, "y": 4},
+    {"id": 6, "color": "Yellow", "x": 0, "y": 5},
+    {"id": 7, "color": "Green", "x": 2, "y": 5},
+    {"id": 8, "color": "Red", "x": 5, "y": 5},
+    {"id": 9, "color": "Green", "x": 7, "y": 5},
+    {"id": 10, "color": "Blue", "x": 0, "y": 6},
+    {"id": 11, "color": "Red", "x": 2, "y": 6},
+    {"id": 12, "color": "Yellow", "x": 5, "y": 6},
+    {"id": 13, "color": "Red", "x": 7, "y": 6},
+    {"id": 14, "color": "Red", "x": 0, "y": 7},
+    {"id": 15, "color": "Blue", "x": 2, "y": 7},
+    {"id": 16, "color": "Blue", "x": 5, "y": 7},
+    {"id": 17, "color": "Blue", "x": 7, "y": 7}
+  ]
+}
