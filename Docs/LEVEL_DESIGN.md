@@ -10,6 +10,8 @@ Tạo 5 layout nguyên bản, không sao chép layout/art game gốc. Thông s�
 | 4 Chain Reaction | 8x8 / 18 / 4 | Quan hệ phụ thuộc sâu và cạnh tranh màu | Nhiều xe bị chặn, mở đường có chủ đích; ghi chuỗi thắng và thua |
 | 5 Traffic Master | 9x9 / 24 / 5 | Kết hợp lập kế hoạch đường và khay | Khó hơn màn 1 qua tự playtest; lựa chọn sai có ý nghĩa, lời giải đã kiểm chứng |
 
+L01/L02 ghi lời giải và số liệu vào `Docs/LEVEL_RESULTS.md` khi có dữ liệu. Khi C04 chưa tích hợp, đánh dấu chuỗi thủ công là chưa replay. Sau C04, replay cả màn 1–3 và 4–5. Mỗi lần bỏ xe chỉ mở thêm ô, nên kiểm tra vùng xe bị tường cách ly với mọi exit. Hai hoặc ba màu giữ tối đa bốn hoặc sáu xe sau match, vì vậy thử thua do đầy khay từ màn 3 với ít nhất bốn màu.
+
 Tường là ô bị chặn; lối đi đủ rộng về hình ảnh. Thông số có thể đổi sau playtest. Không thêm Garage vào 4/5 cho đến khi có đủ 5 màn P0 và bản sẵn sàng nộp. Nếu thêm, giữ layout dự phòng và kiểm chứng lại tất cả.
 
 ## Quy trình mỗi màn

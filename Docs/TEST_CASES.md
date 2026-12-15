@@ -1,6 +1,8 @@
 # Kế hoạch kiểm chứng
 
-Ban đầu: NOT RUN (chưa chạy). Ghi kết quả thật, môi trường và build/commit. Fixture test tách khỏi màn phát hành.
+Các ca dưới đây bắt đầu ở trạng thái NOT RUN. Build rỗng F02 chỉ kiểm chứng hạ tầng. QA ghi bằng chứng, môi trường và build/commit vào `Docs/QA_REPORT.md`. Tách fixture khỏi màn phát hành. Ghi tiền tố theo ngữ cảnh khi trùng mã, ví dụ luật R01, task R01 và test R01.
+
+Core phụ trách U01–U17 và U23–U26. Solver phụ trách U18–U22. QA kiểm tra tích hợp và tổng hợp P/W, phối hợp Art và Presentation cho nhóm A, Release cho test clone. Trước V03 và L02, QA chỉ chuẩn bị biểu mẫu.
 
 | ID | Tình huống | Kỳ vọng |
 |---|---|---|
@@ -26,6 +28,10 @@ Ban đầu: NOT RUN (chưa chạy). Ghi kết quả thật, môi trường và b
 | U20 | Ngân sách tìm kiếm rất nhỏ | LimitReached, không phải Unsolvable |
 | U21 | Replay kết quả Solver qua MoveResolver | Win, không có nước sai |
 | U22 | Cùng state qua các thứ tự hợp lệ khác nhau | Key cache tương đương nếu luật cho phép |
+| U23 | Hai exit ngắn bằng nhau, chạy lại cùng state | BFS trên, phải, dưới, trái, đường gồm start và exit, ID hợp lệ tăng dần |
+| U24 | JSON thiếu x, y hoặc car id so với cùng dữ liệu có giá trị 0 | Thiếu bị từ chối, giá trị 0 hợp lệ nếu thỏa các ràng buộc khác |
+| U25 | Khởi tạo fixture cô lập, fixture còn khay khi hết board, khay đầy đồng thời hết đường | Lần lượt Deadlock, ResidualHolder và HolderFull. Fixture bất thường tạo trực tiếp trong Domain |
+| U26 | Nước ghép ba và nước bị từ chối | Snapshot trước match giữ đủ ID, state cuối đã dồn. Nước sai giữ state và không có danh sách hiệu ứng |
 | P01 | Click nhanh/đúp khi resolving | Không lấy trùng hoặc tràn khay |
 | P02 | Click xe bị chặn | Lắc, khay/board không đổi |
 | P03 | Restart khi xe/match đang animation | State mới, bỏ callback cũ |
