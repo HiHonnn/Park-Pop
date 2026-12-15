@@ -1,0 +1,12 @@
+{
+    "name": "CarMatch.Solver",
+    "rootNamespace": "CarMatch.Solver",
+    "references": [
+        "CarMatch.Domain"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "overrideReferences": true,
+    "noEngineReferences": true
+}
