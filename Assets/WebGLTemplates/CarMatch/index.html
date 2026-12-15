@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{{ PRODUCT_NAME }}}</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body {
+      margin: 0;
+      background: #dce7df;
+      color: #29344a;
+      font: 600 15px system-ui, sans-serif;
+    }
+    main {
+      height: 100vh;
+      height: 100dvh;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: minmax(0, 1fr) auto;
+      background: inherit;
+    }
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      min-width: 0;
+      min-height: 0;
+      touch-action: none;
+      outline: none;
+    }
+    footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 12px;
+      background: #fffaf0;
+    }
+    button {
+      flex: none;
+      border: 0;
+      border-radius: 10px;
+      padding: 0 12px;
+      min-height: 44px;
+      background: #f9cd46;
+      color: inherit;
+      font: inherit;
+      cursor: pointer;
+    }
+    button:focus-visible { outline: 2px solid #29344a; }
+    button:active { background: #ecb526; }
+    button:disabled { background: #e1e5e6; cursor: default; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="unity-canvas" tabindex="0" aria-label="Car Match"></canvas>
+    <footer>
+      <span role="status">Đang tải…</span>
+      <button id="unity-fullscreen-button" type="button">Toàn màn hình</button>
+    </footer>
+  </main>
+  <script src="Build/{{{ LOADER_FILENAME }}}"></script>
+  <script>
+    const player = document.querySelector("main");
+    const canvas = document.querySelector("canvas");
+    const statusText = document.querySelector('[role="status"]');
+    const fullscreen = document.querySelector("button");
+
+    // Giữ cả nút thoát và canvas trong vùng toàn màn hình của trang hoặc iframe.
+    fullscreen.disabled = !document.fullscreenEnabled;
+    document.addEventListener("fullscreenchange", () => {
+      fullscreen.textContent = document.fullscreenElement ? "Thu nhỏ" : "Toàn màn hình";
+      canvas.focus();
+    });
+    fullscreen.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await player.requestFullscreen();
+        }
+      } catch (error) {
+        console.warn("Không thể đổi chế độ toàn màn hình", error);
+        fullscreen.textContent = "Thử lại";
+      }
+    });
+
+    async function startGame() {
+      try {
+        await createUnityInstance(canvas, {
+          dataUrl: "Build/{{{ DATA_FILENAME }}}",
+          frameworkUrl: "Build/{{{ FRAMEWORK_FILENAME }}}",
+          codeUrl: "Build/{{{ CODE_FILENAME }}}",
+#if USE_THREADS
+          workerUrl: "Build/{{{ WORKER_FILENAME }}}",
+#endif
+#if SYMBOLS_FILENAME
+          symbolsUrl: "Build/{{{ SYMBOLS_FILENAME }}}",
+#endif
+          streamingAssetsUrl: "StreamingAssets",
+          companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
+          productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+          productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
+        }, progress => {
+          statusText.textContent = "Đang tải " + Math.round(progress * 100) + "%";
+        });
+        statusText.textContent = "Car Match";
+      } catch (error) {
+        statusText.textContent = "Không tải được trò chơi";
+        console.error(error);
+      }
+    }
+    startGame();
+  </script>
+</body>
+</html>
