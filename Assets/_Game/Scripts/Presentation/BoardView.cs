@@ -24,6 +24,15 @@ namespace CarMatch.Presentation
 
         internal static Vector3 World(Cell cell) => new Vector3(cell.X, 0f, cell.Y);
         internal CarView GetCar(int id) => cars[id];
+        internal Color BodyColor(CarColor color) => bodyColors[(int)color].color;
+
+        internal void RemoveCar(int id)
+        {
+            CarView car = cars[id];
+            cars.Remove(id);
+            car.gameObject.SetActive(false);
+            Destroy(car.gameObject);
+        }
 
         internal void Build(LevelDefinition level, PuzzleState state)
         {
