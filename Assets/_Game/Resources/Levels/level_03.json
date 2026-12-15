@@ -1,0 +1,29 @@
+{
+  "schemaVersion": 1,
+  "id": "level_03",
+  "order": 3,
+  "displayName": "Traffic Jam",
+  "width": 7,
+  "height": 7,
+  "holderCapacity": 7,
+  "walls": [
+    {"x": 1, "y": 4}, {"x": 3, "y": 4}, {"x": 5, "y": 4},
+    {"x": 1, "y": 5}, {"x": 3, "y": 5}, {"x": 5, "y": 5},
+    {"x": 1, "y": 6}, {"x": 3, "y": 6}, {"x": 5, "y": 6}
+  ],
+  "exits": [{"x": 3, "y": 0}],
+  "cars": [
+    {"id": 0, "color": "Red", "x": 0, "y": 3},
+    {"id": 1, "color": "Blue", "x": 2, "y": 4},
+    {"id": 2, "color": "Green", "x": 4, "y": 4},
+    {"id": 3, "color": "Yellow", "x": 6, "y": 3},
+    {"id": 4, "color": "Blue", "x": 0, "y": 5},
+    {"id": 5, "color": "Red", "x": 2, "y": 5},
+    {"id": 6, "color": "Yellow", "x": 4, "y": 5},
+    {"id": 7, "color": "Green", "x": 6, "y": 5},
+    {"id": 8, "color": "Red", "x": 0, "y": 6},
+    {"id": 9, "color": "Green", "x": 2, "y": 6},
+    {"id": 10, "color": "Yellow", "x": 4, "y": 6},
+    {"id": 11, "color": "Blue", "x": 6, "y": 6}
+  ]
+}
