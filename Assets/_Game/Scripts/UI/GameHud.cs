@@ -18,6 +18,50 @@ namespace CarMatch.UI
         [SerializeField] private Text retryLabel;
         [SerializeField] private Button next;
 
+        private Canvas canvas;
+        private Text[] labels;
+        private float layoutScale = 1f;
+
+        private void Awake()
+        {
+            canvas = GetComponent<Canvas>();
+            labels = GetComponentsInChildren<Text>(true);
+        }
+
+        private void OnEnable() => Canvas.preWillRenderCanvases += FitLabels;
+        private void OnDisable() => Canvas.preWillRenderCanvases -= FitLabels;
+
+        private void FitLabels()
+        {
+            // CanvasScaler thu cả bàn theo chiều cao. Dùng phần ngang còn trống
+            // để chữ 24–27 đơn vị vẫn đạt khoảng 14 px trên màn hình thấp.
+            const float targetScale = 0.57f;
+            const float maxHeaderScale = 1.5f; // Chừa khoảng cách tới BoardArea và mép trên.
+            float available = ((RectTransform)transform).rect.width / 600f;
+            float scale = Mathf.Max(1f, Mathf.Min(targetScale / canvas.scaleFactor, available));
+            if (Mathf.Approximately(scale, layoutScale))
+                return;
+
+            header.transform.localScale = Vector3.one * Mathf.Min(scale, maxHeaderScale);
+            resultPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.8f);
+
+            // UGUI Text raster hóa theo Canvas, không theo scale của cha.
+            // Tăng gấp đôi độ phân giải nét chữ và giữ nguyên khung bố cục.
+            if ((scale > 1f) != (layoutScale > 1f))
+            {
+                float factor = scale > 1f ? 2f : 0.5f;
+                foreach (Text label in labels)
+                {
+                    label.rectTransform.sizeDelta *= factor;
+                    label.rectTransform.localScale /= factor;
+                    label.fontSize = Mathf.RoundToInt(label.fontSize * factor);
+                    label.resizeTextMaxSize = Mathf.RoundToInt(label.resizeTextMaxSize * factor);
+                    label.resizeTextMinSize = Mathf.RoundToInt(label.resizeTextMinSize * factor);
+                }
+            }
+            layoutScale = scale;
+        }
+
         internal void Bind(UnityAction onRestart, UnityAction onNext)
         {
             restart.onClick.AddListener(onRestart);
