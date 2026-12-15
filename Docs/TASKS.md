@@ -7,14 +7,14 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 | F01 | P0 | Coordinator | 1 | - | Chốt luật, duyệt API và prefab contract | DONE |
 | F02 | P0 | Release | 1 | - | Unity, Git ignore, initial commit, Web Support, build rỗng chạy browser | DONE |
 | C01 | P0 | Core | 1.5 | F01,F02 | DTO/domain definition, validate/load level, test schema U15–U17 và U24 | DONE |
-| C02 | P0 | Core | 2 | C01 | BFS, truy vết đường, test chặn/mở | READY |
+| C02 | P0 | Core | 2 | C01 | BFS, truy vết đường, test chặn/mở | DONE |
 | C03 | P0 | Core | 2 | C01 | Holder nhóm màu/ghép ba/capacity, test | READY |
 | C04 | P0 | Core | 2 | C02,C03 | Resolver nguyên tử, win/lose/deadlock, regression test | TODO |
-| V01 | P0 | Presentation | 1 | F01,F02 | Một scene, camera, cube placeholder, HUD | READY |
+| V01 | P0 | Presentation | 1 | F01,F02 | Một scene, camera, cube placeholder, HUD | DONE |
 | A01 | P0 | Art | 1 | F01,F02 | Tạo CarVisual, Road/Wall/Holder/Exit tối giản và palette bằng code Editor; dùng primitive nếu chưa đủ đẹp | DONE |
-| V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | TODO |
+| V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | READY |
 | V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | TODO |
-| L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | READY |
+| L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | DONE |
 | L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | TODO |
 | R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | TODO |
 | S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | TODO |
@@ -28,6 +28,16 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
+
+## Tích hợp C02, L01 và V01 · 15/12/2026
+
+- Từ `1228e6a` trên `develop`, đã tích hợp C02 (`f79ed68`) tại `d47a392`, L01 (`3d684ab`) tại `854a614` và V01 (`2cfd594`) tại `af83f99`. Dùng SHA bàn giao sau commit tài liệu để bắt đầu đợt 3.
+- Unity 6000.3.10f1 chạy EditMode trên checkout chính tại `af83f99` đạt 110/110 ca, gồm 4 Foundation, 83 Validator, 5 Repository và 18 Pathfinder. Không bỏ qua ca nào. Bằng chứng cục bộ trong `Builds/Integration/af83f99/EditMode.xml` và `EditMode.log`.
+- Nạp ba JSON bằng LoadFromJson với assembly vừa biên dịch trên checkout chính. GetLegalMoves và FindExitPath nhất quán trên 4.672 cấu hình xe còn trên bàn, tổng cộng 27.072 truy vấn. Đây là các tập con của xe từng màn, có cả cấu hình chưa chắc đạt được khi chơi. Kết quả trong `Builds/Integration/af83f99/Paths.txt`.
+- Kiểm tra thêm bằng Unity batch trên bản sao Assets, Packages và ProjectSettings từ `af83f99` với script kiểm tra riêng. LevelRepository.LoadAll nạp đủ ba màn theo thứ tự. Mở Gameplay.unity, duyệt 144 đối tượng, không thiếu script hoặc prefab. Đã kiểm tra camera và tham chiếu vùng bàn, HUD, 15 CarRoot và 7 ô khay. Xem `Builds/Integration/af83f99/Probe.log` và `Wave2Probe.cs.txt`. Chưa kiểm tra Game View trực tiếp.
+- Cả 34 lượt trong bốn chuỗi [L01](LEVEL_RESULTS.md) đều có đường ra. Sau sáu lượt đầu màn 3, các ID hợp lệ là 6, 7, 8, 9. Chỉ xét đường đi với khay rỗng. Sau C04, replay từ state mới từng chuỗi để xác nhận ghép, thắng và thua, nhất là chọn 8 hoặc 7 ở lượt thứ bảy.
+- V01 hoàn thành phạm vi scene tạm. Chủ dự án cần kiểm tra Game View dọc và ngang tại checkout chính. HUD và nút Chơi lại còn tạm. Release cần cập nhật danh sách build từ SampleScene sang `Assets/_Game/Scenes/Gameplay.unity` trước khi thử Web. Chưa chạy Web cho scene này.
+- [C03 và V02](THREADS.md) có thể giao song song. C04 chờ C03. Sau C04, L02 đủ điều kiện và V03 còn cần V02. R01 chờ V03. Q01 thực thi cần V03 và L02.
 
 ## Tích hợp C01 và A01 · 15/12/2026
 

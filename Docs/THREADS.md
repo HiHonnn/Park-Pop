@@ -27,7 +27,55 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Đợt sau tích hợp C01 và A01
+## Đợt 3 · C03 và V02 song song
+
+Hai task dùng chung SHA bàn giao do Coordinator gửi sau khi tích hợp C02, L01, V01 và cập nhật tài liệu trên `develop`. Commit `af83f99` là mốc kiểm thử trước khi cập nhật tài liệu. Không lấy nhánh C02 hay V01 cũ làm gốc. Chỉ chạy lệnh trong worktree của mình, sau khi đóng Unity ở đó và kiểm tra `git status -sb` sạch. Nếu có thay đổi hoặc nhánh đích đã tồn tại, giữ nguyên và báo Coordinator.
+
+Trong PowerShell, thay `<SHA>` bằng SHA đầy đủ trong bàn giao. Mỗi thread chỉ dùng khối lệnh tương ứng. Sau khi chuyển nhánh, HEAD phải khớp SHA và working tree phải sạch.
+
+### 02 · C03 · Quy tắc khay
+
+```powershell
+Set-Location -LiteralPath 'E:\VNGGAME\CarMatch-CoreGameplay'
+git status -sb
+git switch -c core/c03 '<SHA>'
+git rev-parse HEAD
+git status -sb
+```
+
+```text
+Bạn phụ trách Core Gameplay. Chỉ làm C03 trên core/c03 từ SHA bàn giao đợt 3. Kiểm tra và báo worktree, branch, HEAD, git status trước khi sửa. Đọc AGENTS.md, START_HERE.md và GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, TEST_CASES, LEVEL_RESULTS trong Docs.
+
+Chỉ ghi Assets/_Game/Scripts/Domain/ và Assets/_Game/Tests/EditMode/Domain/ cùng .meta của C03. Triển khai HolderRules.Insert và HolderResult đúng mục 3 API v1. Đầu vào là khay còn chỗ và ID mới. Chèn ngay sau xe cuối cùng màu hoặc cuối khay với màu mới. Trả ba snapshot chỉ đọc HolderAfterInsert, MatchedCarIds, HolderAfterMatch. Giữ thứ tự ID trong khay, không sửa dữ liệu đầu vào. Domain thuần C#, không phụ thuộc Unity hoặc hệ thống file.
+
+Viết EditMode cho U07, U08, phần khay của U09, U10 và tính bất biến. Thử ID thưa, khay rỗng, nhóm ở giữa và snapshot trước khi dồn. Tạo fixture riêng theo màn 3. Từ [0,5,1,4,2,3], chọn 8 phải ghép [0,5,8] còn [1,4,2,3]. Từ cùng khay ban đầu, chọn 7 phải còn [0,5,1,4,2,7,3] và không ghép. Chưa xét thắng/thua, chưa làm C04.
+
+Chạy toàn bộ EditMode ở worktree Core, báo XML, số ca và giới hạn. Commit riêng C03, báo diff, SHA và dòng nhật ký AI theo AGENTS.md. Không sửa tài liệu chung, không merge, không push. Dừng chờ Coordinator.
+```
+
+### 03 · V02 · Dựng bàn và chọn xe
+
+```powershell
+Set-Location -LiteralPath 'E:\VNGGAME\CarMatch-Presentation'
+git status -sb
+git switch -c presentation/v02 '<SHA>'
+git rev-parse HEAD
+git status -sb
+```
+
+```text
+Bạn phụ trách Presentation & UI. Chỉ làm V02 trên presentation/v02 từ SHA bàn giao đợt 3. Kiểm tra và báo worktree, branch, HEAD, git status trước khi sửa. Đọc AGENTS.md, START_HERE.md và GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, TEST_CASES, ART_DIRECTION, ASSET_PIPELINE trong Docs.
+
+Chỉ ghi trong Assets/_Game/ ở Scripts/Application/, Scripts/Presentation/, Scripts/UI/, Scenes/ và Prefabs/ trừ Prefabs/Art/, kèm .meta. Giữ scene Gameplay và GUID hiện có. Dựng bàn, tường, lối ra, xe theo LevelDefinition và PuzzleState với fixture tách khỏi Resources phát hành. Căn camera theo kích thước bàn và vùng HUD/khay. Dùng quy ước (x,0,y), ánh xạ theo ID xe. Giữ placeholder và hợp đồng CarRoot/VisualRoot/CarVisual/Body.
+
+Dùng Input System, raycast vào collider chọn xe, bỏ click trên UI. Gọi Pathfinder.FindExitPath của C02. Xe bị chặn lắc nhẹ rồi về đúng vị trí. Xe hợp lệ đi theo các waypoint đến exit. Ngăn thao tác chồng trong lúc diễn hoạt. Cho phép lặp lại kiểm tra với fixture mới. Không viết lại BFS, tự quyết định kết quả nước đi, tích hợp khay, triển khai V03/A02 hoặc thay đổi Domain, Data, JSON phát hành, Art, Packages, ProjectSettings.
+
+Kiểm tra compile, mở lại scene, click đúng xe, bỏ click UI, chặn/lắc, rẽ và đến exit, click đúp, resize dọc và ngang. Báo riêng phần đã thử thật và phần chờ Game View, kèm bằng chứng và cách tái hiện. Commit riêng V02, báo diff, SHA và dòng nhật ký AI theo AGENTS.md. Không merge, không push. Dừng chờ Coordinator.
+```
+
+Sau C03, Core chờ tích hợp để nhận C04. C04 replay bốn chuỗi trong [LEVEL_RESULTS.md](LEVEL_RESULTS.md). V03 cần V02 và C04. Release phụ trách đưa `Assets/_Game/Scenes/Gameplay.unity` vào danh sách scene build trước khi thử Web. R01 chờ V03 và L01.
+
+## Đợt 2 đã tích hợp · C02, L01 và V01
 
 Ba prompt dưới đây có thể giao song song. Dùng **cùng SHA bàn giao trên develop** cho cả ba. Mốc `7a1c0bf` là commit merge A01, còn SHA bàn giao lấy bằng `git rev-parse develop` sau khi đã cập nhật tài liệu. Không bắt đầu từ nhánh cũ chỉ có C01 hoặc A01. Nếu dùng lại thư mục Core khi nó sạch, tạo branch mới từ develop ngay trong worktree Core. Không checkout chính nhánh develop ở worktree thứ hai.
 
