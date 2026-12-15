@@ -17,7 +17,7 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 | Thread | Task | Trong Assets/_Game | Ngoài Assets/_Game |
 |---|---|---|---|
 | 00 Coordinator | F01, tích hợp tài liệu | — | START_HERE.md, AI_LOG.md, Docs/*.md trừ nhật ký màn và báo cáo QA. AGENTS.md chỉ đổi khi chủ dự án yêu cầu |
-| 01 Release | F02, R01–R03 | — | .gitignore, Packages/, ProjectSettings/, README.md, Builds/ cục bộ. Phối hợp trước khi sửa cấu hình |
+| 01 Release | F02, R01–R03 | — | .gitignore, Packages/, ProjectSettings/, README.md, Builds/ cục bộ. Riêng W03 đã bao gồm Assets/WebGLTemplates/CarMatch/ và .meta liên quan. Phối hợp trước khi sửa cấu hình |
 | 02 Core Gameplay | C01–C04 | Scripts/Domain/, Scripts/Data/, Tests/EditMode/Domain/, Tests/EditMode/Data/ | — |
 | 03 Presentation & UI | V01–V03, Q02, tích hợp A02 | Scripts/Application/, Scripts/Presentation/, Scripts/UI/, Scenes/, Prefabs/ trừ Prefabs/Art/ | — |
 | 04 Level Design | L01–L02 | Resources/Levels/*.json | Docs/LEVEL_RESULTS.md |
@@ -27,7 +27,37 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Đợt 6 · Bàn giao sau tích hợp V03, L02 và S01
+## Kiểm tra Web sau tích hợp đợt 6 · 16/12/2026
+
+Dùng SHA đầy đủ của commit tài liệu bàn giao trên `develop` ngay sau `6581a91` thay cho `<SHA>`. Mã game, asset và cấu hình tại hai commit phải giống nhau. Không lấy HEAD riêng của Release hoặc QA làm nguồn build. Giữ các worktree hiện có và bằng chứng cũ.
+
+### 01 · R01 · Release kiểm tra Web có CarVisual và font mới
+
+```text
+Chỉ kiểm tra lại Web sau tích hợp đợt 6. Dùng E:\VNGGAME\CarMatch-Release, giữ nguyên release/r01 và các worktree khác. SHA nguồn bắt buộc là <SHA>. Đọc AGENTS.md, Docs/THREADS.md, TASKS.md, TEST_CASES.md, ART_DIRECTION.md và ASSET_PIPELINE.md từ SHA này qua git show. Kiểm tra git status -sb, xác nhận 6a910ee, 8aeb2a3, b3f1de4 và b518532 đều là tổ tiên của SHA nguồn. Dừng nếu không đúng. Không tự merge, switch, sửa cấu hình, push hoặc deploy.
+
+Dùng git archive từ đúng SHA nguồn, không build từ thư mục làm việc cũ. Dùng hướng dẫn Builds/R01/W03/REPRO.md với SHA mới và thư mục kết quả mới trong Builds/R01/. Kiểm tra bản xuất có Gameplay là scene duy nhất bật, template PROJECT:CarMatch, prefab CarVisual và CarMatchRound.ttf gắn vào bảy nhãn. Chạy EditMode, build Unity Web 6000.3.10f1, phục vụ HTTP cục bộ, kiểm tra Brotli, MIME, WASM và năm JSON.
+
+Kiểm tra W01–W03 và A05 trên Chrome, Edge. Chụp rõ HUD, “Màn tiếp”, “Chơi lại”, thông báo thắng, thua, kết thúc màn 5. Kiểm tra “Thử lại” nếu có thể tái hiện an toàn, ghi rõ phần chưa thử. Phân biệt nút của Unity với chữ trên thanh HTML. Thử đủ năm màu xe, rẽ, lắc, vào khay, ghép, restart giữa animation, 69 lượt thắng và bảy lượt thua màn 3. Đo khay phù hợp với hình ảnh mới. Thử 360×640, 500×800, ngang, iframe, vào và thoát fullscreen, click biên và UI. Không ép CSS. Đối chiếu log shader và WebGL với lần W03, báo tác động nếu có.
+
+Gửi SHA, đường dẫn build, URL cục bộ, lệnh tái hiện, XML, ảnh, log và kết quả từng ca cho Coordinator, để QA đối chiếu. Không phát hành, không mở R02. Dừng sau báo cáo.
+```
+
+### 06 · Q01 · QA đối chiếu sau khi Release có bản Web
+
+```text
+Đối chiếu hồi quy Web cho SHA <SHA> khi Release có bản chạy đúng SHA. Dùng E:\VNGGAME\CarMatch-QA trên qa/q01, giữ nguyên thay đổi cấu hình riêng. Không tự merge, switch, reset hoặc clean. Đọc AGENTS.md, Docs/THREADS.md, TASKS.md, TEST_CASES.md và LEVEL_RESULTS.md từ SHA bàn giao. Chỉ sửa Docs/QA_REPORT.md. Kiểm tra file này chưa đổi giữa HEAD và SHA được giao trước khi cập nhật. Nếu có diff hoặc thay đổi chưa rõ nguồn, dừng báo Coordinator.
+
+Ghi tách ba bản gồm 64decca có hai lỗi, 6a910ee đã sửa resize và SHA kết hợp có CarVisual, CarMatchRound. Xác nhận ảnh và kết quả thực tế của W01–W03, P05, A05. Chơi thử bản local khi có URL, đối chiếu chữ có dấu, màu xe, khay, resize, iframe, fullscreen, luồng thắng/thua và restart. Ghi rõ phần tự kiểm tra, phần do Release cung cấp, bằng chứng từ thiết bị thật và phần còn thiếu. Bản cục bộ chưa chứng minh host công khai. Báo lỗi kèm bước tái hiện, ưu tiên và SHA. Không tự sửa game.
+
+Chỉ stage tường minh Docs/QA_REPORT.md, kiểm tra git diff --cached --name-only, commit riêng báo cáo, gửi SHA và đường dẫn bằng chứng. Không đưa cấu hình Unity vào commit, không push hoặc mở task khác.
+```
+
+### Điều phối sau đợt 6
+
+Presentation chờ phản hồi Web A05 trước khi chốt A02. Solver dừng tại S02. Q02, E01 và R02 đủ dependency theo bảng, chưa tự triển khai. Ưu tiên xác nhận bản Web hiện tại trước khi thay đổi giao diện hoặc phát hành. E01 là P2. Không công khai repo hoặc deploy trong lượt kiểm tra này.
+
+## Lịch sử đợt 6 · Bàn giao sau tích hợp V03, L02 và S01
 
 Dùng cùng SHA đầy đủ của commit chốt tài liệu trên `develop` sau lần tích hợp `2459386`. Thay `<SHA>` trong từng prompt bằng SHA do Coordinator gửi. Kiểm tra `git merge-base --is-ancestor 2459386 <SHA>` trả mã 0. Dùng lại các worktree trên ổ E, chỉ Release cần tạo worktree mới. Đóng Unity tại worktree cần chuyển nhánh và xác nhận branch đích chưa tồn tại. Giữ nguyên thay đổi riêng của từng thread.
 
@@ -53,7 +83,7 @@ Chỉ ghi Assets/_Game/Editor/Solver/ và Assets/_Game/Tests/EditMode/Solver/ c�
 Mở rộng U21 để kiểm tra mọi màn do LoadAll trả về, xác nhận đủ năm màn phát hành. Chạy lại EditMode gồm U18–U22, thử menu, fixture lỗi và ngân sách nhỏ. Không sửa Domain, Solver runtime, JSON, scene, cấu hình hay tài liệu chung. Chưa làm E01. Commit riêng S02, báo SHA, XML, log menu, số liệu replay và dòng AI log. Không merge, không push, dừng chờ Coordinator.
 ```
 
-## Đợt 6 · R01 và A02
+## Lịch sử đợt 6 · R01 và A02
 
 Dùng SHA bàn giao đợt 6. Release kiểm tra gameplay năm màn với hình ảnh tại SHA này, phối hợp với Presentation thử lại sau khi có bản tích hợp A02.
 

@@ -16,18 +16,46 @@ DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review t
 | V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | DONE |
 | L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | DONE |
 | L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | DONE |
-| R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | READY |
+| R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | DONE |
 | S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | DONE |
-| S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | READY |
-| Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | READY |
-| A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | READY |
-| Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | TODO |
-| E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | TODO |
-| R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | TODO |
+| S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | DONE |
+| Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | DONE |
+| A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | RUNNING |
+| Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | READY |
+| E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | READY |
+| R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | READY |
 | R03 | P0 | Owner/Release | 1.5 | Q01,R02 | Có thể soạn sau Q01. Chốt README, AI log, credits và nộp sau khi có link R02 | TODO |
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
+
+## Tích hợp đợt 6 · 16/12/2026
+
+Từ `5dee3cbc79ede732207fe827c18267d2710b0733` trên `develop`, đã tích hợp bốn nhánh không xung đột. Đã đối chiếu cả 25 đường dẫn với từng commit nguồn. Giữ nguyên `main`. Dùng SHA của commit tài liệu ngay sau `6581a91` để [giao kiểm tra Web](THREADS.md).
+
+| Task | Commit nguồn | Merge | Kết quả |
+|---|---|---|---|
+| R01 | `release/r01` · `6a910ee` | `9baf97c` | DONE · Web MVP cục bộ và sửa resize đã đạt trên bản trước A02. Gameplay là scene duy nhất bật, template PROJECT:CarMatch. |
+| Q01 | `qa/q01` · `8aeb2a3` | `3b892b6` | DONE · đạt luồng năm màn, cố tình thua, chơi lại và fixture màn 6 trong RAM. [QA_REPORT](QA_REPORT.md) cần bổ sung bằng chứng Web khi có bản kết hợp. |
+| S02 | `solver/s02` · `b3f1de4` | `f7482b2` | DONE · Validate All Levels và Solve All Levels chỉ chạy trong Editor, dùng chung Domain và xác nhận replay qua MoveResolver. |
+| A02 | `presentation/a02` · `bc62592`, `b518532` | `6581a91` | RUNNING · CarVisual và font CarMatchRound đã tích hợp, chờ A05 trên Web có cả hai thay đổi. |
+
+### Kiểm chứng trên checkout chính
+
+- Unity 6000.3.10f1 tại `6581a914545bb950b7c8504a913cb030e4aeb0ae`. EditMode 161/161, gồm 12 ca PuzzleSolver và 6 ca SolverMenu. Năm lời giải replay thành công trong 69 lượt. Play Mode 6/6, không bỏ qua ca nào. P01–P05 dùng input ảo, gồm tám chuỗi 99 lượt, thua đầy khay màn 3–5, Retry, Next, kết thúc một lần, deadlock và resize. Màn 6 chỉ có trong fixture. Ảnh P05 ghi 1/1 vì nạp riêng dữ liệu màn 5 để kiểm tra bố cục.
+- Có 120 GUID riêng biệt. Chỉ đổi hai file ProjectSettings thuộc Release, không lấy thay đổi cấu hình cục bộ ở worktree Solver và QA. Không sửa API hoặc luật. Ba file sửa font khớp mã băm của bản đã thử. Không đưa A02TextProbe vào Git. Giữ bốn khoảng trắng cuối dòng của trường YAML trống do Unity ghi trong CarMatchRound.ttf.meta, đây là bốn cảnh báo duy nhất của git diff --check từ mốc trước đợt 6.
+- Bằng chứng cục bộ trong `Builds/Integration/6581a91/` gồm EditMode.xml, PlayMode.xml, log, Solver.txt, QA.txt và ảnh. Kết quả trên bản sao trước tích hợp ở `Builds/Integration/Review6Fix/`.
+
+### Hai lỗi giao diện và phần còn chờ
+
+1. **Resize Web đã đạt trên `6a910ee`.** Bản `64decca` tràn ngang ở 500×800. Sau khi sửa, 373 mẫu đo trên Chrome và Edge khớp vùng nhìn, gồm 360×640, 500×800, hai khung ngang, iframe và fullscreen. Đối chiếu 76/76 lượt khay mỗi trình duyệt từ Chrome-replay và Edge-full. Bản này vẫn dùng placeholder và font cũ. Xem `CarMatch-Release/Builds/R01/W03/R01-W03.md`.
+2. **Chữ tiếng Việt đã đạt trong Editor.** Bản `6a910ee` hiển thị “Màn tip” và “Chi li”. Bản sửa `b518532` nhúng font tự tạo cho bảy nhãn. Đã kiểm tra bảng ký tự với 17 mẫu UI và xem ảnh HUD, thắng, thua, hoàn thành trên bản sao. Chưa xác nhận chữ có dấu và hình ảnh xe trên trình duyệt của bản kết hợp.
+
+### Bàn giao
+
+Release kiểm tra Web từ SHA bàn giao, lưu bằng chứng riêng và đối chiếu W01–W03, A05 cùng các cảnh báo shader, INVALID_ENUM và INVALID_OPERATION của bản cũ. QA đối chiếu sau khi có bản Web. Chủ dự án kiểm tra thiết bị thật, thời gian và số lần thử, nhất là màn 1 so với màn 5. Chưa xác nhận host công khai.
+
+Q02, E01 và R02 đủ dependency theo bảng. READY chưa phải lệnh mở task. Ưu tiên xác nhận Web kết hợp trước khi chốt A02 hoặc phát hành. E01 là P2. R03 chờ R02.
 
 ## Tích hợp đợt 5 · 15/12/2026
 
