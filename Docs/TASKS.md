@@ -1,6 +1,6 @@
 # Danh sách task — 36 giờ làm việc của chủ dự án
 
-DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency để giao, TODO là chưa triển khai. RUNNING là đang thực hiện. Thời lượng là ước tính gồm review/tích hợp, không cộng thời gian AI chạy song song. Điều chỉnh theo thời gian còn lại. P0 trước, P1 Solver/polish sau, P2 tùy chọn. Không trì hoãn nộp vì P2.
+DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review trên nhánh task và đang chờ tích hợp vào `develop`. Chỉ giao task phụ thuộc từ SHA đã tích hợp. READY là đủ dependency để giao, TODO là chưa triển khai. RUNNING là đang thực hiện. Thời lượng là ước tính gồm review/tích hợp, không cộng thời gian AI chạy song song. Điều chỉnh theo thời gian còn lại. P0 trước, P1 Solver/polish sau, P2 tùy chọn. Không trì hoãn nộp vì P2.
 
 | ID | Ưu tiên | Thread | Giờ | Phụ thuộc | Sản phẩm / nghiệm thu | Trạng thái |
 |---|---|---|---:|---|---|---|
@@ -9,15 +9,15 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 | C01 | P0 | Core | 1.5 | F01,F02 | DTO/domain definition, validate/load level, test schema U15–U17 và U24 | DONE |
 | C02 | P0 | Core | 2 | C01 | BFS, truy vết đường, test chặn/mở | DONE |
 | C03 | P0 | Core | 2 | C01 | Holder nhóm màu/ghép ba/capacity, test | DONE |
-| C04 | P0 | Core | 2 | C02,C03 | Resolver nguyên tử, win/lose/deadlock, regression test | READY |
+| C04 | P0 | Core | 2 | C02,C03 | Resolver nguyên tử, win/lose/deadlock, regression test | DONE |
 | V01 | P0 | Presentation | 1 | F01,F02 | Một scene, camera, cube placeholder, HUD | DONE |
 | A01 | P0 | Art | 1 | F01,F02 | Tạo CarVisual, Road/Wall/Holder/Exit tối giản và palette bằng code Editor; dùng primitive nếu chưa đủ đẹp | DONE |
 | V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | DONE |
-| V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | TODO |
+| V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | READY |
 | L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | DONE |
-| L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | TODO |
+| L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | READY |
 | R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | TODO |
-| S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | TODO |
+| S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | READY |
 | S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | TODO |
 | Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | TODO |
 | A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | TODO |
@@ -28,6 +28,16 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
+
+## Nghiệm thu và tích hợp C04 · 15/12/2026
+
+- Đã tích hợp `core/c04` (`0e1a321`) vào `develop` từ `9cba9d9` tại `48f9e50`. Tám file mới gồm ba lớp Domain, một file test và bốn .meta. Cả 100 GUID đều duy nhất. Không đổi API v1, scene, cấu hình hay module khác. Domain chỉ tham chiếu netstandard.
+- Coordinator chạy lại Unity 6000.3.10f1 EditMode tại worktree Core. Đạt 143/143 ca, gồm đủ 121 ca trước và 22 ca MoveResolverTests. Bao phủ U06, U09–U14, U25, U26, ID thưa, khởi tạo lại, cờ kết thúc cũ, giữ nguyên state cha và snapshot, thứ tự ưu tiên khi khay đầy đồng thời hết đường.
+- Replay độc lập bằng LoadFromJson, CreateInitialState và TryApplyMove trên ba JSON thật. Các chuỗi [L01](LEVEL_RESULTS.md) lần lượt thắng sau 6, 9 và 12 lượt. Đỉnh khay sau ghép lần lượt là 2, 3 và 6 xe. Màn 3 lượt 7 chọn 8 ghép [0,5,8], còn [1,4,2,3] và tiếp tục Playing. Chọn 7 từ cùng sáu lượt đầu dẫn đến Lose/HolderFull với bảy xe trong khay và năm xe trên bàn.
+- Đã kiểm tra thêm 379 lần gọi thử các ID trên những trạng thái trước từng lượt, gồm ID lạ, xe bị chặn và xe đã lấy. Bằng chứng cục bộ ở `Builds/Integration/0e1a321/` gồm EditMode.xml, EditMode.log và Replay.txt. Bốn chuỗi replay là kiểm tra riêng ngoài bộ EditMode.
+- Sau merge, Unity 6000.3.10f1 chạy lại EditMode trên checkout chính tại `48f9e50` đạt 143/143, không bỏ qua ca nào, mã thoát 0. Đã replay lại 34 lượt và 379 lần gọi thử bằng assembly vừa biên dịch. Tên các ca đạt và kết quả replay khớp với worktree Core. Bằng chứng cục bộ trong `Builds/Integration/48f9e50/` gồm EditMode.xml, EditMode.log và Replay.txt.
+- C01–C04 đã hoàn tất ở tầng Domain. [V03, L02, S01](THREADS.md) đủ điều kiện chạy song song từ cùng SHA bàn giao sau commit tài liệu. Ưu tiên V03 và L02. V03 dùng ba màn hiện có trước khi tích hợp L02, sau đó kiểm tra lại luồng qua đủ năm màn. S02 chờ S01 và L02.
+- V02 còn dùng bàn thử. Chưa kiểm tra C04 với GameController, UI, animation, restart, next, Game View hoặc Web. P01–P05 trên gameplay thật chờ V03. Q01 thực thi chờ cả V03 và L02. R01 vẫn chờ V03.
 
 ## Tích hợp C03 và V02 · 15/12/2026
 
