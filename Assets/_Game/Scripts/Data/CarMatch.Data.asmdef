@@ -1,0 +1,11 @@
+{
+    "name": "CarMatch.Data",
+    "rootNamespace": "CarMatch.Data",
+    "references": [
+        "CarMatch.Domain"
+    ],
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ]
+}
