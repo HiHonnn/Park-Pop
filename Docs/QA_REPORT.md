@@ -1,6 +1,8 @@
 # Q01 · Báo cáo kiểm thử Car Match
 
-**QA · Cần Coordinator review** · `qa/q01` từ `develop` tại `5dee3cbc79ede732207fe827c18267d2710b0733` (V03, L02, S01). EditMode 157/157 và Play Mode 6/6 đạt ở Editor với input ảo. Chờ playtest của chủ dự án và kiểm tra Web.
+**Q01 · Hồi quy Web ngày 16/12/2026** · [Kết quả Web](#web-q01) trên `9c2d1c7` dựa trên bằng chứng Release. QA đã xác minh HTTP và đối chiếu kết quả. Lượt chơi độc lập của QA bị chặn.
+
+**Mốc Editor ban đầu** · `qa/q01` từ `develop` tại `5dee3cbc79ede732207fe827c18267d2710b0733` (V03, L02, S01). EditMode 157/157 và Play Mode 6/6 đạt với input ảo.
 
 ## Phạm vi và bằng chứng
 
@@ -44,7 +46,7 @@ QA đã đề nghị chủ dự án ghi thời gian từ lúc vào màn đến t
 | 4 | — / — | Tìm thứ tự mở hai nhánh | NOT RUN |
 | 5 | — / — | Dự tính nước tiếp theo và so với màn 1 | NOT RUN |
 
-Màn 1 có 6 xe, 2 màu và màn 5 có 24 xe, 5 màu. So sánh định lượng qua replay ở bảng dưới. Kết luận màn 5 khó hơn đối với người chơi vẫn chờ chủ dự án. Kiểm tra lại input và hình ảnh sau khi tích hợp A02 và trên bản Web tương ứng.
+Màn 1 có 6 xe, 2 màu và màn 5 có 24 xe, 5 màu. So sánh định lượng qua replay ở bảng dưới. Kết luận màn 5 khó hơn đối với người chơi vẫn chờ chủ dự án. Kết quả Web có CarVisual và font mới được ghi riêng ở phần hồi quy.
 
 ## P · Gameplay.unity trong Play Mode
 
@@ -57,7 +59,7 @@ QA nạp scene bằng `EditorSceneManager.LoadSceneAsyncInPlayMode`, dùng chu�
 | P03 | Màn 1 Restart khi 2 đang chạy, khi 0 trượt vào khay và lúc phóng to bộ ba cuối sau 0–5 | Mỗi lần khôi phục 6 xe, khay trống. Chờ qua hiệu ứng cũ, không hiện bảng Win cũ và nhận nước mới | PASS |
 | P04 | Tám chuỗi ở dưới, Retry sau ba lần thua và sau hoàn thành, Next sau các màn 1–4 | Mỗi kết quả chỉ bật panel một lần. Next ẩn khi thua và sau khi hoàn thành. Retry ở màn 5 trở lại đúng màn 5 | PASS |
 | P04 · Deadlock | Nạp fixture 3×3, tường kín hàng giữa, ba xe đỏ phía trên, exit dưới. Chưa chọn xe đã xét trạng thái, sau đó Retry | Lose/Deadlock ngay cả hai lần, mỗi lần bật bảng kết quả một lần | PASS |
-| P05 | RenderTexture 360×640 và 800×450, đổi khi xe 0 màn 5 trượt vào khay. Thử nút Restart, phủ UI tạm lên xe 0 màn 1, gỡ rồi click lại | Bảy ô, tâm xe, nút Restart nằm trong khung. UI chặn click lên xe, gỡ UI chọn được xe. Đổi kích thước giữa lúc trượt vẫn tiếp nhận nước kế tiếp | PASS RenderTexture, chờ thiết bị và Web |
+| P05 | RenderTexture 360×640 và 800×450, đổi khi xe 0 màn 5 trượt vào khay. Thử nút Restart, phủ UI tạm lên xe 0 màn 1, gỡ rồi click lại | Bảy ô, tâm xe, nút Restart nằm trong khung. UI chặn click lên xe, gỡ UI chọn được xe. Đổi kích thước giữa lúc trượt vẫn tiếp nhận nước kế tiếp | PASS RenderTexture, xem riêng P05 Web |
 
 ### Đối chiếu với LEVEL_RESULTS
 
@@ -76,7 +78,7 @@ Từ màn 1, chạy `P04_AllEightRoutesRetryNextAndCompleteOnce` theo thứ tự
 
 Màn 3 từ khay `[0,5,1,4,2,3]`, xe 8 ghép `[0,5,8]` còn `[1,4,2,3]` và tiếp tục Playing. Xe 7 đưa khay lên `[0,5,1,4,2,7,3]` và thua. Màn 5 chỉ hiện “Hoàn thành!” ở lần bật thứ tám, đúng thông báo vượt cả 5 màn, không có Next. Đếm lần panel hiện, không đo số lần gọi hàm nội bộ.
 
-Ảnh P05 đã xem gồm `level_01-360x640.png`, `level_01-800x450.png`, `level_05-360x640.png`, `level_05-800x450.png`. Bàn, HUD và khay không bị cắt ở hai tỷ lệ. P05 nạp riêng JSON màn 5 thành bộ một màn nên HUD trong hai ảnh đó ghi “Màn 1/1”. Luồng năm màn thật kiểm tra riêng ở P04. Chưa kiểm tra toàn bộ mép collider, kéo cửa sổ Game View, chuột vật lý, cảm ứng thiết bị hay fullscreen trình duyệt.
+Ảnh P05 đã xem gồm `level_01-360x640.png`, `level_01-800x450.png`, `level_05-360x640.png`, `level_05-800x450.png`. Bàn, HUD và khay không bị cắt ở hai tỷ lệ. P05 nạp riêng JSON màn 5 thành bộ một màn nên HUD trong hai ảnh đó ghi “Màn 1/1”. Luồng năm màn thật kiểm tra riêng ở P04. Lượt Editor này chưa kiểm tra toàn bộ mép collider, kéo cửa sổ Game View, chuột vật lý, cảm ứng thiết bị hay fullscreen trình duyệt.
 
 ### U17 và P04 · Màn 6 tách biệt
 
@@ -84,19 +86,19 @@ Màn 3 từ khay `[0,5,1,4,2,3]`, xe 8 ghép `[0,5,8]` còn `[1,4,2,3]` và ti�
 
 ## Ma trận truy vết
 
-Tiền tố ở đầu cột áp dụng cho mọi mã trong cột. Ví dụ **luật R01** quy định grid, **test R01** kiểm tra clone, **task R01** bàn giao Web MVP. Tương tự, test A01/A02 khác task A01/A02. Dấu — là không có ca trực tiếp. W02 kiểm tra luồng chơi, không chứng minh chi tiết thuật toán. Các biến thể bổ sung bên dưới giữ ID test gốc.
+Tiền tố ở đầu cột áp dụng cho mọi mã trong cột. Ví dụ **luật R01** quy định grid, **test R01** kiểm tra clone, **task R01** bàn giao Web MVP. Tương tự, test A01/A02 khác task A01/A02. Dấu — là không có ca trực tiếp. W02 kiểm tra luồng chơi, không chứng minh chi tiết thuật toán. E và P là hai lượt Editor ban đầu. W là quan sát giao diện Web qua bằng chứng Release, giới hạn ở các ca đã ghi trong phần hồi quy.
 
 | Luật | Nội dung cần quan sát | Test U | Test P | Test W | Test A | Đã kiểm tra ở |
 |---|---|---|---|---|---|---|
-| R01 | Một xe mỗi ô, tường, exit trống trên biên | U03, U05, U15, U16, U24 | P05 | W03 | A01, A04 | E, P |
-| R02 | BFS bốn hướng, đường hợp lệ, ID và thứ tự ổn định | U01–U06, U23 | P02, P05 | W02, W03 | A04 | E, P |
-| R03 | Chỉ lắc khi bị chặn, không đổi state | U03, U04, U06, U26 | P02 | W02 | A04 | E, P |
-| R04 | Lấy đúng một ID, chèn đúng nhóm, giữ thứ tự | U07, U14, U26 | P01, P04 | W02 | A01, A03, A04 | E, P |
-| R05 | Ghép đúng ba, dồn trái trước khi xét kết quả | U08–U11, U26 | P01, P03, P04 | W02 | A04 | E, P |
-| R06 | Win, HolderFull, ResidualHolder, Deadlock, Playing | U09–U13, U25, U18–U21 (hỗ trợ) | P04 | W02 | — | E, P |
-| R07 | Nguyên tử, khóa chọn, restart, Next và kết thúc | U06, U13, U14, U26 | P01–P05 | W01–W03 | A04, A05 | E, P |
+| R01 | Một xe mỗi ô, tường, exit trống trên biên | U03, U05, U15, U16, U24 | P05 | W03 | A01, A04 | E, P, W |
+| R02 | BFS bốn hướng, đường hợp lệ, ID và thứ tự ổn định | U01–U06, U23 | P02, P05 | W02, W03 | A04 | E, P, W |
+| R03 | Chỉ lắc khi bị chặn, không đổi state | U03, U04, U06, U26 | P02 | W02 | A04 | E, P, W |
+| R04 | Lấy đúng một ID, chèn đúng nhóm, giữ thứ tự | U07, U14, U26 | P01, P04 | W02 | A01, A03, A04 | E, P, W |
+| R05 | Ghép đúng ba, dồn trái trước khi xét kết quả | U08–U11, U26 | P01, P03, P04 | W02 | A04 | E, P, W |
+| R06 | Win, HolderFull, ResidualHolder, Deadlock, Playing | U09–U13, U25, U18–U21 (hỗ trợ) | P04 | W02 | — | E, P, W |
+| R07 | Nguyên tử, khóa chọn, restart, Next và kết thúc | U06, U13, U14, U26 | P01–P05 | W01–W03 | A04, A05 | E, P, W |
 | R08 | Tạo lại state, nạp theo order, mở rộng bằng dữ liệu | U14–U17, U24 | P03, P04 | W02 (bản riêng) | — | E, P |
-| R09 | Năm màn liền mạch, đúng phạm vi MVP | U17, U21 (hỗ trợ) | P04, P05 | W01–W03 | A03, A05 | E, P |
+| R09 | Năm màn liền mạch, đúng phạm vi MVP | U17, U21 (hỗ trợ) | P04, P05 | W01–W03 | A03, A05 | E, P, W |
 
 | Kiểm tra hỗ trợ | Liên hệ với luật | Giới hạn bằng chứng | Đã kiểm tra ở |
 |---|---|---|---|
@@ -130,25 +132,67 @@ Core phụ trách U01–U17 và U23–U26. Solver phụ trách U18–U22. Số t
 | U18 | S01 | Giải fixture có lời giải, ghi ngân sách và số state | Solvable và có chuỗi ID | PASS (3) |
 | U19 | S01 | Thử màn vô nghiệm và trạng thái kết thúc | Unsolvable sau khi hết nhánh, chuỗi rỗng | PASS (2) |
 | U20 | S01 | Giới hạn số state và thời gian trên cây còn nhánh chưa biết | LimitReached khi bị cắt, không cache nhánh chưa rõ là thua | PASS (7) |
-| U21 | S01 | Khởi tạo lại và replay lời giải Solver ở màn 1–3. Màn 4–5 chờ S02 | Tất cả hợp lệ và kết thúc Win | PASS (3) |
+| U21 | S01 | Khởi tạo lại và replay lời giải Solver ở màn 1–3. Lượt Editor ban đầu chưa gồm màn 4–5 | Tất cả hợp lệ và kết thúc Win | PASS (3) |
 | U22 | S01 | Đi hai thứ tự hợp lệ cùng tập ID còn lại và số xe khay từng màu, so khóa trong cùng màn | Solver ghi nhận cache hit cho hai đường tương đương trong cùng màn | PASS (1) |
 | U23 | C02 | Hai exit đồng khoảng cách, ID thưa. Lặp tìm đường và liệt kê nước | Duyệt trên, phải, dưới, trái. Path ổn định gồm hai đầu, ID hợp lệ tăng dần | PASS (5) |
 | U24 | C01 | So từng bản thiếu x, y, id xe với bản giá trị 0 hợp lệ | Phân biệt thiếu với 0, chỉ bản thiếu bị loại | PASS (6) |
 | U25 | C04 | Tạo màn cách ly, board rỗng còn khay, khay đầy kèm hết đường | Deadlock, ResidualHolder, ưu tiên HolderFull khi khay đầy | PASS (4) |
 | U26 | C04 | Ghi kết quả nước ghép và nước sai, so ID, đường, khay trước/sau ghép | Snapshot chèn đủ ID, state cuối đã dồn. Nước sai giữ ID yêu cầu và state, mọi danh sách hiệu ứng rỗng | PASS (2) |
 
-## W và clone · QA phối hợp Release
+<a id="web-q01"></a>
 
-QA đã liên hệ Release để phối hợp W01–W03. Dự kiến dùng bản R01 từ `64deccaa74debd09eb30b25c7e95a3ccc5b3b853` chỉ khác SHA gốc QA ở `ProjectSettings/EditorBuildSettings.asset`. Chưa nhận URL host và kết quả trình duyệt cho bản này. Chưa có kết quả cho URL public ở R02. Ghi mỗi lượt riêng theo build, URL, phiên bản trình duyệt, viewport và thiết bị.
+## Hồi quy Web cục bộ · 16/12/2026 · Q01
 
-Dùng trình duyệt có giao diện, hồ sơ sạch hoặc cửa sổ riêng tư. Ghi phiên bản thực tế, URL và build cho từng lượt. Thử bản host cục bộ khi có và lặp lại ở URL công khai của task R02. Cột Chrome và Edge là hai kết quả độc lập.
+**Bản kết hợp `9c2d1c70044cc5925ce1fac6994af005ebd4e557` đạt W01–W03, P05 và A05 trong phạm vi Release đã thử trên Chrome và Edge.** QA đã đối chiếu bằng chứng. Lượt chơi độc lập của QA là **BLOCKED**. Host công khai và thiết bị cảm ứng thực tế vẫn **NOT RUN**.
 
-| Test | Điều kiện và bước làm | Kỳ vọng / bằng chứng | Chrome | Edge |
-|---|---|---|---|---|
-| W01 | Web gameplay đã host. Mở URL khi chưa đăng nhập, xem Network, Console và tải lại | Vào được màn đầu, chọn xe được, không lỗi nghiêm trọng. Nếu nén Brotli, kiểm tra Content-Encoding br và Content-Type application/wasm cho .wasm.br | NOT RUN | NOT RUN |
-| W02 | Build đủ 5 màn. Dùng phiếu từng màn, thử chặn, click đúp, hai nhánh khay khi có thể, thua, restart giữa animation, Retry và Next đến cuối | Đúng thứ tự, trạng thái và kết quả như Play Mode, không kẹt input. Lưu chuỗi và video. Ghi bản 6 màn ở lượt riêng | NOT RUN | NOT RUN |
-| W03 | Resize khi nhúng dọc, chuyển ngang, vào/thoát fullscreen rồi click xe ở biên và UI | Board, bảy ô khay, panel không bị cắt, chọn đúng xe trước và sau đổi kích thước | NOT RUN | NOT RUN |
-| A05 | Web có art đã tích hợp. Xem đủ màu, shader, sprite khay và chạy một lượt ghép. Đối chiếu log build | Không hồng, mất texture hoặc lỗi shader làm hỏng hiển thị. Runtime không phụ thuộc UnityEditor | NOT RUN | NOT RUN |
+### Ai đã kiểm tra gì
+
+| Nguồn | Phạm vi và kết quả |
+|---|---|
+| QA trực tiếp · HTTP | PASS tại `http://127.0.0.1:8193/` lúc 02:12 GMT+7. GET index, loader, data, framework và WASM đều 200. SHA-256 của 5/5 phản hồi khớp file trong Web và `hashes.txt`. Ba file .br có Content-Encoding br, MIME lần lượt là application/octet-stream, application/javascript và application/wasm. Loader JS không nén. |
+| QA trực tiếp · chơi độc lập | **BLOCKED** khi mở `/embed.html` trong Chrome ẩn danh. Computer Use không xác minh được quyền truy cập URL nên đã dừng trước khi xác nhận gameplay. Không thử lại phiên này. Không tính lượt này vào kết quả chơi hoặc kết luận trang bị lỗi. |
+| Release trực tiếp | Build Unity 6000.3.10f1 từ git archive của SHA kết hợp. Chạy WebGL 2 trên Windows với hồ sơ riêng, viewport desktop DPR 1, không ép CSS, chuột tự động qua DevTools. Thu ảnh, log và CSV cho trang chính, iframe cùng nguồn, fullscreen và ca lỗi nạp riêng. |
+| QA đối chiếu | Kiểm tra XML, log build và HTTP, đối chiếu ảnh trước/sau, đếm lại bản ghi mạng, bố cục và cảnh báo. So ID trong `actions.ndjson` với [LEVEL_RESULTS](LEVEL_RESULTS.md), tính lại khay theo màu từ năm JSON tại SHA nguồn rồi so từng ô với cột Colors của `verification.csv`. Khớp 98 lượt trên mỗi trình duyệt. Đã kiểm tra đủ 92 đường dẫn ảnh trong `ANH.md` và xem các ảnh đại diện. |
+| Coordinator đối chiếu độc lập | `E:\VNGGAME\CarMatch\Builds\Integration\6581a91\Handoff\WebReview.txt` ghi cùng kết quả XML, hash, HTTP, bố cục, chuỗi chọn và thứ tự màu. Đây là lần kiểm lại dữ liệu Release, không cộng thêm lượt chơi. |
+
+### Ba bản và hai lỗi đã sửa
+
+Thư mục gốc của bằng chứng Release là `E:\VNGGAME\CarMatch-Release\Builds\R01\`. Các đường dẫn dưới đây tính từ thư mục này. Hai bản đầu dùng xe placeholder và font cũ, chưa kiểm chứng A05 cho CarVisual.
+
+| SHA thực sự build | Kết quả cục bộ | Bằng chứng |
+|---|---|---|
+| `64deccaa74debd09eb30b25c7e95a3ccc5b3b853` | W01 tải được, W02 khớp số ô 76/76 mỗi trình duyệt. W03/P05 lỗi tràn ngang, UI Unity mất ký tự tiếng Việt. | `MVP/R01.md`, `Chrome-solo` và `Edge-focused` trong MVP, xem `pixels.csv`, `actions.ndjson` và ảnh. Không dùng ảnh ép CSS để xác nhận resize. |
+| `6a910ee752dcc3eb6485733086d29e749180d987` | W01 tải được, W02 khớp 76/76 mỗi trình duyệt. W03/P05 đạt 373/373 mẫu bố cục tổng cộng, còn lỗi chữ. | `W03/R01-W03.md`, `W03/layout.csv`. Đối chiếu khay ở `W03/Chrome-replay` và `W03/Edge-full`. Loại đoạn Chrome-full từ L4-09 do mất focus. |
+| `9c2d1c70044cc5925ce1fac6994af005ebd4e557` | Giữ bản sửa resize, tích hợp CarVisual và CarMatchRound. Không tái hiện hai lỗi trên các ảnh và số đo đã kiểm. | `Wave6-9c2d1c7/R01-Wave6.md`, `ANH.md`, `audit.txt`, `moves.txt`. HEAD riêng của Release vẫn là `6a910ee`. |
+
+- **WEB-01 · P1 · Release · resize.** Trên `64decca`, thu cửa sổ desktop xuống 500×800. Canvas vẫn 960×600 tại x = −230, có cuộn ngang, nút fullscreen ngoài vùng nhìn. Xem `MVP/Chrome-solo/04-narrow.png`. So với `W03/Chrome-full/start.png` và `Wave6-9c2d1c7/Chrome-full/start.png` cùng viewport, canvas 500×748 tại (0,0), đủ khay, nút và thanh HTML 52 px. Đạt lại từ `6a910ee`.
+- **WEB-02 · P1 · Presentation · chữ tiếng Việt.** Mở màn 1 rồi chọn 0, 1, 2, 3, 4, 5. `MVP/Chrome-solo/L1-06.png` và `W03/Edge-full/L1-06.png` hiện “Chi li”, “Màn tip”. Ở `9c2d1c7`, ảnh `L1-06.png` trong cả hai thư mục full hiện “Chơi lại”, “Màn tiếp”, “Bạn đã dọn hết xe.” HUD, “Thua rồi!”, “Khay đã đầy.” và “Hoàn thành!” đều có dấu. Chữ “Toàn màn hình” và “Thu nhỏ” ở thanh HTML không dùng để xác nhận font Unity.
+
+### Kết quả Release đã chạy và QA đã đối chiếu · 9c2d1c7
+
+Các đường dẫn tiếp theo nằm trong `Wave6-9c2d1c7\`. Xem `Chrome-full` và `Edge-full` cho lượt chính. Mỗi cột là một trình duyệt, đơn vị đếm được ghi theo từng ca.
+
+| Test | Chrome 159.0.8154.59 | Edge 159.0.4402.55 | Quan sát và bằng chứng |
+|---|---|---|---|
+| W01 · tải local | PASS 11/11 | PASS 11/11 | Hai lần tải gồm trang chính và trang nhúng, 11 phản hồi 200 và 11 sự kiện tải xong mỗi trình duyệt. Không có request thất bại hoặc ngoại lệ JS chưa xử lý. Màn 1/5 có 6 xe, không yêu cầu đăng nhập. Xem `network.ndjson`, `console.ndjson`, `start.png`. |
+| W02 · trang chính | PASS 76/76 nước | PASS 76/76 nước | 69 nước thắng qua 5 màn, 4 lần Màn tiếp, thêm 7 nước thua màn 3. Restart khi xe 2 đang chạy trả lại 6 xe, khay trống. Màn 5 hiện hoàn thành, chỉ còn Chơi lại, bấm để về 24 xe. Xem `moving.png`, `restart.png`, `L5-24.png`, `end5.png`, `retry5.png`. |
+| W02 · iframe | PASS 22/22 nước | PASS 22/22 nước | Thắng màn 1 và 2, thua màn 3 rồi chơi lại. Tách khỏi 76 nước trên trang chính. Xem `proof-embed.png`, `frameLoss-07.png`, `frame-retry.png`. |
+| W03 · resize và fullscreen | PASS 154/154 + 15/15 | PASS 154/154 + 15/15 | 154 mẫu bố cục hợp lệ, vùng cuộn bằng viewport. Thêm 15 mẫu từ ba vòng bật, đo native, thoát và đặt lại khung 500×800, 360×640, 960×540. Xem `verification.csv` trong các thư mục full và `actions.ndjson` trong `Chrome-narrow`, `Edge-narrow`. |
+| P05 · bố cục và input Web | PASS 153/153 mẫu khay | PASS 153/153 mẫu khay | Từ 154 ảnh loại riêng `moving.png` khi đo khay. Chọn xe 3 rồi 4 ở hai biên màn 2, khay đỏ rồi vàng, Restart xóa cả hai. Đạt ở bốn kích thước cửa sổ, iframe và fullscreen từ cả hai trang. Xem `edge360-right.png`, `screen-right.png`, `frameScreen-right.png`. |
+| A05 · art và chữ | PASS local | PASS local | Màn 5 phân biệt đỏ, xanh dương, xanh lá, vàng, tím. Xe, khay và UI hiện đủ, không thấy material hồng. Ba ô đỏ ở `match-10.png` biến mất tại `L1-03.png`. Xem `five-colors.png`, `proof-art.png`, `shake.csv` và `packed.txt`. |
+
+**Hai nhánh xe thứ 7.** Màn 3 chọn `0 1 2 3 4 5 7` làm đầy khay `RRBBGGY`, không có Next. Sau Chơi lại, cùng sáu nước đầu rồi chọn 8 ghép đỏ, còn `BBGY` và chơi tiếp. Xem `loss3-07.png`, `retry3.png`, `L3-07.png`. Kết luận đầy khay dựa trên chuỗi ID và UI. Hai nhánh thua màn 4–5 thuộc lượt Editor trước đó.
+
+**Kích thước quan sát.** Canvas 360×588, 500×748, 960×488 và 640×308 tương ứng với viewport 360×640, 500×800, 960×540 và 640×360. Iframe 390×700 có canvas 390×648. Fullscreen 1920×1080 có canvas 1920×1028. Thoát trực tiếp về 1124×785 trên Chrome, 1116×788 trên Edge. Thoát từ iframe về 390×700.
+
+**Build và dữ liệu.** `source.txt`, `EditMode.xml`, `EditMode.log`, `report.txt` và `Web.log` xác nhận Release đạt 161/161 EditMode, không bỏ qua, build Succeeded với 0 lỗi và 0 cảnh báo trong BuildReport. Chỉ bật Gameplay, template PROJECT:CarMatch, bảy nhãn dùng CarMatchRound. Theo `transport.txt` và `packed.txt`, WASM hợp lệ, năm JSON và font 116704 byte khớp nguồn, có CarVisual cùng năm material. Danh sách 111 assembly runtime không có UnityEditor, test hoặc Solver.
+
+### Cảnh báo và giới hạn
+
+- Cả hai trình duyệt ghi `focus=false` ở start và embed trước lần click đầu. Chrome còn mất focus ở `size360-enter` và `size360-native` trong `Chrome-narrow/actions.ndjson`. Fullscreen vẫn đúng, thoát được và lấy lại focus. Chưa thử chọn xe ngay lúc mất focus. Chữ Unity ở 640×360 nhỏ dù không bị cắt, xem `seven640.png`.
+- Mỗi lượt full gồm hai lần tải. Trên từng trình duyệt có 6 log ERROR Shader cho CoreCopy, StencilDitherMaskSeed và HDRDebugView, 12 INVALID_ENUM, 8 INVALID_OPERATION drawBuffers và 4 cảnh báo framebuffer, cùng số lượng với `6a910ee`. AudioContext bị chặn trước tương tác 14 lần trên Chrome, 17 lần trên Edge rồi resume sau thao tác ở cả hai lần tải. Chưa thấy ảnh hưởng đến gameplay trên máy đo. Không suy rộng cho GPU khác.
+- **Ca lỗi riêng tại cổng 8194.** Release đổi order màn 1 từ 1 thành 0 trong phản hồi RAM. Cả hai trình duyệt hiện “Không thể tải màn” và nút “Thử lại” của Unity. Sau một click, mỗi console có hai cảnh báo “Thứ tự phải dương” và hộp lỗi còn hiện vì nguồn vẫn sai. Chưa thử phục hồi khi nguồn đã sửa. Xem `fixture.txt`, `Chrome-fault` và `Edge-fault` với ảnh `load-error-ui.png`, `load-error-retry.png` và log. Năm hash Web giữ nguyên sau thử.
+- **NOT RUN** cho URL công khai, iframe khác nguồn, chuột vật lý, cảm ứng trên thiết bị thật và playtest có đo thời gian. Bằng chứng trình duyệt desktop dùng input tự động. Chưa có bằng chứng triển khai công khai hoặc nghiệm thu R02.
 
 **Test R01 · clone repo công khai · NOT RUN.** Release phụ trách, QA đối chiếu khi có URL công khai của task R02. Clone ẩn danh vào thư mục sạch, ghi URL và SHA so với bản bàn giao. Kiểm tra Assets, các .meta, Packages, ProjectSettings, năm JSON và reference. Rà soát nội dung công khai để phát hiện bí mật hoặc cache bị đưa vào repo. Import bằng đúng Unity, mở scene gameplay, kiểm tra LoadAll và chơi thử. Kỳ vọng không cần file cục bộ ngoài repo để khôi phục dự án, không thiếu script/asset/GUID, không lộ bí mật. Lưu log đã che thông tin nhạy cảm, ảnh và mã lượt. Ghi riêng kết quả chạy lại U17/P04 nếu thực hiện đầy đủ.
 
@@ -170,7 +214,7 @@ Art phụ trách asset, Presentation phụ trách tích hợp, QA đối chiếu
 | QA-01 · P1 công cụ kiểm thử | QA | Lượt P đầu chạy batch, gửi chuột ảo trực tiếp. Năm ca vẫn Playing thay vì Resolving, ca deadlock chỉ có một lần hiện panel sau khi thử Retry. Chưa đủ để kết luận lỗi gameplay | Dùng bản sao InputSettings trong RAM cho Game View không có focus, gửi vị trí trước khi bấm và xác minh trạng thái nút. Khôi phục setting gốc sau mỗi ca. Lượt P thứ hai đạt 6/6 |
 | Theo dõi môi trường | Coordinator / Release | Unity tự ghi file khi nhập project như mô tả đầu báo cáo | Đối chiếu SHA và chỉ lấy commit QA. Không tích hợp thay đổi cấu hình cục bộ |
 
-Chưa phát hiện lỗi gameplay P0–P2 trong các ca đã kiểm chứng. Chưa chạy giao diện khi bộ dữ liệu lỗi, art A02, thiết bị vật lý hoặc clone công khai. Không dùng các phần này để xác nhận đạt. Chủ dự án và Coordinator quyết định nghiệm thu Q01.
+Chưa phát hiện lỗi gameplay P0/P1 mới qua bằng chứng đã kiểm. Hai lỗi giao diện cũ và giới hạn của lượt Web được ghi trong [phần hồi quy](#web-q01). Chưa có dữ liệu thiết bị thật hoặc clone công khai.
 
 **Ưu tiên lỗi đề xuất** dùng để phân loại phát hiện, tách khỏi ưu tiên task.
 
