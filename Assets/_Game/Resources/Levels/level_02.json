@@ -1,0 +1,28 @@
+{
+  "schemaVersion": 1,
+  "id": "level_02",
+  "order": 2,
+  "displayName": "Find the Exit",
+  "width": 6,
+  "height": 6,
+  "holderCapacity": 7,
+  "walls": [
+    {"x": 0, "y": 3},
+    {"x": 1, "y": 3},
+    {"x": 3, "y": 3},
+    {"x": 4, "y": 3},
+    {"x": 5, "y": 3}
+  ],
+  "exits": [{"x": 2, "y": 0}],
+  "cars": [
+    {"id": 0, "color": "Red", "x": 1, "y": 1},
+    {"id": 1, "color": "Blue", "x": 3, "y": 1},
+    {"id": 2, "color": "Yellow", "x": 4, "y": 1},
+    {"id": 3, "color": "Red", "x": 0, "y": 2},
+    {"id": 4, "color": "Yellow", "x": 5, "y": 2},
+    {"id": 5, "color": "Blue", "x": 2, "y": 3},
+    {"id": 6, "color": "Yellow", "x": 1, "y": 4},
+    {"id": 7, "color": "Red", "x": 2, "y": 4},
+    {"id": 8, "color": "Blue", "x": 4, "y": 4}
+  ]
+}
