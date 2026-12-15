@@ -12,6 +12,12 @@ namespace CarMatch.Presentation
 
         private Camera boardCamera;
 
+        internal void Fit(int width, int height)
+        {
+            gridSize = new Vector2Int(width, height);
+            LateUpdate();
+        }
+
         private void OnEnable()
         {
             boardCamera = GetComponent<Camera>();
@@ -20,7 +26,7 @@ namespace CarMatch.Presentation
 
         private void LateUpdate()
         {
-            if (!canvasScaler || !boardArea || boardCamera.aspect <= 0f)
+            if (!boardCamera || !canvasScaler || !boardArea || boardCamera.aspect <= 0f)
                 return;
 
             // CanvasScaler ở chế độ Expand. BoardArea nằm giữa HUD và khay.
@@ -28,16 +34,19 @@ namespace CarMatch.Presentation
             float canvasHeight = Mathf.Max(reference.y, reference.x / boardCamera.aspect);
             Vector2 area = boardArea.rect.size;
 
-            // Chừa viền bàn và phần nhô lên của xe ở hàng xa nhất.
+            // Bao trọn cả đáy viền và đỉnh xe ở hai hàng biên khi nhìn nghiêng.
             const float border = 0.32f;
+            const float baseDepth = 0.30f;
             const float carHeight = 0.45f;
             float width = gridSize.x + border;
-            float height = (gridSize.y + border) * transform.up.z + carHeight * transform.up.y;
+            float height = (gridSize.y + border) * transform.up.z
+                + (carHeight + baseDepth) * transform.up.y;
             float size = 0.5f * canvasHeight * Mathf.Max(width / area.x, height / area.y);
             if (!Mathf.Approximately(boardCamera.orthographicSize, size))
                 boardCamera.orthographicSize = size;
 
-            Vector3 center = new Vector3((gridSize.x - 1) * 0.5f, 0f, (gridSize.y - 1) * 0.5f);
+            Vector3 center = new Vector3((gridSize.x - 1) * 0.5f,
+                (carHeight - baseDepth) * 0.5f, (gridSize.y - 1) * 0.5f);
             Vector3 position = center - transform.forward * 20f;
             if (transform.position != position)
                 transform.position = position;
