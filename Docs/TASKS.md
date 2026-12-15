@@ -6,15 +6,15 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 |---|---|---|---:|---|---|---|
 | F01 | P0 | Coordinator | 1 | - | Chốt luật, duyệt API và prefab contract | DONE |
 | F02 | P0 | Release | 1 | - | Unity, Git ignore, initial commit, Web Support, build rỗng chạy browser | DONE |
-| C01 | P0 | Core | 1.5 | F01,F02 | DTO/domain definition, validate/load level, test schema U15–U17 và U24 | READY |
-| C02 | P0 | Core | 2 | C01 | BFS, truy vết đường, test chặn/mở | TODO |
-| C03 | P0 | Core | 2 | C01 | Holder nhóm màu/ghép ba/capacity, test | TODO |
+| C01 | P0 | Core | 1.5 | F01,F02 | DTO/domain definition, validate/load level, test schema U15–U17 và U24 | DONE |
+| C02 | P0 | Core | 2 | C01 | BFS, truy vết đường, test chặn/mở | READY |
+| C03 | P0 | Core | 2 | C01 | Holder nhóm màu/ghép ba/capacity, test | READY |
 | C04 | P0 | Core | 2 | C02,C03 | Resolver nguyên tử, win/lose/deadlock, regression test | TODO |
 | V01 | P0 | Presentation | 1 | F01,F02 | Một scene, camera, cube placeholder, HUD | READY |
-| A01 | P0 | Art | 1 | F01,F02 | Tạo CarVisual, Road/Wall/Holder/Exit tối giản và palette bằng code Editor; dùng primitive nếu chưa đủ đẹp | READY |
+| A01 | P0 | Art | 1 | F01,F02 | Tạo CarVisual, Road/Wall/Holder/Exit tối giản và palette bằng code Editor; dùng primitive nếu chưa đủ đẹp | DONE |
 | V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | TODO |
 | V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | TODO |
-| L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | TODO |
+| L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | READY |
 | L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | TODO |
 | R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | TODO |
 | S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | TODO |
@@ -29,9 +29,16 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
 
+## Tích hợp C01 và A01 · 15/12/2026
+
+- Trên `develop`, C01 (`215c5f2`) được tích hợp tại `875cac2`, A01 (`7ed4e45`) tại `7a1c0bf`. Unity 6000.3.10f1 chạy EditMode trên checkout chính đạt 92/92 ca, gồm 4 Domain, 83 Validator và 5 Repository. U17 dùng nguồn JSON giả. Kiểm tra LoadAll với màn thật khi có L01.
+- Unity tự thêm AssetVersion của URP cho chín material lúc import. Commit `9eacf10` giữ phần này. Chạy lại Generate Base Assets sau import không làm đổi nội dung của 109 file trong Assets/_Game. Đã kiểm tra năm prefab, GUID và tham chiếu. Gameplay, hiển thị trên board/khay thật và Web có art còn chờ V02, V03, A02 và Release.
+- Bằng chứng cục bộ ở `Builds/Integration/7a1c0bf/` gồm EditMode.xml, EditMode.log, Art.log và hai danh sách mã băm. Chạy lại sau commit metadata đạt 92/92 ca, không phát sinh thay đổi Assets, Packages hoặc ProjectSettings. Kết quả trong `Builds/Integration/9eacf10/EditMode.xml`. Git bỏ qua thư mục build.
+- [Prompt bàn giao](THREADS.md) cho C02, L01 và V01 có thể dùng song song. C03 cũng đủ dependency. Với một thread Core, giao C02 trước rồi giao C03 riêng. C04 cần cả C02 và C03. Q01 thực thi vẫn chờ V03 và L02.
+
 ## Kiểm chứng Foundation · 15/12/2026
 
-- F01 dùng [API v1](API_CONTRACT.md) và [prefab v1](ASSET_PIPELINE.md). Ví dụ JSON đã parse cú pháp. Các API C# và test gameplay còn chờ task triển khai.
+- F01 dùng [API v1](API_CONTRACT.md) và [prefab v1](ASSET_PIPELINE.md). Ví dụ JSON đã parse cú pháp. Ở mốc Foundation, các API C# và test gameplay còn chờ triển khai.
 - F02 khởi tạo main tại `dd906db`. Dùng commit hoàn tất Foundation sau đó làm mốc bàn giao. Unity CLI 1.0.0-beta.12 nhận Editor 6000.3.10f1 và WebGLSupport. Checkout chính giữ StandaloneWindows64.
 - Build bản sao Assets, Packages, ProjectSettings với SampleScene qua `unity build`, target WebGL, `--execute-method FoundationBuild.BuildWeb` gọi BuildPipeline.BuildPlayer chỉ trong bản sao. Kết quả Success, mã 0. Không có Build Profile hoặc script build cố định trong repo. Log có thông báo LicensingClient failed validation, sau đó Unity xác nhận entitlement.
 - Hai lần chạy HTTP cục bộ trên Chrome headless 159 đều tải được data và WebAssembly nén Brotli, ẩn thanh tải và tạo WebGL 2. Đã xem khung hình skybox 960 × 600. Bằng chứng cục bộ trong `Builds/Foundation/` gồm web.log, browser.log, smoke-report.json và frame.png. Git bỏ qua thư mục này.
@@ -48,7 +55,7 @@ Nhánh làm việc chính là `develop`. Task mới lấy SHA gốc từ `develo
 
 [THREADS.md](THREADS.md) phân quyền cho 8 thread và có prompt cho Core, Art và QA. Core và Solver sở hữu unit test theo module. QA sở hữu test tích hợp và báo cáo. QA có thể chuẩn bị biểu mẫu trước Q01 trong ngân sách Q01. Chưa chạy test khi chỉ có biểu mẫu.
 
-Chạy song song C01, V01, A01 khi F01 và F02 DONE. L01 chỉ cần C01, replay chuỗi thủ công sau C04. Chỉ một thread sửa gameplay scene. Chủ dự án review từng diff và tích hợp. Nếu A02/Q02 làm thay đổi bản đã QA, kiểm thử lại phần ảnh hưởng và build Web cuối trước R02.
+L01 chỉ cần C01, replay chuỗi thủ công sau C04. Chỉ một thread sửa gameplay scene. Chủ dự án review từng diff và tích hợp. Nếu A02/Q02 làm thay đổi bản đã QA, kiểm thử lại phần ảnh hưởng và build Web cuối trước R02.
 
 ## Mẫu giao task
 Đọc AGENTS.md và Docs liên quan. Chỉ thực hiện [task ID] trên [branch/worktree] từ [base commit]. File sở hữu: [...]. Phụ thuộc: [...]. Nghiệm thu: [...]. Không đổi contract chưa duyệt. Báo file thay đổi, kiểm chứng thật, blocker và bước Unity cần làm. Dừng sau task.

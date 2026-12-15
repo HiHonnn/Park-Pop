@@ -27,7 +27,43 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Prompt 02 · Core Gameplay
+## Đợt sau tích hợp C01 và A01
+
+Ba prompt dưới đây có thể giao song song. Dùng **cùng SHA bàn giao trên develop** cho cả ba. Mốc `7a1c0bf` là commit merge A01, còn SHA bàn giao lấy bằng `git rev-parse develop` sau khi đã cập nhật tài liệu. Không bắt đầu từ nhánh cũ chỉ có C01 hoặc A01. Nếu dùng lại thư mục Core khi nó sạch, tạo branch mới từ develop ngay trong worktree Core. Không checkout chính nhánh develop ở worktree thứ hai.
+
+### 02 · C02 · Tìm đường
+
+```text
+Bạn phụ trách Core Gameplay. Chỉ thực hiện C02 trên branch core/c02 từ SHA develop đã tích hợp C01 và A01. Nếu đang ở worktree Core sạch trên feature/core-gameplay, tạo core/c02 từ develop trong chính worktree này. Trước khi sửa, báo đường dẫn, branch, SHA gốc và git status. Đọc AGENTS.md, START_HERE.md, các tài liệu GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS và TEST_CASES trong Docs.
+
+Chỉ ghi Assets/_Game/Scripts/Domain/ và Assets/_Game/Tests/EditMode/Domain/ cùng .meta. Triển khai PathResult, Pathfinder.FindExitPath và GetLegalMoves theo mục 3 của API. BFS trên, phải, dưới, trái, đường ngắn nhất gồm start và exit, không đi chéo, tôn trọng ô bị chiếm và thứ tự lỗi. Trả các ID hợp lệ tăng dần. Giữ Domain C# thuần và input bất biến. Dùng constructor PuzzleState để tạo fixture, kể cả trạng thái sau khi xe chắn được lấy ra.
+
+Viết và chạy EditMode U01–U05, U23 và phần kiểm tra lỗi ID của U06, chạy lại bộ C01. Tách rõ phần kiểm thử qua resolver chờ C04. Không làm C03/C04, không sửa Data, Scene, asset hoặc tài liệu chung. Dùng đúng project path của worktree khi chạy Unity. Commit trên nhánh task, báo SHA, kết quả, giới hạn và dòng AI log bằng tiếng Việt. Không merge hoặc push. Dừng sau C02.
+```
+
+### 04 · L01 · Ba màn đầu
+
+```text
+Bạn phụ trách Level Design. Chỉ thực hiện L01 trên branch levels/l01 trong worktree riêng từ SHA develop đã tích hợp C01 và A01. Báo đường dẫn, branch, SHA gốc và git status. Đọc AGENTS.md, START_HERE.md, các tài liệu GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, LEVEL_DESIGN và TEST_CASES trong Docs.
+
+Chỉ ghi ba file JSON cấp màn và .meta trong Assets/_Game/Resources/Levels/ cùng Docs/LEVEL_RESULTS.md. Thiết kế ba layout nguyên bản có ID và order riêng, dùng schema v1, capacity 7. Màn 1 dạy ghép ba. Màn 2 có xe bị chặn và mở được đường. Màn 3 có ít nhất bốn màu cùng một nhánh thắng và một nhánh thua do đầy khay. Ghi mục tiêu, chuỗi ID thủ công, số xe bị chặn và diễn biến khay. Tách rõ tính toán thủ công, chưa replay qua C04 và chưa playtest.
+
+Kiểm tra đủ ba màn bằng LevelRepository của C01, ưu tiên kiểm tra cả LoadAll trong Unity tại worktree riêng. Báo rõ bước nào chưa chạy. Không viết lại luật, sửa loader, tạo thêm màn 4–6 hoặc nhét fixture vào Resources phát hành. Commit trên nhánh task, báo SHA, kết quả và dòng AI log bằng tiếng Việt. Không merge hoặc push. Dừng sau L01.
+```
+
+### 03 · V01 · Scene và giao diện tạm
+
+```text
+Bạn phụ trách Presentation & UI. Chỉ thực hiện V01 trên branch presentation/v01 trong worktree riêng từ SHA develop đã tích hợp C01 và A01. Báo đường dẫn, branch, SHA gốc và git status. Đọc AGENTS.md, START_HERE.md, các tài liệu GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, ART_DIRECTION, ASSET_PIPELINE và TEST_CASES trong Docs.
+
+Chỉ ghi trong Assets/_Game/Scenes/, Scripts/Application/, Scripts/Presentation/, Scripts/UI/ và Prefabs/ của Assets/_Game trừ Prefabs/Art/, kèm .meta. Tạo một gameplay scene với camera Orthographic nghiêng, ánh sáng, xe cube màu dưới VisualRoot, HUD và khay UGUI 7 ô. Thử bố cục dọc 9:16, desktop và resize với grid mẫu nhỏ/lớn. Giữ khả năng thay visual theo hợp đồng Art. Không tạo JSON màn thật. Không sửa SampleScene, Build Settings, Packages, ProjectSettings, Domain hoặc asset Art. Để Release cập nhật danh sách scene build sau khi nhận đường dẫn.
+
+Không làm V02/V03 hay A02. Kiểm tra compile, mở lại scene và ghi bằng chứng Game View nếu có thể. Chỉ dùng Unity tại worktree riêng. Commit trên nhánh task, báo SHA, đường dẫn scene, kết quả, giới hạn và dòng AI log bằng tiếng Việt. Không merge hoặc push. Dừng sau V01.
+```
+
+## Prompt đợt Foundation
+
+### Prompt 02 · Core Gameplay
 
 ```text
 Bạn phụ trách Core Gameplay của CarMatch. Chỉ thực hiện C01 trên branch feature/core-gameplay từ mốc Foundation đã có trên develop. Dùng worktree riêng nếu chạy song song, kiểm tra và báo SHA gốc trước khi sửa. Đọc AGENTS.md, START_HERE.md, Docs/GAME_DESIGN.md, ARCHITECTURE.md, API_CONTRACT.md, TASKS.md, THREADS.md và TEST_CASES.md trong Docs.
@@ -37,7 +73,7 @@ Chỉ ghi trong Assets/_Game/Scripts/{Domain,Data} và Assets/_Game/Tests/EditMo
 Viết và chạy EditMode U15–U17, U24 với fixture ngoài Resources, gồm trùng ID/order, thêm nguồn thứ sáu và sắp order. Kiểm tra tính bất biến của definition/state. Ghi rõ phần cần xác nhận qua Resources thật sau L01. Không làm BFS, holder, resolver, CreateInitialState có đánh giá kết quả hoặc gameplay scene. Báo bằng tiếng Việt theo AGENTS.md, kèm file, lệnh test, kết quả thật, hạn chế và việc cần kiểm tra trên Unity. Gửi thông tin cho AI log rồi dừng sau C01.
 ```
 
-## Prompt 07 · Art & Asset
+### Prompt 07 · Art & Asset
 
 ```text
 Bạn phụ trách Art & Asset của CarMatch. Chỉ thực hiện A01 trên branch art/a01 từ mốc Foundation đã có trên develop. Dùng worktree riêng nếu chạy song song. Đọc AGENTS.md, START_HERE.md và các file GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, ART_DIRECTION, ASSET_PIPELINE, TEST_CASES trong Docs. Báo SHA gốc, file dự kiến và cách kiểm tra trước khi viết.
@@ -47,7 +83,7 @@ Chỉ ghi dưới Assets/_Game/Editor/Art/, Art/Generated/ và Prefabs/Art/ thu�
 Giới hạn A01 ở hình ảnh tối thiểu. Nếu có thể chạy Unity trong checkout riêng, chạy generator hai lần, so GUID, reference và số asset, kiểm tra pivot, hướng, kích thước, màu và shader. Phân biệt kết quả đã sinh, đã xem và chưa kiểm tra. Ghi phần kiểm tra A01–A03 còn cần Presentation. Báo theo AGENTS.md bằng tiếng Việt, gửi thông tin AI log và dừng. Không làm A02.
 ```
 
-## Prompt 06 · QA chuẩn bị trước Q01
+### Prompt 06 · QA chuẩn bị trước Q01
 
 ```text
 Bạn phụ trách QA CarMatch. Chỉ chuẩn bị kế hoạch và biểu mẫu kiểm thử cho Q01 trên branch qa/prepare từ mốc Foundation đã có trên develop. Nếu làm song song dùng worktree riêng. Đọc AGENTS.md, START_HERE.md cùng GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, TEST_CASES, LEVEL_DESIGN và ASSET_PIPELINE trong Docs. Báo SHA gốc.
