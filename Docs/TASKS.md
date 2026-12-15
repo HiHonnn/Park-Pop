@@ -44,6 +44,8 @@ Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 c
 - 12:00 18/12 (GMT+7): sẵn sàng nộp; deadline 17:00. Khóa tính năng, nộp sớm.
 
 ## Thread và quyền sở hữu
+Nhánh làm việc chính là `develop`. Task mới lấy SHA gốc từ `develop` sau khi các dependency đã được tích hợp. Các task đã duyệt được tích hợp và kiểm thử trên `develop`. Chỉ đưa bản hoàn tất vào `main` sau khi chủ dự án duyệt bản cuối.
+
 [THREADS.md](THREADS.md) phân quyền cho 8 thread và có prompt cho Core, Art và QA. Core và Solver sở hữu unit test theo module. QA sở hữu test tích hợp và báo cáo. QA có thể chuẩn bị biểu mẫu trước Q01 trong ngân sách Q01. Chưa chạy test khi chỉ có biểu mẫu.
 
 Chạy song song C01, V01, A01 khi F01 và F02 DONE. L01 chỉ cần C01, replay chuỗi thủ công sau C04. Chỉ một thread sửa gameplay scene. Chủ dự án review từng diff và tích hợp. Nếu A02/Q02 làm thay đổi bản đã QA, kiểm thử lại phần ảnh hưởng và build Web cuối trước R02.
