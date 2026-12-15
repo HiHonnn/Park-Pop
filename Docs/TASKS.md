@@ -24,7 +24,7 @@ DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review t
 | Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | DONE |
 | E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | DONE |
 | R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | BLOCKED · RC cục bộ đạt, chờ duyệt công khai |
-| R03 | P0 | Owner/Release | 1.5 | Q01,R02 | Hoàn thiện README, AI log, credits và nộp sau khi có link R02 | BLOCKED · chuẩn bị tài liệu, chờ hai URL và chủ dự án duyệt |
+| R03 | P0 | Owner/Release | 1.5 | Q01,R02 | Hoàn thiện README, AI log, credits và nộp sau khi có link R02 | BLOCKED · đã có bản cục bộ, chờ hai URL và chủ dự án duyệt |
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
@@ -56,6 +56,12 @@ Gói nguồn của QA và Release khớp SHA-256. EditMode cho Web đạt 173/17
 ZIP `CarMatch-Web-RC-aadf1fc.zip` tại `Builds/R02/Prep-6fa8550/RC-aadf1fc/` của Release, SHA-256 `584CF5C17FD8F94C154AB44EBB966831CCBEAFD262AC72D703D166182A232299`. Cả năm tệp bên trong khớp bản đã chạy. Đối chiếu bằng chứng không tính thêm lượt chơi.
 
 Chưa ghi nhận P0/P1 mới trong phạm vi trên. Console vẫn có lỗi shader Hidden, INVALID_ENUM, INVALID_OPERATION và cảnh báo framebuffer như đợt 6. AudioContext hoạt động sau tương tác. Chưa thử URL công khai, clone ẩn danh, iframe khác nguồn, thiết bị thật, GPU khác hay phục hồi khi nguồn lỗi được sửa trong phiên. Chưa có playtest trực tiếp của chủ dự án.
+
+QA kiểm tra độc lập HTTP và ZIP, đọc pixel và tính lại 196 trạng thái khay từ dữ liệu của hai trình duyệt. Khớp 196/196 lượt. Hai ảnh đầu của Edge tối hơn, khay vẫn trống đúng trạng thái. Release thực hiện thao tác trên trình duyệt. Xem `Builds/QA-RC/aadf1fc/WebReview/QA-WEB-RC.md` của QA.
+
+### R03 cục bộ
+
+[README](../README.md) từ `a9df6e2` đã tích hợp ở `da84306`. Đã kiểm tra bốn câu trả lời, bảy liên kết nội bộ, số liệu màn và credits. [Nhật ký AI](../AI_LOG.md) có 15 dòng công việc. Hai URL công khai chưa có. Cần chủ dự án xác nhận nội dung cá nhân và quyền phân phối trước khi thực hiện [checklist phát hành](RELEASE_CHECKLIST.md). Các bước công khai và nộp chưa thực hiện.
 
 ## Tích hợp đợt 6 · 16/12/2026
 

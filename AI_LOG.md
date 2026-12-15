@@ -16,6 +16,6 @@
 | E01 | Codex, Unity, Mono | Tạo Level Editor cho bản nháp và chặn ghi đè | Bổ sung 12 test. Mở cửa sổ từ menu trong batch, kiểm tra sửa ô, lưu, nạp lại, giải và replay. |
 | Chuẩn bị R02 | Codex, Git, Node.js | Kiểm tra clone, tài nguyên, lịch sử và cấu hình HTTP | Sửa mẫu quét khớp nhầm YAML, chạy lại và đối chiếu mã băm của năm tệp Web đợt 6. |
 | Hồi quy bản ứng viên | Codex, Unity Test Framework | Chạy lại trên bản sao từ `aadf1fc` | So từng tên test với đợt 6. Đủ 173/173 EditMode và 6/6 Play Mode. Kiểm tra ảnh và tám chuỗi thao tác. |
-| Đóng gói Web | Codex, Unity, Chrome, Edge | Build từ cùng SHA, điều chỉnh tọa độ thử theo Q02 và tạo ZIP | Đối chiếu thứ tự màu khay qua 98 lượt mỗi trình duyệt và mã băm từng tệp trong ZIP. Còn cảnh báo WebGL, chưa kiểm tra host công khai. |
+| Đóng gói Web và R03 | Codex, Unity, Chrome, Edge | Build từ cùng SHA, điều chỉnh tọa độ thử theo Q02, tạo ZIP và soạn README | QA đối chiếu 196 trạng thái khay và năm mã băm. Kiểm tra bảy liên kết README và 25 cặp nước ở màn 5. Còn cảnh báo WebGL, chưa thử host công khai. |
 
 Các lượt kiểm tra tự động do Codex thực hiện. Chưa có số liệu playtest trực tiếp của chủ dự án.

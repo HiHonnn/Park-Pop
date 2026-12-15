@@ -11,6 +11,12 @@
 
 ## 2. Duyệt quyền phân phối và riêng tư
 
+| Thành phần | Nguồn đã xác minh | Cần duyệt trước khi công khai |
+|---|---|---|
+| Xe, vật liệu và prefab hình ảnh | Công cụ [CarMatchArtGenerator](../Assets/_Game/Editor/Art/CarMatchArtGenerator.cs) của dự án | Xác nhận cách cấp quyền cho tài nguyên và mã dự án. |
+| Car Match Round | Font 235 glyph dựng bằng mã, tích hợp tại `b518532`. Có trường copyright, không có trường license hoặc URL license trong TTF. | Xác nhận quyền phân phối và nội dung ghi nguồn. |
+| Universal 3D, URP, uGUI, Input System và các package | Template Unity, [manifest](../Packages/manifest.json) và [lock](../Packages/packages-lock.json) | Duyệt điều khoản và thông báo đi kèm từng thành phần, bao gồm tài nguyên hướng dẫn trong Assets/TutorialInfo. |
+
 - [ ] Xác nhận nguồn và quyền phân phối mã, mesh, vật liệu, font Car Match Round, template URP, biểu tượng hướng dẫn và package Unity. Kiểm tra điều khoản của từng thành phần. Không gán giấy phép chung khi chưa được duyệt.
 - [ ] Duyệt tên và email tác giả trong lịch sử Git. Kiểm tra đường dẫn máy trong `Assets/TutorialInfo/Layout.wlt`, tài liệu và các commit cũ. Nếu không muốn công khai lịch sử này, chọn phương án xuất bản riêng đã loại thông tin cá nhân. Không tự viết lại lịch sử.
 - [ ] Quét lại **đúng cây và lịch sử sẽ công khai** sau khi sửa tài liệu. Kiểm tra không có thông tin xác thực, cấu hình riêng, Library, Temp, Logs, UserSettings, Builds, hồ sơ trình duyệt, báo cáo máy hoặc bản sao kiểm thử. Giữ Packages, ProjectSettings, .meta và năm JSON.
