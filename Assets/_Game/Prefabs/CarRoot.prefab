@@ -131,6 +131,8 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7417471914923859335}
+  - component: {fileID: 926114561845622254}
+  - component: {fileID: 1710688517441090727}
   m_Layer: 0
   m_Name: CarRoot
   m_TagString: Untagged
@@ -154,6 +156,41 @@ Transform:
   - {fileID: 7930290113994535348}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!65 &926114561845622254
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4660316617747848108}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.78, y: 0.32, z: 0.78}
+  m_Center: {x: 0, y: 0.16, z: 0}
+--- !u!114 &1710688517441090727
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4660316617747848108}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 730249c241c26f1459765c4b9f8f7449, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CarMatch.Presentation.CarView
+  visualRoot: {fileID: 7930290113994535348}
+  body: {fileID: 1667555601571807567}
 --- !u!1 &5470333304728969848
 GameObject:
   m_ObjectHideFlags: 0
