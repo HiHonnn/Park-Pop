@@ -27,7 +27,33 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Kiểm tra Web sau tích hợp đợt 6 · 16/12/2026
+## Sau nghiệm thu Web cục bộ · 16/12/2026
+
+Bản Web đã thử là `9c2d1c70044cc5925ce1fac6994af005ebd4e557`. Báo cáo QA và tài liệu chốt nghiệm thu đến sau lần build. Thay `<SHA>` bằng SHA đầy đủ của commit chốt tài liệu trên `develop` sau `7c384a7`. Dùng lại worktree hiện có, kiểm tra đúng thư mục, trạng thái Git và đóng Unity ở worktree đó trước khi chuyển nhánh. Chỉ chạy prompt được giao. Không tự merge, push hay công khai sản phẩm.
+
+### 01 · R02 · Chuẩn bị phát hành cục bộ
+
+```text
+Chuẩn bị R02 trong E:\VNGGAME\CarMatch-Release. Đọc AGENTS.md và Docs/THREADS.md, TASKS.md, TEST_CASES.md, QA_REPORT.md từ <SHA>. Kiểm tra git status -sb, git worktree list và git rev-parse HEAD. Nếu sạch và chưa có branch đích, chạy git switch -c codex/release-r02 <SHA>. Nếu branch đã tồn tại hoặc có thay đổi khác, dừng báo Coordinator. Xác nhận SHA trước khi làm.
+
+Chỉ chuẩn bị tại máy. Kiểm tra danh sách file và lịch sử dự kiến công khai, loại trừ build, cache, file cá nhân và thông tin nhạy cảm. Chỉ báo vị trí phát hiện, không in giá trị bí mật. Thử clone cục bộ từ E:\VNGGAME\CarMatch vào thư mục mới dưới Builds/ bằng git clone --no-local --no-checkout. Trong bản clone, chạy git switch --detach <SHA>, xác nhận git rev-parse HEAD khớp SHA bàn giao rồi kiểm tra năm JSON, .meta, prefab, font, scene, template, Packages và ProjectSettings. Tách kết quả clone cục bộ khỏi ca clone ẩn danh từ repo công khai. Đối chiếu Assets, Packages và ProjectSettings với 9c2d1c7. Giữ nguyên bằng chứng Wave6-9c2d1c7. Kiểm tra yêu cầu MIME, Brotli, iframe, fullscreen cho phương án host dự kiến.
+
+Lưu kết quả trong Builds/ cục bộ. Báo SHA, đường dẫn bản clone, phát hiện và những thông tin còn cần chủ dự án quyết định về repo và host. Không tạo repo bên ngoài, không đặt remote, không push, deploy, chuyển main, đổi cấu hình hoặc công khai dữ liệu. Chờ chốt SHA phát hành nếu Q02 có thay đổi.
+```
+
+### 03 · Q02 · Kiểm tra khả năng đọc và phản hồi thao tác
+
+```text
+Chỉ làm Q02 khi được giao trong E:\VNGGAME\CarMatch-Presentation. Kiểm tra git status -sb, branch và HEAD. Nếu sạch và chưa có branch đích, chạy git switch -c codex/presentation-q02 <SHA>. Xác nhận đúng SHA. Đọc AGENTS.md và Docs/GAME_DESIGN.md, ARCHITECTURE.md, API_CONTRACT.md, ART_DIRECTION.md, ASSET_PIPELINE.md, TASKS.md, QA_REPORT.md, TEST_CASES.md.
+
+Ưu tiên kiểm tra chữ HUD, nút và bảng kết quả tại viewport Web 640×360, canvas 640×308. Đối chiếu với 360×640, 500×800 và 960×540. Kiểm tra phản hồi xe bị chặn và click sau resize. Chỉ chỉnh khi tái hiện được vấn đề hoặc có phản hồi playtest cụ thể. Giữ nguyên câu chữ tiếng Việt, luật, khay và chuỗi kết quả. Chỉ ghi Scripts/UI/, Scripts/Presentation/, Scenes/ và .meta liên quan trong Assets/_Game/. Không sửa Domain, JSON, prefab Art, template hoặc ProjectSettings.
+
+Nếu có sửa, gửi ảnh trước/sau, chạy EditMode và Play Mode, commit riêng Q02, báo SHA và phối hợp Release thử lại Web trên đúng SHA tích hợp sau đó. Nếu chưa có vấn đề cần sửa, báo kết quả, không tạo commit rỗng. Không tự merge, push hoặc phát hành.
+```
+
+QA và Solver dừng chờ. E01 là P2. R03 chờ kết quả R02. Bước công khai repo, chuyển sang main và triển khai host cần chủ dự án giao riêng.
+
+## Lịch sử kiểm tra Web sau tích hợp đợt 6 · 16/12/2026
 
 Dùng SHA đầy đủ của commit tài liệu bàn giao trên `develop` ngay sau `6581a91` thay cho `<SHA>`. Mã game, asset và cấu hình tại hai commit phải giống nhau. Không lấy HEAD riêng của Release hoặc QA làm nguồn build. Giữ các worktree hiện có và bằng chứng cũ.
 
@@ -52,10 +78,6 @@ Ghi tách ba bản gồm 64decca có hai lỗi, 6a910ee đã sửa resize và SH
 
 Chỉ stage tường minh Docs/QA_REPORT.md, kiểm tra git diff --cached --name-only, commit riêng báo cáo, gửi SHA và đường dẫn bằng chứng. Không đưa cấu hình Unity vào commit, không push hoặc mở task khác.
 ```
-
-### Điều phối sau đợt 6
-
-Presentation chờ phản hồi Web A05 trước khi chốt A02. Solver dừng tại S02. Q02, E01 và R02 đủ dependency theo bảng, chưa tự triển khai. Ưu tiên xác nhận bản Web hiện tại trước khi thay đổi giao diện hoặc phát hành. E01 là P2. Không công khai repo hoặc deploy trong lượt kiểm tra này.
 
 ## Lịch sử đợt 6 · Bàn giao sau tích hợp V03, L02 và S01
 
