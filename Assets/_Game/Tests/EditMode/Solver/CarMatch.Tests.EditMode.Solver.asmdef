@@ -4,6 +4,7 @@
     "references": [
         "CarMatch.Domain",
         "CarMatch.Solver",
+        "CarMatch.Editor.Solver",
         "CarMatch.Data"
     ],
     "includePlatforms": [
