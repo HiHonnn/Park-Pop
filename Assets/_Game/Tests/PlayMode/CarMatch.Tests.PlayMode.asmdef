@@ -1,0 +1,13 @@
+{
+    "name": "CarMatch.Tests.PlayMode",
+    "rootNamespace": "CarMatch.Tests.PlayMode",
+    "references": [
+        "CarMatch.Domain",
+        "CarMatch.Data",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}
