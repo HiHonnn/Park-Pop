@@ -21,13 +21,17 @@ DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review t
 | S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | DONE |
 | Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | DONE |
 | A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | DONE |
-| Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | READY |
-| E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | READY |
-| R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | READY |
+| Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | RUNNING |
+| E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | RUNNING |
+| R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | RUNNING · chuẩn bị cục bộ |
 | R03 | P0 | Owner/Release | 1.5 | Q01,R02 | Có thể soạn sau Q01. Chốt README, AI log, credits và nộp sau khi có link R02 | TODO |
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
+
+## Chuẩn bị bản ứng viên · 16/12/2026
+
+Coordinator đã giao Q02, phần cục bộ của R02 và E01 từ `6fa855024c8a307b388c46f6e7279da97f8872ab` sau khi nghiệm thu Web đợt 6. Ba thread đã tiếp nhận. Chạy tuần tự các lượt Unity. Solver làm trên bản sao riêng để giữ nguyên thay đổi cục bộ. Chỉ triển khai E01 nếu ổn định trong 90 phút. Chưa có phê duyệt chuyển sang `main`, công khai repo, deploy Web hoặc nộp bài.
 
 ## Tích hợp đợt 6 · 16/12/2026
 
