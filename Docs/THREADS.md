@@ -27,7 +27,23 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Sau nghiệm thu Web cục bộ · 16/12/2026
+## Bản ứng viên · 16/12/2026
+
+Trong phiên Overnight, chủ dự án ủy quyền Coordinator giao việc, review, tích hợp tuần tự vào `develop` và kiểm thử cục bộ. Quyền này kết thúc khi dừng phiên, muộn nhất 09:00 ngày 16/12/2026 GMT+7. Công khai mã nguồn, deploy Web, tích hợp vào `main` và nộp bài cần phê duyệt riêng.
+
+Q02 và E01 đã tích hợp tại `aadf1fce973e98bc248794b981743a1059bae855`. QA dùng `git archive` của SHA này trong thư mục riêng dưới Builds. Release chỉ đóng gói sau khi hồi quy đạt. Dùng SHA thực tế để đối chiếu mã nguồn, XML, log và ZIP. Nếu Assets, Packages hoặc ProjectSettings thay đổi sau lượt kiểm thử, phải kiểm tra lại trước khi đóng gói.
+
+| Người phụ trách | Phạm vi đã giao |
+|---|---|
+| Presentation | Q02 trên `codex/presentation-q02`, chỉ thay đổi GameHud.cs. Giữ các tệp Unity tự ghi ngoài commit. |
+| Solver | E01 trên `codex/solver-e01` trong clone riêng dưới Builds/E01/Source của Solver. Chỉ Editor/Solver và Tests/EditMode/Solver. Không thay đổi checkout `solver/s02`. |
+| QA | Hồi quy năm màn và so danh sách test với đợt 6. Chỉ ghi bằng chứng dưới Builds của QA. Giữ nguyên checkout `qa/q01`. |
+| Release | Kiểm tra clone và lịch sử, build Web từ SHA đã kiểm thử, thử Chrome và Edge, đóng ZIP dưới Builds của Release. Phụ trách README.md và credits khi được giao R03. |
+| Coordinator | Kiểm tra commit, quyền ghi và kết quả từng lượt. Đối chiếu bằng chứng Web với dữ liệu năm màn, tổng hợp nhật ký và checklist bàn giao. |
+
+Khi điều phối qua Codex App, kiểm tra lại Thread ID, thư mục, nhánh và trạng thái trước khi giao. Mỗi lần gửi ghi lại mã lượt, chờ có giới hạn rồi đọc câu trả lời cuối của chính lượt đó. Nếu hết hạn, kiểm tra trạng thái trước khi xử lý tiếp. File báo cáo cục bộ không xác nhận thread đã nhận việc. Không giao lại các prompt lịch sử dưới đây.
+
+## Lịch sử sau nghiệm thu Web cục bộ · 16/12/2026
 
 Bản Web đã thử là `9c2d1c70044cc5925ce1fac6994af005ebd4e557`. Báo cáo QA và tài liệu chốt nghiệm thu đến sau lần build. Thay `<SHA>` bằng SHA đầy đủ của commit chốt tài liệu trên `develop` sau `7c384a7`. Dùng lại worktree hiện có, kiểm tra đúng thư mục, trạng thái Git và đóng Unity ở worktree đó trước khi chuyển nhánh. Chỉ chạy prompt được giao. Không tự merge, push hay công khai sản phẩm.
 

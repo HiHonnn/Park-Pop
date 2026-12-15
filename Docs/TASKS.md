@@ -21,17 +21,41 @@ DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review t
 | S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | DONE |
 | Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | DONE |
 | A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | DONE |
-| Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | RUNNING |
-| E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | RUNNING |
-| R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | RUNNING · chuẩn bị cục bộ |
-| R03 | P0 | Owner/Release | 1.5 | Q01,R02 | Có thể soạn sau Q01. Chốt README, AI log, credits và nộp sau khi có link R02 | TODO |
+| Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | DONE |
+| E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | DONE |
+| R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | BLOCKED · RC cục bộ đạt, chờ duyệt công khai |
+| R03 | P0 | Owner/Release | 1.5 | Q01,R02 | Hoàn thiện README, AI log, credits và nộp sau khi có link R02 | BLOCKED · chuẩn bị tài liệu, chờ hai URL và chủ dự án duyệt |
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
 
 ## Chuẩn bị bản ứng viên · 16/12/2026
 
-Coordinator đã giao Q02, phần cục bộ của R02 và E01 từ `6fa855024c8a307b388c46f6e7279da97f8872ab` sau khi nghiệm thu Web đợt 6. Ba thread đã tiếp nhận. Chạy tuần tự các lượt Unity. Solver làm trên bản sao riêng để giữ nguyên thay đổi cục bộ. Chỉ triển khai E01 nếu ổn định trong 90 phút. Chưa có phê duyệt chuyển sang `main`, công khai repo, deploy Web hoặc nộp bài.
+Mốc giao Q02, phần cục bộ của R02 và E01 là `6fa855024c8a307b388c46f6e7279da97f8872ab`. Bản kết hợp đã thử trong Unity là `aadf1fce973e98bc248794b981743a1059bae855`. Chỉ Coordinator tích hợp vào `develop`. Chưa có phê duyệt chuyển sang `main`, công khai repo, deploy Web hoặc nộp bài.
+
+| Task | Commit và bằng chứng |
+|---|---|
+| Q02 | `5babfe5` → `667c161`. Chỉ GameHud.cs. Ở canvas 640×308, thông báo tăng từ 8 lên khoảng 13,4 px và chữ nút từ 9 lên 14,9 px. Ảnh trước và sau, 10 vòng resize, focus mô phỏng 5/5. Sau khi bổ sung sự kiện focus UGUI cho phép thử, không cần đổi input hoặc animation. 161/161 EditMode và 6/6 Play Mode. |
+| E01 | `6c6bfbb` → `aadf1fc`. Tám tệp mới gồm bốn tệp C# và bốn .meta. 124 GUID duy nhất. Trên bản sao commit nguồn, 173/173 EditMode và 6/6 Play Mode. Sau đó, probe mở cửa sổ qua menu Unity, sửa lưới qua mã, đánh dấu thay đổi, validate, lưu, nạp và giải lại tới Win. Hộp thoại chọn file và thao tác chuột thật chưa thử. |
+| QA-RC | Từ git archive của `aadf1fc`, QA đối chiếu 256/256 tệp nguồn. Unity 6000.3.10f1 đạt 173/173 EditMode và 6/6 Play Mode. Coordinator so XML với 161 + 6 ca cũ, không thiếu hay bỏ qua ca nào. Năm lời giải replay 69 lượt tới Win. Tám chuỗi P04 khớp 99 lượt, gồm thua đầy khay màn 3–5. P01–P05 đạt bằng input ảo. Đúng năm JSON, màn 6 chỉ trong RAM. |
+| R02-PREP | Clone cục bộ tại mốc giao việc, git fsck đạt, đủ 120 GUID trước E01. Kiểm tra mã băm, MIME, Brotli và WASM trên Web đợt 6. Đã nhận diện thông tin tác giả Git và đường dẫn máy cần duyệt. Xem [checklist phát hành](RELEASE_CHECKLIST.md). |
+
+Bằng chứng cục bộ nằm trong Builds của từng checkout. Presentation dùng `Q02/`, Solver dùng `E01/Checks/`, Coordinator dùng `Coordination/E01-6c6bfbb/`, QA dùng `QA-RC/aadf1fc/` và Release dùng `R02/Prep-6fa8550/`. Không lấy các thay đổi cấu hình Unity tự ghi vào bản tích hợp.
+
+### Nghiệm thu Web RC cục bộ
+
+Gói nguồn của QA và Release khớp SHA-256. EditMode cho Web đạt 173/173. BuildReport ghi thành công, 0 lỗi và 0 cảnh báo. Chỉ đóng gói Gameplay, đủ năm JSON và font, không có fixture, Solver, assembly Editor hay test trong runtime.
+
+| Kiểm tra | Kết quả trên từng trình duyệt Chrome và Edge |
+|---|---|
+| W01 cục bộ | Nạp được Web qua HTTP loopback, đúng MIME và Brotli, WASM hợp lệ. |
+| W02 | 69 lượt thắng cả năm màn, 7 lượt thua màn 3 và 22 lượt iframe. Coordinator đối chiếu độc lập 98 ID và thứ tự màu trong khay. |
+| W03, P05 | 166/166 mẫu bố cục. 165/165 mẫu khay khi đứng yên, loại ảnh xe đang chạy. 27/27 mẫu fullscreen bổ sung. Chơi lại giữa animation, click hai biên và sau fullscreen đạt. |
+| Q02, A05 | HUD và kết quả dễ đọc hơn ở 640×360, đủ dấu, đủ bảy ô. Kiểm tra năm màu, lắc, vào khay và ghép. Chưa tái hiện lỗi focus sau fullscreen trong lượt này. |
+
+ZIP `CarMatch-Web-RC-aadf1fc.zip` tại `Builds/R02/Prep-6fa8550/RC-aadf1fc/` của Release, SHA-256 `584CF5C17FD8F94C154AB44EBB966831CCBEAFD262AC72D703D166182A232299`. Cả năm tệp bên trong khớp bản đã chạy. Đối chiếu bằng chứng không tính thêm lượt chơi.
+
+Chưa ghi nhận P0/P1 mới trong phạm vi trên. Console vẫn có lỗi shader Hidden, INVALID_ENUM, INVALID_OPERATION và cảnh báo framebuffer như đợt 6. AudioContext hoạt động sau tương tác. Chưa thử URL công khai, clone ẩn danh, iframe khác nguồn, thiết bị thật, GPU khác hay phục hồi khi nguồn lỗi được sửa trong phiên. Chưa có playtest trực tiếp của chủ dự án.
 
 ## Tích hợp đợt 6 · 16/12/2026
 
