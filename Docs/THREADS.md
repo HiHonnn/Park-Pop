@@ -27,7 +27,44 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Đợt 3 · C03 và V02 song song
+## Đợt 4 · C04 · Core Gameplay
+
+Chỉ giao C04. C02 và C03 đã có trên `develop`. Mốc kiểm thử `a08205c` đi trước commit tài liệu. Dùng SHA đầy đủ do Coordinator gửi để đọc được prompt này trong worktree Core.
+
+Đóng Unity tại worktree Core trước khi chuyển branch. Thay `<SHA>` bằng SHA bàn giao đợt 4. Nếu worktree có thay đổi, nhánh đích đã tồn tại hoặc SHA sai, giữ nguyên và báo Coordinator.
+
+```powershell
+Set-Location -LiteralPath 'E:\VNGGAME\CarMatch-CoreGameplay'
+git status -sb
+$base = '<SHA>'
+if ((git status --porcelain) -or (Test-Path 'Temp/UnityLockfile')) { throw 'Kiểm tra worktree và Unity trước khi chuyển nhánh' }
+git switch -c core/c04 $base
+if ($LASTEXITCODE -ne 0 -or (git rev-parse HEAD) -ne $base) { throw 'Kiểm tra branch và SHA' }
+git status -sb
+git rev-parse HEAD
+```
+
+### Prompt giao C04
+
+```text
+Bạn phụ trách Core Gameplay. Chỉ làm C04 trên core/c04 từ SHA bàn giao đợt 4. Trước khi sửa, báo worktree, branch, SHA và git status. Đọc AGENTS.md, START_HERE.md, cùng GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, TEST_CASES và LEVEL_RESULTS trong Docs.
+
+Chỉ ghi file C04 và .meta trong Assets/_Game/Scripts/Domain/ và Assets/_Game/Tests/EditMode/Domain/. Giữ Domain C# thuần. Không thay đổi luật, API đã chốt, Data, JSON, Application, Presentation, scene, asset, Packages, ProjectSettings hay tài liệu chung.
+
+Triển khai PuzzleRules.CreateInitialState, PuzzleRules.EvaluateStatus, MoveResolver.TryApplyMove và MoveResult đúng mục 3 API_CONTRACT. Dùng chung một phép đánh giá cho lúc khởi tạo và sau nước đi. Đánh giá từ nội dung bàn và khay, kể cả khi cờ Status cũ khác kết quả. Lưu ý Pathfinder.GetLegalMoves trả rỗng cho state đã kết thúc. Khi kiểm tra đường đi để đánh giá lại, phải xét cấu hình thực của bàn.
+
+Khởi tạo đủ ID và khay rỗng, xét deadlock ngay. Khi nhận nước đi, tôn trọng trạng thái kết thúc. Dùng Pathfinder của C02 cho đường đi và thứ tự lỗi GameOver, UnknownCar, AlreadyRemoved, Blocked. Nước sai giữ nguyên state và ID yêu cầu, không có hiệu ứng. Nước đúng loại đúng một xe, gọi HolderRules.Insert của C03, giữ đường đi, khay trước ghép và các ID ghép. Dùng khay sau ghép để tính trạng thái mới. Không sửa state cha hoặc nhánh khác.
+
+Thứ tự đánh giá là Win khi bàn và khay rỗng, sau đó Lose/HolderFull, Lose/ResidualHolder, Lose/Deadlock, cuối cùng Playing. Với Win hoặc Playing, LoseReason phải là None. Giữ các danh sách chỉ đọc và Status, LoseReason nhất quán với ResultingState.
+
+Viết EditMode cho U06, U09–U14, U25, U26 và trường hợp đánh giá lại với cờ cũ. Dùng fixture Domain cho trạng thái bất thường. Kiểm tra khay đầy đồng thời hết đường, ID thưa, ảnh chụp trước ghép và hai nhánh độc lập. Chạy toàn bộ EditMode trong worktree Core, đối chiếu 121 ca hiện có và báo riêng số ca mới.
+
+Replay bốn chuỗi trong Docs/LEVEL_RESULTS.md trên JSON thật bằng CreateInitialState và TryApplyMove. Có thể nạp qua LevelRepository.LoadFromJson bằng công cụ kiểm tra cục bộ dùng assembly đã biên dịch, không thêm phụ thuộc Data vào Domain. Mỗi chuỗi bắt đầu lại từ state mới. Ba chuỗi thắng phải kết thúc Win. Ở lượt 7 màn 3, chọn 8 phải ghép [0,5,8], còn [1,4,2,3] và tiếp tục Playing. Chọn 7 từ cùng sáu lượt đầu phải dẫn tới Lose/HolderFull với bảy xe trong khay và năm xe trên bàn.
+
+Báo kết quả từng chuỗi, bằng chứng XML và log, giới hạn, file thay đổi và dòng nhật ký AI theo AGENTS.md. Commit riêng C04, báo SHA và dừng chờ Coordinator. Không merge, không push, không làm V03, L02 hoặc S01.
+```
+
+## Đợt 3 đã tích hợp · C03 và V02
 
 Hai task dùng chung SHA bàn giao do Coordinator gửi sau khi tích hợp C02, L01, V01 và cập nhật tài liệu trên `develop`. Commit `af83f99` là mốc kiểm thử trước khi cập nhật tài liệu. Không lấy nhánh C02 hay V01 cũ làm gốc. Chỉ chạy lệnh trong worktree của mình, sau khi đóng Unity ở đó và kiểm tra `git status -sb` sạch. Nếu có thay đổi hoặc nhánh đích đã tồn tại, giữ nguyên và báo Coordinator.
 

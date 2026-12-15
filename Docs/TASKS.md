@@ -8,11 +8,11 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 | F02 | P0 | Release | 1 | - | Unity, Git ignore, initial commit, Web Support, build rỗng chạy browser | DONE |
 | C01 | P0 | Core | 1.5 | F01,F02 | DTO/domain definition, validate/load level, test schema U15–U17 và U24 | DONE |
 | C02 | P0 | Core | 2 | C01 | BFS, truy vết đường, test chặn/mở | DONE |
-| C03 | P0 | Core | 2 | C01 | Holder nhóm màu/ghép ba/capacity, test | READY |
-| C04 | P0 | Core | 2 | C02,C03 | Resolver nguyên tử, win/lose/deadlock, regression test | TODO |
+| C03 | P0 | Core | 2 | C01 | Holder nhóm màu/ghép ba/capacity, test | DONE |
+| C04 | P0 | Core | 2 | C02,C03 | Resolver nguyên tử, win/lose/deadlock, regression test | READY |
 | V01 | P0 | Presentation | 1 | F01,F02 | Một scene, camera, cube placeholder, HUD | DONE |
 | A01 | P0 | Art | 1 | F01,F02 | Tạo CarVisual, Road/Wall/Holder/Exit tối giản và palette bằng code Editor; dùng primitive nếu chưa đủ đẹp | DONE |
-| V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | READY |
+| V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | DONE |
 | V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | TODO |
 | L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | DONE |
 | L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | TODO |
@@ -28,6 +28,15 @@ DONE là đã đạt tiêu chí ghi trong bảng. READY là đủ dependency đ�
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
+
+## Tích hợp C03 và V02 · 15/12/2026
+
+- Từ `8ec5051` trên `develop`, C03 (`2cd0b24`) đã tích hợp tại `68dc365` và V02 (`9d23b3b`) tại `a08205c`. Không có xung đột. Cả 96 GUID đều duy nhất. Dùng SHA của commit tài liệu sau hai lần merge để giao [C04](THREADS.md).
+- Unity 6000.3.10f1 trên checkout chính mở lại Gameplay.unity, giữ GUID scene và CarRoot, không thiếu script hay prefab. LoadAll nạp đúng thứ tự level_01, level_02, level_03. Phần trình diễn V02 vẫn dùng hai bàn thử 6×6 và 9×7 riêng.
+- Play Mode batch đạt 39/39 điều kiện trong 532 khung hình. Đã thử chuột và cảm ứng ảo, chặn click xuyên HUD/khay, lắc xe ID 10, xe ID 105 đi qua 8 điểm tới cửa, click đúp, đổi bàn và đổi kích thước khi đang di chuyển. Camera dùng RenderTexture. Xe trở lại ô cũ để thử tiếp. Cần kiểm tra Game View với chuột thật và Web riêng.
+- Sau khi gỡ script kiểm tra tạm, EditMode đạt 121/121, không bỏ qua ca nào. Gồm 4 Foundation, 83 Validator, 5 Repository, 18 Pathfinder và 11 HolderRules. Cả hai lần chạy Unity thoát mã 0. Bằng chứng cục bộ trong `Builds/Integration/a08205c/` gồm EditMode.xml, EditMode.log, PlayMode.log, ảnh và bản sao script kiểm tra.
+- Đối chiếu 34 lượt của bốn chuỗi [L01](LEVEL_RESULTS.md) bằng Pathfinder và HolderRules trên JSON thật. Đường đi và khay sau từng lượt đều đúng dự kiến. Ở lượt 7 màn 3, ID 8 ghép [0,5,8] còn bốn xe, ID 7 không ghép và khay đủ bảy xe. Xem HolderPaths.txt cùng thư mục. C04 phải xác nhận trạng thái kết thúc qua MoveResolver.
+- Đủ điều kiện giao C04. Sau khi C04 được duyệt và tích hợp, V03, L02 và S01 có thể chạy song song. Ưu tiên V03 và L02. Release cập nhật danh sách scene build trước R01. Q01 thực thi chờ V03 và L02.
 
 ## Tích hợp C02, L01 và V01 · 15/12/2026
 
