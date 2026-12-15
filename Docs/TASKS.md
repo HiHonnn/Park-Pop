@@ -13,14 +13,14 @@ DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review t
 | V01 | P0 | Presentation | 1 | F01,F02 | Một scene, camera, cube placeholder, HUD | DONE |
 | A01 | P0 | Art | 1 | F01,F02 | Tạo CarVisual, Road/Wall/Holder/Exit tối giản và palette bằng code Editor; dùng primitive nếu chưa đủ đẹp | DONE |
 | V02 | P0 | Presentation | 2 | C02,V01 | Render board, ray chọn xe, waypoint, lắc khi chặn; không phụ thuộc A01 | DONE |
-| V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | READY |
+| V03 | P0 | Presentation | 2 | C04,V02 | HolderView, match, controller, khóa input, restart/next/result | DONE |
 | L01 | P0 | Level Design | 2 | C01 | Màn 1–3 với ý đồ và lời giải thủ công | DONE |
-| L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | READY |
-| R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | TODO |
-| S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | READY |
-| S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | TODO |
-| Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | TODO |
-| A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | TODO |
+| L02 | P0 | Level Design | 2 | L01,C04 | Màn 4–5, ghi độ khó, lời giải thủ công | DONE |
+| R01 | P0 | Release | 1 | V03,L01 | Web MVP host/serve local, smoke test | READY |
+| S01 | P1 | Solver | 2.5 | C04 | DFS giới hạn tìm kiếm, memoization | DONE |
+| S02 | P1 | Solver | 1.5 | S01,L02 | Menu Validate/Solve All, báo cáo và replay test | READY |
+| Q01 | P0 | QA | 2.5 | V03,L02 | Chơi đủ 5 màn, cố tình thua, restart, thử màn 6 | READY |
+| A02 | P1 | Art + Presentation | 1 | A01,V03 | Thay visual placeholder, cải thiện model/material/UI đơn giản; test Web | READY |
 | Q02 | P1 | Presentation | 1 | Q01 | Polish input, feedback, không regression | TODO |
 | E01 | P2 | Solver | 1.5 | S02,Q01 | Grid Editor tối thiểu save/load/validate/solve; bỏ nếu trễ | TODO |
 | R02 | P0 | Release | 2 | Q01,R01 | Deploy Web cuối, repo public, kiểm tra incognito/browser | TODO |
@@ -28,6 +28,33 @@ DONE là đã đạt tiêu chí ghi trong bảng. REVIEWED là đã qua review t
 | BUF | P0 | Owner | 2 | - | Dự phòng sửa lỗi, đóng gói, nộp | TODO |
 
 Tổng 36 giờ. A01 có thể song song Core, V02 dùng placeholder nếu A01 chậm. A02 chỉ làm khi MVP hoạt động. Không tiêu thời gian dự phòng cho Garage, concurrent movement hoặc art nâng cao. Nếu hết giờ A01, dùng primitive V01; không chặn gameplay. Nếu E01 chưa làm được, chuyển ngân sách sang QA/dự phòng.
+
+## Tích hợp đợt 5 · 15/12/2026
+
+Từ `965215a` trên `develop`, V03 (`fac3f05`) đã tích hợp tại `8793714`, L02 (`e9e18d9`) tại `d864cb6` và S01 (`357ddcb`) tại `24593866a869fc248199fa47adcd0c2531ee26aa`. Không có xung đột. Đúng 14 file S01 khớp mã băm đã review. Không đưa ba file cấu hình từ worktree Solver vào đợt tích hợp. Giữ nguyên `main`.
+
+### Kiểm chứng trên checkout chính
+
+- Unity 6000.3.10f1 đạt 157/157 EditMode trước và sau khi gỡ mã kiểm tra tạm. Gồm 143 ca cũ và 14 ca Solver U18–U22. Không bỏ qua ca nào. Cả ba lần chạy Unity đều thoát mã 0. Đối chiếu 110 GUID riêng biệt, mở lại Gameplay.unity đúng GUID scene và CarRoot, không thiếu script hay prefab. Không thấy ngoại lệ UnityEditor.Search từng gặp trên bản sao.
+- Play Mode đạt 177 điều kiện trong 6.342 khung hình bằng chuột và cảm ứng ảo. Tám chuỗi với 99 lượt qua năm màn, gồm năm lần thắng và ba nhánh đầy khay. Kiểm tra khóa input, xe bị chặn, restart, chuyển màn, thay đổi kích thước, lỗi nạp dữ liệu và deadlock giả lập. Màn 5 hiện hoàn thành, ẩn Next và chơi lại được.
+- LoadAll nạp đúng thứ tự năm màn. 185/185 ô ngoài tường thông tới cửa khi bỏ xe. Màn 4 có 2/18 xe đi được ban đầu và màn 5 có 3/24. Đỉnh khay sau ghép của hai chuỗi thắng trong [LEVEL_RESULTS.md](LEVEL_RESULTS.md) đều là 6. Hai nhánh thua đầy khay ở lượt 10 và 13.
+- Solver dùng chung Pathfinder và MoveResolver, chỉ tham chiếu Domain và thư viện C# chuẩn trong Editor. Giới hạn 100.000 trạng thái và 5.000 ms mỗi màn cho năm lời giải. Replay độc lập 69 lượt đều tới Win, khớp đỉnh khay. Giới hạn một trạng thái trả LimitReached ở cả năm màn. Sau 11 lượt đầu của chuỗi thắng màn 5, 22/25 cặp tiếp theo đầy khay. Ba cặp `11 → 14`, `12 → 15`, `23 → 20` đều replay tiếp được tới Win.
+- Bằng chứng cục bộ trong `Builds/Integration/2459386/` gồm EditMode.xml, EditMode-final.xml, PlayMode.log, Checks.txt, Verification.txt, ảnh và bản sao mã kiểm tra. U21 trong bộ test chính thức chỉ liệt kê màn 1–3. S02 cần đưa replay năm màn vào kiểm thử thường xuyên.
+
+### Bàn giao đợt 6
+
+Dùng SHA của commit tài liệu chốt đợt 5 cho [các prompt](THREADS.md). R01 và Q01 là P0, có thể chạy song song với S02 và A02. R01 cần đổi danh sách build từ SampleScene sang Gameplay và chạy Web thật. QA giữ bản nháp QA_REPORT.md, thử fixture màn 6 và phối hợp chủ dự án kiểm tra input thật, ghi thời gian, số lần thử, so sánh độ khó màn 5 với màn 1. Presentation phụ trách A02, phối hợp kiểm thử Web sau khi gắn hình ảnh. Solver giữ riêng các thay đổi cấu hình chưa stage. Chưa xác nhận gameplay trên Web hoặc playtest của chủ dự án.
+
+## Lịch sử review V03 trước tích hợp · 15/12/2026
+
+V03 đạt tiêu chí ở cấp nhánh và chờ tích hợp. Chưa đổi trạng thái L02, R01, A02 hoặc Q01 dựa trên bản sao kiểm thử.
+
+- `presentation/v03` tại `fac3f05` có commit cha `965215a`. Thay BoardPreview và BoardFixtures bằng GameController, GameHud, HolderView, cập nhật BoardView, CarView và Gameplay.unity. Giữ GUID scene và prefab. Không đổi luật, API v1, Domain, Data, JSON, Art, Packages hoặc ProjectSettings. Chỉ thấy khoảng trắng cuối dòng ở 23 trường YAML trống do Unity ghi.
+- Đã đối chiếu diff và bằng chứng Presentation trong `Assets/_Game/Scenes/.V03.tmp/` tại worktree Presentation. EditMode.xml có 143/143 ca đạt, cùng danh sách ca với đợt 4. PlayMode.log ghi 90 điều kiện đạt trong 2.449 khung hình trên ba màn thật, gồm bốn chuỗi L01 với 34 lượt. Kiểm tra Play Mode dùng script tạm, tách khỏi 143 ca EditMode.
+- P01–P04 đã thử click đúp, chặn click xuyên UI, xe bị chặn, restart lúc xe chạy, lúc ghép và trước khi hiện kết quả, chơi lại sau thua, Next và hoàn thành. Ngoài ra có kiểm tra dữ liệu rỗng, thử lại, deadlock ban đầu và ID thưa bằng dữ liệu trong bộ nhớ. P05 mới thử chuột và cảm ứng ảo với RenderTexture dọc/ngang, gồm resize khi vào khay. Chưa thử chuột thật, cảm ứng thiết bị thật, nhúng trang Web hay fullscreen trình duyệt.
+- Coordinator thử tương thích trên bản sao riêng lấy V03 từ `fac3f05` và hai JSON cùng .meta của L02 từ `e9e18d9`. Không có file chồng chéo, 103 GUID duy nhất. Unity 6000.3.10f1 đạt 143/143 EditMode. Hai lần chạy Play Mode với bộ kiểm tra mở rộng đều đạt 177 điều kiện mỗi lần, 99 lượt qua tám chuỗi. Cả năm màn đều thắng được, ba nhánh thua ở màn 3–5 đều do đầy khay. Màn 3 và 4 cho đi tiếp, màn 5 hiện hoàn thành đúng một lần và ẩn Next.
+- Cả hai lần Play Mode thoát mã 0 nhưng có một ArgumentOutOfRangeException mỗi lần khi UnityEditor.Search.SearchDatabase lập chỉ mục lúc khởi động. Stack trace không có mã CarMatch. Chưa thấy ảnh hưởng đến gameplay. Cần đối chiếu Console khi mở checkout chính sau tích hợp. Bằng chứng cục bộ trong `Builds/Integration/fac3f05/` gồm EditMode.xml, PlayMode.log, PlayMode-repeat.log, Checks.txt, mã kiểm tra và ảnh.
+- Sau khi V03 được duyệt và tích hợp, [giao R01 và A02](THREADS.md) từ cùng SHA đã kiểm thử. R01 ưu tiên cập nhật scene build từ SampleScene sang Gameplay.unity, build và chạy Web cục bộ. A02 do Presentation gắn visual A01, Art chỉ chỉnh tài sản thuộc phạm vi riêng khi cần. Chỉ chạy Q01 sau khi cả V03 và L02 được tích hợp. S01 không phụ thuộc V03.
 
 ## Nghiệm thu và tích hợp C04 · 15/12/2026
 

@@ -27,7 +27,74 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 
 Chỉ Presentation tạo gameplay scene, collider và gameplay prefab. Release cập nhật danh sách scene build sau khi Presentation bàn giao đường dẫn. Không xóa SampleScene của template trong task khác. Mọi thread có thể đọc tài liệu và mã của nhau. Không đưa fixture vào bộ màn phát hành. Việc đổi API hoặc luật cần chủ dự án duyệt.
 
-## Đợt 5 · V03, L02 và S01 sẵn sàng
+## Đợt 6 · Bàn giao sau tích hợp V03, L02 và S01
+
+Dùng cùng SHA đầy đủ của commit chốt tài liệu trên `develop` sau lần tích hợp `2459386`. Thay `<SHA>` trong từng prompt bằng SHA do Coordinator gửi. Kiểm tra `git merge-base --is-ancestor 2459386 <SHA>` trả mã 0. Dùng lại các worktree trên ổ E, chỉ Release cần tạo worktree mới. Đóng Unity tại worktree cần chuyển nhánh và xác nhận branch đích chưa tồn tại. Giữ nguyên thay đổi riêng của từng thread.
+
+Ưu tiên R01 để có bản Web và Q01 để kiểm tra gameplay. Có thể chạy S02 và A02 song song trong phạm vi riêng. Kết quả Q01 và R01 cần ghi rõ SHA kiểm tra, chạy lại phần hình ảnh và tương tác sau khi tích hợp A02. S01 đã commit tại `357ddcb`, không thực hiện lại bước chốt S01.
+
+### 06 · Q01 · QA · P0 sau V03 và L02
+
+```text
+Chỉ thực hiện Q01 trong E:\VNGGAME\CarMatch-QA sau khi Coordinator giao <SHA> đã tích hợp V03 và L02. Đọc AGENTS.md, START_HERE.md và GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, TEST_CASES, LEVEL_DESIGN, LEVEL_RESULTS trong Docs. Báo trạng thái Git và HEAD. Giữ Docs/QA_REPORT.md đang soạn ở qa/prepare. Sao lưu file cục bộ ngoài Assets và đối chiếu hash trước và sau khi chuyển nhánh. Nếu bản đích có file cùng tên hoặc có thay đổi khác, dừng báo Coordinator. Khi an toàn, chạy git switch -c qa/q01 <SHA> và xác nhận git rev-parse HEAD. Không reset hoặc clean.
+
+Chỉ ghi Docs/QA_REPORT.md và nếu cần Tests/EditMode/Integration/, Tests/PlayMode/ dưới Assets/_Game/ cùng .meta. Chạy EditMode và kiểm tra Gameplay.unity trong Play Mode. Đối chiếu tám chuỗi trong LEVEL_RESULTS, cố tình thua ở màn 3–5, chơi lại, đi tiếp tới màn 5 và xác nhận hoàn thành đúng một lần. Thử nạp màn 6 qua fixture riêng, không đưa vào dữ liệu phát hành. Kiểm tra P01–P05 gồm click đúp, xe bị chặn, restart khi xe chạy và ghép, đổi kích thước, UI và input.
+
+Ghi SHA, môi trường, bằng chứng, cách tái hiện, mức độ lỗi và kết quả thực tế từng ca. Tách input ảo khỏi thao tác thật. Phối hợp chủ dự án ghi thời gian, số lần thử và so sánh màn 5 với màn 1. Phối hợp Release kiểm tra W01–W03 khi có bản Web phù hợp, ghi rõ phần còn chờ host hoặc thiết bị. Không đánh dấu đạt thay cho test chưa chạy. Báo lỗi cho thread sở hữu, không tự sửa gameplay, scene, JSON hoặc cấu hình. Commit riêng Q01, gửi SHA, báo cáo và dòng AI log. Không merge, không push, dừng chờ Coordinator.
+```
+
+### 05 · S02 · Solver · P1 sau S01 và L02
+
+```text
+Chỉ thực hiện S02 trong E:\VNGGAME\CarMatch-Solver khi Coordinator giao <SHA> đã tích hợp S01 và L02. Kiểm tra git status -sb, HEAD tại 357ddcb và index trống. Coordinator đã ghi nhận ba đường dẫn chưa stage gồm Assets/Settings/Mobile_RPAsset.asset, ProjectSettings/EditorBuildSettings.asset và ProjectSettings/ShaderGraphSettings.asset. Chỉ cho phép giữ nguyên các thay đổi đã báo này. Nếu còn thay đổi khác hoặc git diff HEAD <SHA> -- Assets/Settings ProjectSettings có nội dung, dừng và báo Coordinator. Sao lưu ba file ngoài Assets vào Builds/ cục bộ, ghi SHA256 từng file. Chạy git switch -c solver/s02 <SHA> không dùng force. Kiểm tra lại branch, HEAD và SHA256 trước khi mở Unity. Nếu Git từ chối hoặc hash khác, dừng báo Coordinator. Không restore, reset, stage hoặc commit các file cấu hình. Chỉ stage tường minh các file S02 và kiểm tra git diff --cached --name-only. Đọc AGENTS.md, START_HERE.md và GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, TEST_CASES, LEVEL_DESIGN, LEVEL_RESULTS trong Docs.
+
+Chỉ ghi Assets/_Game/Editor/Solver/ và Assets/_Game/Tests/EditMode/Solver/ cùng .meta. Tạo menu Validate/Solve All chỉ chạy trong Editor. Dùng LevelRepository.LoadAll, PuzzleRules.CreateInitialState và PuzzleSolver.Solve theo API v1. Báo lỗi dữ liệu, ngân sách, trạng thái, chuỗi ID, VisitedStates, CacheHits, PeakHolderUsage và ElapsedMs từng màn. Phân biệt LimitReached với Unsolvable. Replay độc lập từ đầu qua MoveResolver.TryApplyMove, kiểm tra từng nước, đỉnh khay sau ghép và Win. Không suy ra độ khó người chơi từ số trạng thái.
+
+Mở rộng U21 để kiểm tra mọi màn do LoadAll trả về, xác nhận đủ năm màn phát hành. Chạy lại EditMode gồm U18–U22, thử menu, fixture lỗi và ngân sách nhỏ. Không sửa Domain, Solver runtime, JSON, scene, cấu hình hay tài liệu chung. Chưa làm E01. Commit riêng S02, báo SHA, XML, log menu, số liệu replay và dòng AI log. Không merge, không push, dừng chờ Coordinator.
+```
+
+## Đợt 6 · R01 và A02
+
+Dùng SHA bàn giao đợt 6. Release kiểm tra gameplay năm màn với hình ảnh tại SHA này, phối hợp với Presentation thử lại sau khi có bản tích hợp A02.
+
+### 01 · R01 · Release · P0
+
+Lệnh PowerShell dành cho chủ dự án tạo worktree Release thủ công trên ổ E **sau tích hợp**. Thay `<SHA>` bằng SHA bàn giao. Nếu đã có branch hoặc thư mục đích, kiểm tra `git worktree list` trước khi tiếp tục. Khi mở thread Release trong Codex, chọn đúng thư mục Git vừa đăng ký.
+
+```powershell
+$base = '<SHA>'
+$repo = 'E:\VNGGAME\CarMatch'
+$release = 'E:\VNGGAME\CarMatch-Release'
+if ($base -ne (git -C $repo rev-parse develop)) { throw 'Kiểm tra SHA bàn giao' }
+git -C $repo merge-base --is-ancestor 2459386 $base
+if ($LASTEXITCODE -ne 0) { throw 'SHA chưa đủ V03, L02 và S01' }
+git -C $repo worktree add -b release/r01 $release $base
+if ($LASTEXITCODE -ne 0) { throw 'Kiểm tra branch và đường dẫn Release' }
+git -C $release status -sb
+git -C $release rev-parse HEAD
+```
+
+```text
+Bạn phụ trách Release, chỉ làm R01 trong E:\VNGGAME\CarMatch-Release trên release/r01 từ <SHA>. Kiểm tra git worktree list, git status -sb và git rev-parse HEAD. Nếu sai đường dẫn, branch, SHA hoặc có thay đổi khác, dừng và báo Coordinator.
+
+Đọc AGENTS.md, START_HERE.md và GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, LEVEL_RESULTS, TEST_CASES trong Docs. Dùng Unity 6000.3.10f1. Phạm vi R01 là cấu hình scene build trong ProjectSettings/EditorBuildSettings.asset và bằng chứng cục bộ trong Builds/. Nếu cần đổi thêm cấu hình hoặc package, báo lý do và phối hợp trước. Không sửa scene, gameplay, art, JSON, tài liệu chung hoặc xóa SampleScene.
+
+Đặt Assets/_Game/Scenes/Gameplay.unity làm scene khởi động duy nhất được bật. Xác nhận GUID và danh sách scene mà build thực sự sử dụng. Chạy EditMode, build Web MVP và phục vụ qua HTTP cục bộ. Kiểm tra tải data, WebAssembly, MIME, nén và lỗi console. Thử Chrome và Edge nếu có, xác nhận vào đúng gameplay, nhận input, resize, fullscreen, restart giữa animation, Win, Next và Lose/HolderFull màn 3. Ghi rõ số màn và SHA thực sự đã build. Xác nhận đủ năm màn và điểm kết thúc màn 5. Chạy lại sau khi tích hợp art.
+
+Lưu log, lệnh tái hiện, trình duyệt, ảnh và kết quả thật. Tách phần chưa thử khỏi phần đạt. Chỉ commit thay đổi cấu hình R01, gửi SHA, diff và dòng AI log. Không commit sản phẩm build, không deploy, không push, không merge. Dừng chờ Coordinator.
+```
+
+### 03 · A02 · Tích hợp hình ảnh · P1
+
+```text
+Bạn phụ trách Presentation, chỉ làm phần tích hợp A02 sau khi V03 đã được duyệt và tích hợp. Trong E:\VNGGAME\CarMatch-Presentation, kiểm tra Git sạch, đóng Unity ở worktree này rồi tạo nhánh bằng git switch -c presentation/a02 <SHA>. Báo thư mục, branch, HEAD và git status -sb. Nếu mốc sai hoặc branch đã có, không ghi đè.
+
+Đọc AGENTS.md, START_HERE.md, GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, ART_DIRECTION, ASSET_PIPELINE và TEST_CASES. Chỉ sửa scene, gameplay prefab ngoài Prefabs/Art/, Scripts/Presentation/ và Scripts/UI/ trong Assets/_Game/ cùng .meta liên quan. Gắn visual A01 dưới CarRoot/VisualRoot, giữ đúng CarVisual/Body, collider, hướng, màu, GUID và logic V03. Không sửa Domain, dữ liệu, script Art, asset sinh sẵn hoặc ProjectSettings. Nếu cần sửa mesh/material, gửi phạm vi cụ thể cho Coordinator tách phần Art.
+
+Kiểm tra năm màu, pivot, footprint, chọn xe, rẽ, lắc, ghép, restart và bố cục dọc/ngang. Chạy lại EditMode và kiểm tra Play Mode, đối chiếu A01–A05 và P01–P05. Phối hợp Release thử lại Web trên bản đã có art, ghi rõ phần còn chờ. Gửi ảnh, log, SHA, diff và dòng AI log. Không push hay merge. Dừng sau A02.
+```
+
+## Lịch sử đợt 5 · V03, L02 và S01 đã tích hợp
 
 C04 đã tích hợp trên `develop` tại `48f9e50`. Checkout chính đạt 143/143 EditMode và bốn chuỗi replay. Cả ba task dùng cùng SHA bàn giao của commit chốt tài liệu sau lần merge này. Thay `<SHA>` bằng SHA đầy đủ do Coordinator gửi. Ưu tiên V03 và L02. S01 chạy độc lập, không chặn hai task P0.
 
@@ -39,7 +106,7 @@ Mỗi thread chỉ thực hiện lệnh của mình một lần. Đóng Unity t�
 |---|---|---|
 | V03 | Dùng lại Presentation | `git -C 'E:\VNGGAME\CarMatch-Presentation' switch -c presentation/v03 '<SHA>'` |
 | L02 | Dùng lại Level Design | `git -C 'E:\VNGGAME\CarMatch-LevelDesign' switch -c levels/l02 '<SHA>'` |
-| S01 | Tạo worktree Solver riêng nếu chưa có | `git -C 'E:\VNGGAME\CarMatch' worktree add -b solver/s01 'C:\Users\hoang\.codex\worktrees\solver-s01\CarMatch' '<SHA>'` |
+| S01 | Dùng worktree Solver đã có trên `solver/s01` | `git -C 'E:\VNGGAME\CarMatch-Solver' status -sb` |
 
 Chạy `git status -sb` và `git rev-parse HEAD` trong từng worktree sau khi tạo nhánh. V03 và L02 có thể bắt đầu ngay với hai checkout hiện có. Khi L02 tích hợp, cần thử lại luồng Next và kết thúc ở màn 5.
 
