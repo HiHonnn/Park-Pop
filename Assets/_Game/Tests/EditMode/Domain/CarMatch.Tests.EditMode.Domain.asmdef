@@ -1,0 +1,13 @@
+{
+    "name": "CarMatch.Tests.EditMode.Domain",
+    "rootNamespace": "CarMatch.Tests.EditMode.Domain",
+    "references": [
+        "CarMatch.Domain"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ],
+    "optionalUnityReferences": [
+        "TestAssemblies"
+    ]
+}

@@ -1,0 +1,6 @@
+{
+    "name": "CarMatch.Domain",
+    "rootNamespace": "CarMatch.Domain",
+    "overrideReferences": true,
+    "noEngineReferences": true
+}
