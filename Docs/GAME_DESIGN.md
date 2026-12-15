@@ -1,0 +1,24 @@
+# Thiết kế game — Car Match Prototype
+
+## Phạm vi và căn cứ
+Chủ dự án xác nhận: xe bị chặn lắc nhẹ; xe đi được theo bốn hướng nếu có đường trống; khay 7 ô đầy mà không tạo bộ ba thì thua; Garage chỉ làm sau khi có 5 màn ổn định; hình ảnh 2.5D. Phân tích video trước đó cho thấy tự ghép bộ ba, tự nhóm màu và xe thứ 7 tạo bộ ba thì không thua. Đây là luật thống nhất cho prototype, không khẳng định giống hoàn toàn cách game gốc triển khai nội bộ.
+
+## Luật P0
+- R01: Grid logic hình chữ nhật. Mỗi xe đang đỗ chiếm một ô. Tường là ô bị chặn. Ô lối thoát khai báo tường minh. Đây là quyết định mô hình hóa prototype.
+- R02: Click/tap xe; BFS tìm đường qua 4 ô kề từ vị trí xe đến bất kỳ lối thoát nào, tránh tường và các xe khác. Không đi chéo. Ô xuất phát của chính xe được coi là đi được. Lối thoát phải là ô đường trống.
+- R03: Không có đường: không thay đổi logic; lắc xe nhẹ. Có thể highlight xe đi được (tùy chọn).
+- R04: Nước đi hợp lệ loại đúng một xe khỏi board, chèn cạnh nhóm cùng màu trong holder; nếu chưa có nhóm màu, thêm cuối. Giữ thứ tự tương đối nhóm khác.
+- R05: Sau khi chèn, nếu đủ ba xe màu đó thì loại đúng ba xe và dồn khay. Mỗi nước đi tạo tối đa một bộ ba.
+- R06: Xét kết quả SAU khi match. Win khi board VÀ holder đều rỗng. Lose nếu holder vẫn đầy (7). Nếu board còn xe nhưng không còn nước hợp lệ, xử thua deadlock (quyết định prototype). Nếu board rỗng nhưng khay còn xe, xử lý ResidualHolder như thua/trạng thái không hợp lệ; dữ liệu hợp lệ phải tránh trường hợp này.
+- R07: Chuyển trạng thái logic đồng bộ, nguyên tử. MVP khóa nhận chọn xe mới trong lúc animation đang xử lý; animation ngắn, feedback rõ. Restart mọi lúc phải hủy callback/tween cũ; chỉ Next khi Win. Thắng màn cuối hiện hoàn thành game.
+- R08: Restart tạo state mới từ dữ liệu màn bất biến; thêm màn 6 không sửa gameplay code, chỉ thêm dữ liệu và build Web lại.
+- R09: MVP không có timer, booster, Garage hoặc yêu cầu lưu tiến độ lâu dài. Chơi liền mạch đủ 5 màn.
+
+## Trình tự nước đi
+Kiểm tra ID/status → tìm đường → loại xe khỏi board → chèn holder → loại bộ ba → xác định kết quả → hiển thị xe đi ra, dồn khay và match → mở input hoặc hiện kết quả. Nước không hợp lệ không thay đổi state.
+
+## Tùy chọn sau khi có bản sẵn sàng nộp
+Garage (FIFO màu cố định, một ô spawn; phải chốt thời điểm sinh và khả năng nhìn thấy màu TRƯỚC khi viết code); di chuyển đồng thời; hint; Level Editor GUI. Mỗi mở rộng cần điều kiện nghiệm thu mới và kiểm tra lại trạng thái Solver. Giữ bản ổn định.
+
+## Hình ảnh
+Phong cách đồ chơi 2.5D nguyên bản, xe low-poly tự tạo bằng code, camera Orthographic nghiêng, mặt đường phẳng, tường thấp, màu tương phản, khay và UI kết quả bằng UGUI. Mesh 3D và hướng xoay chỉ là hiển thị. Không sao chép art game gốc. Có thể thêm biểu tượng/nhãn màu để dễ nhận diện. Xem ART_DIRECTION và ASSET_PIPELINE.
