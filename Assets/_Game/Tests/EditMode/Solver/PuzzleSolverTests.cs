@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using CarMatch.Data;
 using CarMatch.Domain;
 using CarMatch.Solver;
@@ -199,19 +200,19 @@ namespace CarMatch.Tests.EditMode.Solver
             Assert.That(result.VisitedStates, Is.LessThan(1000));
         }
 
-        [TestCase("level_01")]
-        [TestCase("level_02")]
-        [TestCase("level_03")]
-        public void U21_ReplayFromFreshResourcesState(string levelId)
+        [Test]
+        public void U21_ReplayEveryLoadedLevelIncludingAllFiveReleaseLevels()
         {
             var loaded = LevelRepository.LoadAll();
             Assert.That(loaded.Success, Is.True, string.Join("\n", loaded.Errors));
-            LevelDefinition level = System.Linq.Enumerable.Single(loaded.Levels, item => item.Id == levelId);
-            var result = PuzzleSolver.Solve(level, PuzzleRules.CreateInitialState(level), Budget);
-            Replay(level, PuzzleRules.CreateInitialState(level), result);
-            UnityEngine.Debug.Log($"{level.Id} Win [{string.Join(", ", result.SolutionCarIds)}] " +
-                $"VisitedStates={result.VisitedStates} CacheHits={result.CacheHits} " +
-                $"PeakHolderUsage={result.PeakHolderUsage} ElapsedMs={result.ElapsedMs}");
+            var required = new[] { "level_01", "level_02", "level_03", "level_04", "level_05" };
+            Assert.That(loaded.Levels.Select(level => level.Id), Is.SupersetOf(required));
+
+            foreach (var level in loaded.Levels)
+            {
+                var result = PuzzleSolver.Solve(level, PuzzleRules.CreateInitialState(level), Budget);
+                Replay(level, PuzzleRules.CreateInitialState(level), result);
+            }
         }
     }
 }
