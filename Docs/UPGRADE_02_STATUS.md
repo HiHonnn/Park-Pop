@@ -15,10 +15,10 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-M | 05 | S | Chứng minh số lượt | INTEGRATED | 989c10d | 115c0b3 | Merge 27b4fac. 69 lần chuyển đúng N−k, 5/5 Win, SolverMenu.VerifySolution. |
 | U2-D | 05 | S, M | Dashboard | INTEGRATED | 27b4fac | 82981d7 | Merge f8abe06. 60 ca trực tiếp Mono, 5 CSV 26 dòng. Chờ kiểm tra Unity cùng R. |
 | U2-L | 04 | C, M | Cấu hình sao | INTEGRATED | 27b4fac | 6b07292 | Merge 18863de. Đủ 5 ID và ngưỡng D2. Xem LEVEL_RESULTS.md. |
-| U2-H | 03 | F | Sảnh và tiến độ | INTEGRATED | 3d129a2 | 223ceb6 | Merge 046efb2. Mono 30/30, kiểm tra bố cục mô phỏng 10 cỡ, chờ Unity HVT. |
-| U2-V | 03 | H, C, A | Trạng thái xe | INTEGRATED | 046efb2 | 61d2b05 | Merge 599fc02. Đèn theo GetLegalMoves, rung thân và khói theo pha. Chờ Unity HVT. |
-| U2-T | 03 | H, C, L | Bước, sao, kết quả | RUNNING | 599fc02 | — | 03 nối Stars.json, HUD, lưu kết quả và chạy Unity riêng. |
-| U2-R | 03 + 05 | D, H, V, T | Visual Replay | RUNNING | f8abe06 | 376e661 | Editor tích hợp a01982e. Mono 78/78, mô phỏng 69 lệnh. Còn phần 03 và kiểm chứng Unity. |
+| U2-H | 03 | F | Sảnh và tiến độ | INTEGRATED | 3d129a2 | 223ceb6 | Merge 046efb2. Mono 30/30. T đã sửa lỗi CanvasRenderer của khóa và xác nhận cuộn. |
+| U2-V | 03 | H, C, A | Trạng thái xe | INTEGRATED | 046efb2 | 61d2b05 | Merge 599fc02. T/Run2 có 17.342 mẫu, không phát khói khi chờ hoặc đỗ. |
+| U2-T | 03 | H, C, L | Bước, sao, kết quả | INTEGRATED | 599fc02 | 8ebe523 | Merge 19bb9a0. T/Run2 Unity 213 kiểm tra trong 3.080 khung, 69 lệnh, 15/15 sao. |
+| U2-R | 03 + 05 | D, H, V, T | Visual Replay | RUNNING | f8abe06 | 376e661 | Editor a01982e. Mono 78/78. 03 bắt đầu từ 19bb9a0 sau khi tích hợp T, V, H và D. |
 | U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | TODO | — | — | NOT RUN |
 | U2-W | 01 + 06 | Q và 00 duyệt | Web chung | TODO | — | — | NOT RUN |
 | U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
