@@ -48,6 +48,7 @@ namespace CarMatch.Application
         private bool trackProgress;
         private int scoredSession = -1;
         private int stars;
+        private StarThresholds thresholds;
         private double pausedAt;
         private bool presentationPaused;
         private float presentationSpeed = 1f;
@@ -214,6 +215,18 @@ namespace CarMatch.Application
             }
 
             // Repository đã kiểm tra toàn bộ tập màn và sắp theo order.
+            try
+            {
+                thresholds = StarThresholds.Load();
+            }
+            catch (System.FormatException error)
+            {
+                levels = null;
+                phase = Phase.LoadError;
+                Debug.LogWarning(error.Message);
+                hud.ShowLoadError("Cấu hình sao không hợp lệ.");
+                return;
+            }
             levels = result.Levels;
             levelIndex = 0;
             progress = openLobby
@@ -296,11 +309,13 @@ namespace CarMatch.Application
             int minimum = Level.Cars.Count;
             if (minimum == 0 || seq != minimum)
             {
-                Debug.LogWarning($"Màn {Level.Id} thắng với {seq}/{minimum} bước. Không ghi kỷ lục.");
+                Debug.LogWarning($"Màn {Level.Id}, phiên {session}, thắng với S={seq}, N={minimum}, " +
+                    $"còn {state.RemainingCarIds.Count} xe, bãi {state.HolderCarIds.Count}. Không ghi kỷ lục.");
                 return;
             }
 
-            stars = StarScoring.Calculate(state.Status, seq, minimum, 0, 1);
+            var (a, b) = thresholds.For(Level.Id);
+            stars = StarScoring.Calculate(state.Status, seq, minimum, a, b);
             if (trackProgress)
                 progress.RecordWin(Level.Id, stars, seq);
         }
@@ -542,7 +557,7 @@ namespace CarMatch.Application
                     break;
                 case GameStatus.Win:
                     phase = Phase.Win;
-                    hud.ShowWin(levelIndex + 1, levels.Count, stars, progress.Stars(Level.Id),
+                    hud.ShowWin(levelIndex + 1, levels.Count, seq, Level.Cars.Count, stars, progress.Stars(Level.Id),
                         progress.Steps(Level.Id), progress.Warning);
                     break;
                 case GameStatus.Lose:

@@ -33,6 +33,10 @@ namespace CarMatch.UI
         private GameObject confirmPanel;
         private Text steps, goal;
         private RectTransform background, shadow;
+        private RectTransform resultCard, resultShadow;
+        private GameObject starRow;
+        private readonly HudIcon[] rating = new HudIcon[3];
+        private Text record;
         private bool? wide;
 
         private void EnsureControls()
@@ -58,12 +62,13 @@ namespace CarMatch.UI
             goal = ui.Label(bar, "Goal", "Ghép 3 xe", 24, 146, 0, 0);
 
             var card = (RectTransform)title.transform.parent;
-            card.sizeDelta = ((RectTransform)resultPanel.transform.Find("Shadow")).sizeDelta =
-                new Vector2(506, 370);
-            title.rectTransform.anchoredPosition = Vector2.up * 124;
-            message.rectTransform.anchoredPosition = Vector2.up * 50;
+            resultCard = card;
+            resultShadow = (RectTransform)resultPanel.transform.Find("Shadow");
+            starRow = ui.Panel(card, "Rating", HudElements.Ink, 230, 66, 0, 104).gameObject;
+            for (int i = 0; i < rating.Length; i++)
+                rating[i] = HudElements.Icon(starRow.transform, HudIcon.Shape.Star, 53, (i - 1) * 66, 1, HudElements.Gold);
+            record = ui.Label(card, "Record", "", 24, 480, 0, -3);
             message.supportRichText = false;
-            ((RectTransform)next.transform).anchoredPosition = new Vector2(112, -41);
             resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 422, 62, 0, -119);
 
             confirmPanel = ui.Panel(transform, "ConfirmExit", new Color(0.1f, .14f, .24f, .66f), 0, 0).gameObject;
@@ -227,14 +232,17 @@ namespace CarMatch.UI
             ShowResult("Không thể tải màn", detail, false, "Thử lại", false);
         }
 
-        internal void ShowWin(int number, int count, int stars, int best, int stepsBest, string warning)
+        internal void ShowWin(int number, int count, int stepsTaken, int minimum, int stars,
+            int best, int stepsBest, string warning)
         {
-            string detail = stars == 0 ? "Không ghi kỷ lục" : $"{stars} sao";
-            if (best > 0)
-                detail += $"   Kỷ lục {best} sao, {stepsBest} bước";
+            string detail = stars == 0 ? "Không ghi kỷ lục" : $"{stepsTaken} bước · Tối thiểu {minimum}";
+            record.text = best > 0 ? $"Kỷ lục {best} sao · {stepsBest} bước" : "";
             if (!string.IsNullOrEmpty(warning))
-                detail += "\n" + warning;
-            ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", detail, number < count, "Chơi lại");
+                record.text = warning;
+            for (int i = 0; i < rating.Length; i++)
+                rating[i].color = i < stars ? HudElements.Gold : Color.gray;
+            ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", detail, number < count,
+                "Chơi lại", won: true);
         }
 
         internal void ShowLoss(LoseReason reason)
@@ -248,18 +256,27 @@ namespace CarMatch.UI
             ShowResult("Thua rồi!", detail, false, "Chơi lại");
         }
 
-        private void ShowResult(string heading, string detail, bool canAdvance, string action, bool canLeave = true)
+        private void ShowResult(string heading, string detail, bool canAdvance, string action,
+            bool canLeave = true, bool won = false)
         {
             lobby.Root.SetActive(false);
             confirmPanel.SetActive(false);
             resultLobby.gameObject.SetActive(canLeave);
+            starRow.SetActive(won);
+            record.gameObject.SetActive(won);
+            resultCard.sizeDelta = resultShadow.sizeDelta = new Vector2(506, won ? 450 : 370);
+            title.rectTransform.anchoredPosition = Vector2.up * (won ? 178 : 124);
+            message.rectTransform.anchoredPosition = Vector2.up * (won ? 42 : 50);
+            ((RectTransform)resultLobby.transform).anchoredPosition = Vector2.down * (won ? 162 : 119);
             startPanel.SetActive(false);
             title.text = heading;
             message.text = detail;
             header.SetActive(false);
             retryLabel.text = action;
             next.gameObject.SetActive(canAdvance);
-            ((RectTransform)retry.transform).anchoredPosition = new Vector2(canAdvance ? -112f : 0f, canLeave ? -41f : -82f);
+            float y = won ? -84f : canLeave ? -41f : -82f;
+            ((RectTransform)next.transform).anchoredPosition = new Vector2(112, y);
+            ((RectTransform)retry.transform).anchoredPosition = new Vector2(canAdvance ? -112f : 0f, y);
             resultPanel.SetActive(true);
         }
     }
