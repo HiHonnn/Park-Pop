@@ -7,15 +7,15 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng, giới hạn |
 |---|---|---|---|---|---|---|---|
 | U2-00 | 00 | — | Chốt giao diện, quyền và mốc | VERIFIED | d908345 | 989c10d | Kiểm tra Git, asmdef, API và quyền ghi |
-| U2-F | 03 | 00 | P1 đổi tab | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
-| U2-C | 02 | 00 | Lệnh và điểm sao | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
-| U2-S | 05 | 00 | Bằng chứng Solver | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
+| U2-F | 03 | 00 | P1 đổi tab | INTEGRATED | 989c10d | f6e1a16 | Merge 3d129a2. Node 24/24, Chrome và Edge 9/9 DOM mỗi bên, chờ kiểm P1 Web. |
+| U2-C | 02 | 00 | Lệnh và điểm sao | INTEGRATED | 989c10d | be20e3b | Merge 8f79710. Mono 96/96 Domain, 98/98 Data. U2-C/*.xml |
+| U2-S | 05 | 00 | Bằng chứng Solver | VERIFIED | 989c10d | 989c10d | Solver/Checks/U2-S.json. Mono xác minh chuỗi 5/5 Win, 69 lượt. Chưa thử cửa sổ Unity. |
 | U2-A | 07 | 00 | Đèn, neo, khói | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
 | U2-Q0 | 06 | 00 | Ma trận kiểm thử | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
-| U2-M | 05 | S | Chứng minh số lượt | TODO | — | — | NOT RUN |
+| U2-M | 05 | S | Chứng minh số lượt | RUNNING | 989c10d | — | Dùng lại kết quả S |
 | U2-D | 05 | S, M | Dashboard | TODO | — | — | NOT RUN |
 | U2-L | 04 | C, M | Cấu hình sao | TODO | — | — | NOT RUN |
-| U2-H | 03 | F | Sảnh và tiến độ | TODO | — | — | NOT RUN |
+| U2-H | 03 | F | Sảnh và tiến độ | RUNNING | 3d129a2 | — | Sảnh, lưu tiến độ và điều hướng |
 | U2-V | 03 | H, C, A | Trạng thái xe | TODO | — | — | NOT RUN |
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | TODO | — | — | NOT RUN |
 | U2-R | 03 + 05 | D, H, V, T | Visual Replay | TODO | — | — | NOT RUN |
