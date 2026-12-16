@@ -57,3 +57,7 @@ Release dùng git archive tại SHA `6ae18a3`. Cơ chế duyệt tự động t�
 ### Bản sửa khi đổi tab
 
 Presentation bàn giao `4dfe974`, tích hợp ở `225c19b1d5443c938ec8c3510235d61e5c53ce7f`. MouseFocusGuard.jslib chỉ áp dụng cho WebGL. Sau blur hoặc ẩn tab, bộ lọc chặn thao tác kéo trái cũ trên canvas cho tới lần nhấn mới. Không thay luật hay cấu hình dự án. Tại `CarMatch-Presentation/Builds/Upgrade01/W-focus/`, replay.txt tái hiện được lỗi đối chứng rồi lọc hai sự kiện kéo. dom-check.txt ghi 8/8 ca Chrome DOM, Play/Play.xml ghi 7/7 ca Unity. Đây là kiểm tra riêng trước khi thử lại sản phẩm.
+
+QA đã xác nhận lỗi của lần 1 cả trên Edge (Edge-trace). Kéo khi không đổi tab và nhả trước khi đổi tab đều đạt trên hai trình duyệt. Xem `CarMatch-QA/Builds/Upgrade01/W-6ae18a3/UPG-W-QA.md`.
+
+Chạy lại K01–K11 trên `225c19b` trong QA/Q2-225c19b. Đạt 223/223 EditMode và 21/21 Play Mode, giữ 173 + 6 ca cũ, không skip hoặc inconclusive. A–B cách 164,79 ms, cùng đi trong 140 khung, 8 chuỗi khớp 99/99 lượt, Solver thắng đủ 5 màn. Kiểm thêm 6/6 trace sự kiện trên Node. Xem QA-Q2-focus.md và Focus-result.txt. Coordinator cấp lượt build thứ hai chỉ để đóng gói bản sửa WebGL sau các kiểm tra này.
