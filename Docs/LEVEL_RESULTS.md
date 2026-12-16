@@ -1,4 +1,67 @@
-# Kết quả thiết kế và replay năm màn · L01 và L02
+# Kết quả thiết kế và replay năm màn · L01, L02 và UPG-L
+
+## UPG-L · Nối sân với bảy ô đỗ · 16/12/2026
+
+**Giữ nguyên cả năm JSON.** Mỗi màn có một cửa ở đáy và cả hàng đáy trống liên tục. Có thể nối xuống làn từ mọi ô của hàng này trong phạm vi puzzle gốc. Màn 5 có những lượt cần đi qua cửa giữa do tường và xe còn trên sân. Không cần ép mọi xe qua cửa giữa ở bất kỳ màn nào.
+
+### Bảng chuyển đổi theo [API v1.1](API_CONTRACT.md) và [mục 3](CARMATCH_UPGRADE_01.md)
+
+Tọa độ tính từ 0, gốc dưới trái. Bù theo thứ tự trái / phải / trên. `W` là chiều rộng lẻ nhỏ nhất ≥ cả 7 và chiều rộng gốc. Bù cột dư bên phải, bù một hàng trên nếu chiều cao gốc chẵn. Từ ô logic `(x,y)`, cộng `(bù trái,2)` cho mọi xe, tường và cửa. Hàng đáy logic `y=0` thành `y=2`, làn ngang trống chiếm toàn bộ `y=1`, bãi ở `y=0`.
+
+| ID / order | Gốc | Bù | Puzzle sau bù | Sân cuối | Cửa logic → hiển thị | x đáy logic → x nối tại y=2 | x đỗ / x tường ở bãi |
+|---|---|---|---|---|---|---|---|
+| level_01 / 1 | 5×5 | 1/1/0 | 7×5 | 7×7 | (2,0) → (3,2) | 0–4 → 1–5 | 0–6 / không |
+| level_02 / 2 | 6×6 | 0/1/1 | 7×7 | 7×9 | (2,0) → (2,2) | 0–5 → 0–5 | 0–6 / không |
+| level_03 / 3 | 7×7 | 0/0/0 | 7×7 | 7×9 | (3,0) → (3,2) | 0–6 → 0–6 | 0–6 / không |
+| level_04 / 4 | 8×8 | 0/1/1 | 9×9 | 9×11 | (3,0) → (3,2) | 0–7 → 0–7 | 1–7 / 0 và 8 |
+| level_05 / 5 | 9×9 | 0/0/0 | 9×9 | 9×11 | (4,0) → (4,2) | 0–8 → 0–8 | 1–7 / 0 và 8 |
+
+Ô đỗ số 1–7 có chỉ số `i=0…6`, tâm `((W−7)/2+i,0)`. Đếm từ trái và từ trên theo số 1, các cột đỗ là 1–7 ở màn 1–3 và 2–8 ở màn 4–5. Hai hàng cuối lần lượt là 6/7, 8/9, 8/9, 10/11, 10/11. Tường bù chỉ nằm trong phần puzzle. Ví dụ màn 1 có thể tới ô đỗ 1 bằng cách xuống làn tại x=1 rồi sang x=0, không đi qua tường tại (0,2).
+
+| Màn | ID xe | y logic thấp nhất của xe / tường | Tường gốc + bù puzzle | Xe / tường trên đáy gốc | ID đi được lúc đầu | Đi được / tổng | Bị chặn |
+|---|---|---|---:|---|---|---:|---:|
+| 1 | 0–5 | 1 / không có | 0 + 10 | 0 / 0 | 0–5 | 6/6 | 0 |
+| 2 | 0–8 | 1 / 3 | 5 + 13 | 0 / 0 | 0–5 | 6/9 | 3 |
+| 3 | 0–11 | 3 / 4 | 9 + 0 | 0 / 0 | 0–3 | 4/12 | 8 |
+| 4 | 0–17 | 2 / 2 | 26 + 17 | 0 / 0 | 0, 1 | **2/18** | 16 |
+| 5 | 0–23 | 1 / 1 | 30 + 0 | 0 / 0 | 0, 1, 2 | **3/24** | 21 |
+
+Màn 4 và 5 cùng hiển thị 9×11 nhưng khác đường vào đáy. Ở màn 4, hàng logic y=2 chỉ hở tại x=1,6. Bên dưới còn hàng y=1 trống suốt 8 cột. Màn 5 có tường tại x=1–3 và 5–7 trên cả hai hàng y=1,2, chỉ hở ở x=0,4,8. Mở thêm điểm nối ở dưới vẫn giữ các nút chặn này.
+
+### Vì sao không đổi nước đi và cách tính đường ngắn nhất
+
+1. Cả 35 ô đáy gốc đều không có xe hoặc tường lúc đầu. `MoveResolver.TryApplyMove` chỉ loại ID khỏi `RemainingCarIds`, không sinh hay di dời xe trong puzzle. Vì thế đoạn đáy chứa cửa vẫn trống trong mọi trạng thái logic đạt được. Xe đang chạy có thể tạm chiếm đường vật lý, cần điều phối riêng theo mục 4 của đề bài.
+2. Đường cũ tới cửa đã chạm đoạn này. Ngược lại, từ một điểm bất kỳ trên đoạn, đi ngang giữa các ô kề trống luôn tới cửa cũ. Hai điều kiện đi được tương đương. Tập ID hợp lệ và deadlock giữ nguyên. Với cùng ID được chọn, luật khay và xét kết quả cũng giữ nguyên. Không dùng làn để quay lại puzzle. Không áp dụng kết luận cho đáy có vật cản hoặc cửa khác biên nếu chưa chứng minh lại.
+3. Dùng trạng thái **trước** khi lấy xe. Với mỗi x logic trên đoạn, gọi d(x) là số bước BFS trong puzzle tới (x,0). Đặt b là x hiển thị của ô giữ chỗ. Chọn giá trị nhỏ nhất của `d(x) + 1 + abs(x + OffsetX − b) + 1`. Hai bước dọc là xuống làn và vào ô. Mọi đường hợp lệ phải qua một điểm nối, và từ đó đi ngang trên làn trống đạt đúng cận này. Phá hòa theo BFS trên, phải, dưới, trái tính trên toàn đường. Không cộng thêm một chặng bắt buộc qua cửa cũ.
+
+Ví dụ ở lượt đầu màn 4, xe 0 đi từ (1,4) hiển thị thẳng tới ô 1 tại (1,0) trong 4 bước. Ép qua (3,2) rồi tới cùng đích mất 8 bước. Màn 5, xe 0 tới ô 1 trong 4 bước thay vì 10 qua (4,2). Xe 1 ở trục giữa lại phải qua (4,2) ở lượt 2.
+
+### Đối chiếu tám chuỗi và điểm giữa
+
+Dùng nguyên [bảng chuỗi ID L02](#nhật-ký-nạp-và-replay-l02--15122026) bên dưới. Đích mỗi xe là vị trí của ID trong `HolderAfterInsert` ngay khi nhận lệnh. Các tổng dưới đây tính số cạnh với đích này cố định, chưa tính đổi đích, dồn bãi hoặc chờ xe. Cột “qua cửa” đếm đường ngắn nhất được chọn có chạm cửa cũ. Tâm biên là `(W/2 lấy phần nguyên,2)`, tâm làn có cùng x ở y=1. “Bắt buộc” đếm lượt mà chặn riêng tâm biên trên bản sao làm mất mọi đường tới ô đỗ đó.
+
+| Màn | Kết quả | Lượt | Đỉnh sau ghép | Bước ép qua cửa → ngắn nhất | Qua cửa | Qua tâm biên | Bắt buộc | Qua tâm làn |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| 1 | Win | 6 | 2 | 42 → 36 | 0 | 0 | 0 | 3 |
+| 2 | Win | 9 | 3 | 59 → 55 | 4 | 1 | 0 | 3 |
+| 3 | Win | 12 | 6 | 121 → 105 | 0 | 0 | 0 | 6 |
+| 3 | Lose/HolderFull | 7 | 7 | 69 → 53 | 0 | 0 | 0 | 2 |
+| 4 | Win | 18 | 6 | 202 → 182 | 2 | 1 | 0 | 9 |
+| 4 | Lose/HolderFull | 10 | 7 | 102 → 96 | 1 | 1 | 0 | 5 |
+| 5 | Win | 24 | 6 | 244 → 226 | 14 | 14 | 10 | 14 |
+| 5 | Lose/HolderFull | 13 | 7 | 113 → 99 | 7 | 7 | 5 | 7 |
+
+- **Màn 1 và 3** không chạm tâm biên trong các chuỗi này. Cả năm màn đều có xe đi ngang qua tâm làn hoặc rẽ tại đó để vào ô giữa.
+- **Màn 2 và 4** có cửa cũ lệch trái một cột so với tâm sau bù. Xe 1 ở lượt 5 màn 2 và xe 6 ở lượt 8 cả hai nhánh màn 4 đi qua tâm biên theo thứ tự BFS. Bỏ điểm này vẫn có đường dài bằng nhau.
+- **Màn 5** trùng cửa và tâm biên. Trên nhánh thắng, các ID `1 4 7 10 13 16 22 23 21 18` buộc qua đó vì tường và xe còn lại ngăn đường vòng ra hai mép. ID 20 ở lượt cuối có đường vòng dài hơn. Với ID 3, 9, 12, BFS chọn qua tâm trong số các đường ngắn bằng nhau. Trên nhánh thua, các ID `1 4 7 10 13` buộc qua tâm. Đây là điểm trên đường đi, không cần dừng hoặc đặt mũi tên đích.
+
+### Căn cứ và giới hạn UPG-L
+
+Tại `805ea932008b81b1999465a37f97340259e6ca78`, chạy `pwsh -NoProfile -File Builds/Upgrade01/UPG-L/Verify.ps1` trong worktree LevelDesign. Probe cục bộ biên dịch Data và Domain của SHA gốc trong bộ nhớ, nạp năm JSON bằng `LevelRepository.LoadFromJson`. Bằng chứng cục bộ trong `Builds/Upgrade01/UPG-L/` gồm `Summary.txt`, `Routes.csv` (đường từng lượt), `SHA256.csv`, `Probe.cs` và lệnh trên. Thư mục này không đưa vào Git.
+
+- Tạo trạng thái mới cho mỗi chuỗi trên bản gốc và bản sao dùng đoạn đáy làm tập cửa. So `GetLegalMoves`, replay bằng `TryApplyMove` và so ID còn lại, thứ tự trước ghép, bộ ba, khay cuối mỗi lượt, trạng thái và lý do. Khớp 5 chuỗi thắng, 3 chuỗi thua, 99 lượt kể cả tiền tố lặp.
+- Trên bản sao hiển thị, mỗi lần cho phép vào đúng một đích từ làn. Dùng `Pathfinder.FindExitPath` của SHA gốc để kiểm tra mọi ID còn trên sân trước mỗi lượt với 7 đích. Cả 7.329 phép thử khớp tập đi được gốc, gồm 2.408 đi được và 4.921 bị chặn. Với từng xe được chọn, 693/693 độ dài tới bảy đích khớp giá trị nhỏ nhất tính từ BFS tới từng ô đáy.
+- Đây là số liệu đối chiếu cho UPG-C, UPG-P và UPG-S. SHA gốc chưa có `ParkingLayout` và `FindParkingPath`. Chưa chạy hai API mới, Solver, Unity, Play Mode hoặc Web trong UPG-L. Cần đối chiếu lại với mã tích hợp trước khi kết luận K01–K03.
 
 ## Nhật ký nạp và replay L02 · 15/12/2026
 
