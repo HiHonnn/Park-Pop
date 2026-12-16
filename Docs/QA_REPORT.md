@@ -388,3 +388,141 @@ Lỗi server, cache, thao tác hoặc script thì thử lại cùng gói. Chỉ 
 - Q2 dùng Unity `-batchmode -projectPath <bản sao ứng viên> -runTests -testPlatform <EditMode hoặc PlayMode> -testResults <xml> -logFile <log>` tuần tự, giữ đồ họa cho Play Mode. Đặt `CARMATCH_QA_EVIDENCE` tới thư mục bằng chứng mới ngoài Assets. Tên PNG có UTC, frame, phiên, seq và mốc thao tác. `GameplayObservations.cs` lấy mẫu ở cuối render camera, ghi motion.tsv cho ca theo dõi với thời gian mô phỏng và thời gian thực, seq đã nhận/đã diễn, stage, ID, XZ, đích 0–6, chuyển động, chờ, đỗ, số lần ghép.
 - Theo P/QA.md và F/QA.md, đo bận bằng PendingCount, seq và presentedSeq. ReservedIndex có thể thuộc nhóm kế, còn Bay.reservations chỉ là nhóm hiện hành. Không dựa vào tên Resolving. Thiếu điểm quan sát trên P riêng lẻ phải chờ F. Test cờ và số liệu vị trí bổ trợ nhau.
 - Giới hạn của phép đo tự động gồm ngưỡng phát hiện tâm xe sát nhau dưới 0,5 ô khi nội suy giữa hai frame, bước nhảy trên 1,01 ô/frame, tâm vào ô tường và timeout chờ hội tụ. Không chứng minh mọi va chạm mesh hoặc mọi lịch bấm. Chưa đo đúng biên 120 ms trên thiết bị thật, chuột do hệ điều hành tổng hợp từ touch, focus thật, ảnh hay FPS thực tế. Không có build Web ở Q1.
+
+## U2-Q0 · Kế hoạch kiểm thử Upgrade 02
+
+**Đã lập kế hoạch. Tất cả G01–G19 và K01–K11 của đợt này đều NOT RUN. P1 đổi tab vẫn mở.** Căn cứ [kế hoạch II–III](CARMATCH_UPGRADE_02.md), [API v1.2](API_CONTRACT.md), [phân công](UPGRADE_02_STATUS.md) và [các chuỗi cũ](LEVEL_RESULTS.md). Gốc sau U2-00 là `989c10d80e4a60421c469b01d46d3d2c8ce0ea68`, nhánh `upgrade/02-q0`. Chỉ bổ sung báo cáo. Các kết quả phía trên thuộc đợt trước.
+
+### Phạm vi, mốc so sánh và cách ghi
+
+- U2 là task, G là ca nghiệm thu mới, K là ca hồi quy [Upgrade 01](CARMATCH_UPGRADE_01.md), P01–P05 là test tích hợp cũ. P1 ở đây là mức lỗi. 06 chịu trách nhiệm đối chiếu từng hàng. Cột “Phối hợp” chỉ nhóm sở hữu chức năng. 02 phụ trách luật và điểm, 03 giao diện và input, 04 cấu hình sao, 05 Solver, 07 hình ảnh, 01 gói Web. 00 duyệt SHA và tích hợp.
+- **U2-Q0** chỉ kiểm kê tĩnh. Đợi U2-H tích hợp trước khi điều chỉnh test vào màn. **U2-Q** cần Q0, R và F đã tích hợp. Trên một SHA, chạy Unity 6000.3.10f1 với `-batchmode -projectPath <bản sao QA> -runTests -testPlatform <EditMode|PlayMode> -testResults <xml> -logFile <log>`, lần lượt EditMode rồi PlayMode. Đặt `CARMATCH_QA_EVIDENCE` vào thư mục riêng của lượt chạy. Chỉ một lượt Unity nặng tại một thời điểm. Đối chiếu thêm Game View và thao tác Editor.
+- **U2-W** cần Q đạt, F đã kiểm tra sơ bộ và 00 duyệt SHA. 01 build một gói, 01 và 06 chạy độc lập, ưu tiên G11 trước G12. Chưa có gói hoặc thiếu quyền điều khiển thì ghi phần bị chặn, giữ các ô chưa thử ở NOT RUN. Không dùng kiểm tra Node, ảnh cũ hoặc kết quả 01 để đóng P1.
+- Lưu ngoài Git tại `Builds/Upgrade02/<SHA>/<người chạy>/<môi trường>/<lượt>/`. Gắn mỗi kết luận với SHA nguồn, SHA-256 gói nếu có, UTC và múi giờ, phiên bản công cụ, OS/GPU, kích thước canvas, DPR, zoom, thiết bị, nguồn input, người thực hiện, log và ảnh gốc. Đối chiếu hash ảnh với log cùng lượt. Tách bằng chứng QA trực tiếp, QA đọc lại và nhóm khác thực hiện. Không gộp lượt module vào tổng tích hợp.
+
+| Phiếu thực thi (nhân bản cho từng biến thể) | Người, ngày giờ, môi trường, SHA/build | Dữ liệu đầu, bước, kỳ vọng | Thực tế, thời điểm, bằng chứng | Kết quả, mức lỗi, nhóm xử lý |
+|---|---|---|---|---|
+| ID G/K, nhánh, số lần | Chờ chạy | Theo hàng tương ứng bên dưới | Chưa có | NOT RUN |
+
+Khi sai, lưu bước tái hiện tối thiểu, tần suất, trạng thái trước/sau, điều kiện khôi phục và SHA cần kiểm lại. Ưu tiên P0 nếu mất dữ liệu thật, không khởi động hoặc không thể hoàn thành luồng chính. P1 cho tự chọn, mất lệnh đầu, sai luật, sai điểm, demo ghi tiến độ hoặc callback cũ tác động phiên mới. P2 cho lỗi trình bày cục bộ không cản thao tác. Báo nhóm sở hữu và 00. Không tự miễn trừ. Ca nhiều biến thể phải ghi từng kết quả và phần thiếu.
+
+### Bảo toàn danh mục trước khi đổi Sảnh
+
+Đã so Git tree của Assets, Packages và ProjectSettings với `225c19b1d5443c938ec8c3510235d61e5c53ce7f`. Cả ba trùng. Đọc XML lịch sử trong `Builds/Upgrade01/Q2-225c19b/`, kiểm tên đầy đủ kể cả tham số và so số thuộc tính Test, TestCase, UnityTest theo namespace, lớp và phương thức trong nguồn tại gốc. Không lệch số ca theo phương thức. Đây là kiểm kê, chưa xác nhận Test Runner trên ứng viên mới.
+
+| Bộ | Danh mục giữ lại | Số ca lịch sử | Đợt này |
+|---|---|---:|---|
+| EditMode.Data | LevelRepositoryTests 5, LevelValidatorTests 83, ParkingReplayTests 8 | 96 | NOT RUN |
+| EditMode.Domain | CoreFoundationTests 4, HolderRulesTests 11, MoveResolverTests 22, ParkingTests 17, PathfinderTests 18 | 72 | NOT RUN |
+| EditMode.Integration | ParkingReplayTests gồm 8 chuỗi, 1 Solver và 1 cặp nhánh lượt 7 | 10 | NOT RUN |
+| EditMode.Solver | LevelDraftTests 12, LevelPreviewTests 15, PuzzleSolverTests 12, SolverMenuTests 6 | 45 | NOT RUN |
+| PlayMode.GameplayTests | 6 trong GameplayTests.cs và 15 trong ConcurrentParkingTests.cs, dùng chung GameplayObservations và ResultCounter | 21 | NOT RUN |
+
+- Mốc K11 mới là **223 + 21** tên đầy đủ phân biệt hoa thường, bao gồm 173 + 6 cũ. Giữ cả tham số, hành vi và độ chặt từng kiểm tra. So đa tập fullname và số lần theo phương thức. Báo mất, thêm, trùng, đổi tên hoặc đổi tham số cùng ánh xạ và lý do. Tên mới không bù tên mất. Kiểm exit, XML root, từng case, log, không skip, Ignore, Explicit, inconclusive hay lỗi. Không suy đạt từ tổng số.
+- Tại QA, `Builds/Upgrade02/Q0-989c10d/` lưu EditMode-baseline.csv, PlayMode-baseline.csv, hai danh sách *-names.txt, Static.txt, Trees.txt, K11-historical.txt, Routes-source.csv và HistoricalInputs.csv. Script cũ `Builds/Upgrade01/Q1/Check-K11.ps1` còn chạy được trên XML lịch sử, không thiếu tên nhưng chỉ lấy 173 + 6 làm mốc fullname và so danh sách phương thức cố định. Khi thêm ca phải đối chiếu thêm mốc mới, tách ca bổ sung và giữ nguyên script cũ.
+- Sau H, rà UnitySetUp của GameplayTests, K09_UnloadCancelsAndReturnsToStart, Retry sau LoadError, CheckFresh, P05 và LoadFixture. Đổi kỳ vọng nhả Chơi vào thẳng Playing sang kiểm Sảnh rồi chọn thẻ thật bằng UI. Giữ thử giữ/hủy, không xuyên, chỉ một phiên gameplay sau khi chọn, không tăng seq do UI. Dùng tiến độ QA riêng để mở màn cần thử. Test khóa/mở phải đi đúng luồng. Không ép field để vượt khóa. Rà phép đo thân xe đứng yên vì có rung phần con, vẫn kiểm root, collider và kết thúc lắc. Chưa sửa test ở Q0.
+
+### Dữ liệu và quan sát dùng chung
+
+- **Danh mục thật** chỉ đọc 5 tệp level_01–05 trong `Assets/_Game/Resources/Levels`. So SHA-256 trước/sau với nguồn, danh mục và dữ liệu runtime. Tệp sao `Resources/Scoring/Stars.json` phiên bản 1 có đúng năm ID theo D2, tách khỏi Levels. Đối chiếu ID, không dùng chỉ số mảng thay ID.
+- **Màn 6** dùng lại U17_P04_SixthLevelInMemoryOnly. Sao chép văn bản 5 màn vào dictionary mới, thêm khóa nguồn `00_qa`, id `qa_six`, order 6, lưới 3×3, cửa (1,0), capacity 7, ba xe Green 42,7,81 ở (0,2),(1,2),(2,2). Gọi LevelRepository.LoadFromJson trong test, chuyển danh mục tới phiên QA và Dashboard thử qua điểm nạp đã xác minh. Không thêm file vào Assets. Một biến thể đổi order 6 thành 10 để thử khoảng trống. Nếu công cụ chưa nhận danh mục ngoài, báo thiếu điểm nạp cho 05 và ghi BLOCKED riêng. LoadAll vẫn trả 5.
+- **Mẫu lỗi và chuyển động** giữ `qa_broken` với JSON {}, `isolated` là deadlock hợp lệ bị tường ngang cách cửa, `qa_long` và NarrowBoard của K06–09 trong mã test. ID 0 là hợp lệ. Bản nháp CSV hoặc JSON tạm chỉ nằm ngoài Assets. EditMode.Integration giới hạn Editor, PlayMode dùng TestAssemblies và các tệp hiện có bọc UNITY_EDITOR. Phải kiểm tra rò rỉ ở gói cuối.
+- **Lưu trữ** dùng tài khoản/môi trường QA cô lập hoặc kho lưu thay thế chỉ trong test. Bản sao project vẫn có thể dùng chung PlayerPrefs nếu trùng company/product. Không thử trên tiến độ thật, không DeleteAll. Với Web dùng profile tạm riêng theo người và trình duyệt. Ghi phiên bản, lastWonId và records theo levelId, won, bestStars, bestSteps của `CarMatch.Progress.v1`, trạng thái khóa có tồn tại, dữ liệu thô và hash trước/sau, giữ một khóa đối chứng. Có cả hồ sơ trống, đã thắng một phần và hoàn tất.
+- **Trace** ghi thời gian đơn điệu lúc nhấn/nhả/nhận và frame, generation, seq (= S), presentedSeq, PendingCount, MotionStage, MatchCount, ID, ReservedIndex, đường và vị trí root XZ, trạng thái đợi/đỗ, board, bãi trước/sau ghép, lý do từ chối hoặc thua, HUD và số lần ghi. So từng lệnh với MoveResolver, so presentedState ở đúng mốc trình diễn. Ảnh có timestamp trước, trong và sau chuyển pha. Không dùng số khung cố định thay thời điểm input.
+
+### Ma trận G01–G19
+
+EM là EditMode, PM là Play Mode trong Gameplay, ED là thao tác Editor, W là Web chung. Ghi kết quả riêng theo môi trường. Các số trong bảng là kỳ vọng.
+
+| Ca | Nơi thử · phối hợp | Dữ liệu và thao tác | Kỳ vọng và bằng chứng cần thu | Trạng thái |
+|---|---|---|---|---|
+| G01 | PM/W · 03 | Hồ sơ trống, giữ rồi hủy Chơi, nhả hợp lệ, bấm khóa thật và thẻ tương lai, chọn màn 1 | Sảnh mở một lần, 0/5 và 0/15, chỉ màn 1 mở. Thẻ khóa nêu điều kiện, thẻ sắp ra mắt không tải. Không xuyên, ảnh Sảnh và trace S=0 | NOT RUN |
+| G02 | PM · 03/07 | Màn 2 nhận 0,3. Bấm 7 bị chặn nhiều lần rồi chọn 5 mở 7. So GetLegalMoves, quay cận đèn và thân | Trước mở chỉ lắc khi chạm, không đèn, S=2. Sau mở hai đèn sáng, rung nhẹ lệch pha, root và hitbox cố định. Nhận 7 tắt rung và đèn. Không nhấp nháy mỗi cooldown, không dò đường mỗi frame | NOT RUN |
+| G03 | PM/W · 02/03/07 | Màn 1 bấm 0,3,1 cách 150–200 ms, xen lần trùng và bị từ chối. Lặp K07–08 để bắt dừng chờ và góc cua | Đỏ, đỏ, xanh đúng [0,1,3], S=3. Đổi đích không tăng S. Ảnh và trace neo Exhaust đúng đuôi, chỉ phát khói khi root tiến tới bãi, tắt khi đợi, đỗ, dịch, ghép, dồn | NOT RUN |
+| G04 | EM/PM/W · 02/03 | Màn 3 chạy hai phiên với 0,1,2,3,4,5 rồi 8 hoặc 7 | Cả hai S=7. ID 8 ghép trước xét thua, còn [1,4,2,3], tiếp tục. ID 7 thua HolderFull, 0 sao lượt này. Trace K04 | NOT RUN |
+| G05 | PM · 03 | Thắng màn 1 hai lần, lần sau xen input bị từ chối. Thử callback lặp và sai phiên, thêm mẫu bị chặn mô tả dưới bảng | Mỗi lần thắng S=6, 3 sao. Một lần chốt mỗi phiên, Sảnh 1/5 và 3/15, chỉ mở thêm màn 2. Đếm lần ghi và callback, ảnh kết quả | NOT RUN |
+| G06 | PM · 03 | Bấm Sảnh khi chạy, chờ, đổi đích, ghép, dồn. Mỗi pha thử cả hủy và xác nhận, vào lại ngay. Thử lúc logic đã thắng | Modal chặn nền, tạm dừng đúng khung. Hủy giữ phiên, S và hàng đợi. Xác nhận đổi phiên trước dọn, không vết khói, chỗ giữ hay callback muộn, S mới 0. Đã chốt thắng ưu tiên kết quả, không mất bản ghi | NOT RUN |
+| G07 | PM/W · 03 | Thắng lần lượt, thử Tiếp tục sau mỗi màn, qua 5 rồi tải lại cùng origin/profile. Chơi lại màn 3 và thua. Thử bản ghi hỏng, sai version và lỗi lưu cô lập | Mở theo thứ tự thật, 5/5 và 15/15, cuối không có Next, về Sảnh được. Khi đủ màn, Chơi lại chọn lastWonId hợp lệ hoặc màn cuối. Không hạ kỷ lục, không mở thẻ tương lai. Lỗi lưu có báo, chơi tiếp trong RAM, không hại khóa khác. So dữ liệu và ảnh trước/sau reload | NOT RUN |
+| G08 | EM/PM/ED · 03/04/05 | Nạp bộ sáu RAM, vượt 5 màn, chọn 6, bấm 42, Restart rồi 42,7,81 | Thẻ thật thay thẻ chờ, mở sau 5. Tổng từ 0/6 và 0/18 tới 6/6 và 18/18, ID lạ dùng (0,1). Sau thử danh mục thật vẫn 5. So hash và G12 | NOT RUN |
+| G09 | EM/PM · 02/03/05 | Chạy K01–11, Solver và 8 chuỗi, so mốc XML, thử deadlock, đường chung, hàng đợi và hủy | Đủ danh mục, đúng 69 lượt Solver và 99 lượt P04 ở hai bộ riêng. Giữ ngưỡng 120 ms, giải trình mọi lệch bằng XML, trace | NOT RUN |
+| G10 | PM/ED/W · 03/07 | Sảnh và màn 5 tại 640×308, 640×360, 1280×720, 360×640. Cuộn, resize giữa lượt và fullscreen. So K10 | Chữ, khóa, 5 màu, đèn, khói và 7 vạch rõ. HUD không che xe. Thu ảnh và số đo hiệu năng cùng điều kiện | NOT RUN |
+| G11 | W · 01/03 | Chạy quy trình P1 bên dưới trước các ca dài. Tách chuột và cảm ứng | Đúng từng kết quả A/B, không mất lần nhấn mới. Lưu DOM cả hai tab và ảnh, ghi thiết bị riêng | NOT RUN |
+| G12 | W · 01/03/05 | Cùng gói, Chrome và Edge, trực tiếp và iframe. Chơi 5 màn, thua 3, Retry, Next, Chơi lại, lưu, reload, resize, fullscreen và thoát | 69 lượt thắng + 7 lượt thua mỗi đường đủ, kết quả cuối đúng một lần. Lưu đúng theo origin. Kiểm gói, mạng và log theo mục Web | NOT RUN |
+| G13 | ED · 05 | Thử ba menu cũ và Dashboard trên 5 rồi 6 màn, ID 0 và ID thưa. Validate All, Solve All, Solve Selected, mở dòng, Copy Solution, Export CSV | Đếm động, chuỗi đúng thứ tự, số xe, trạng thái, lượt, đỉnh quan sát, M và căn cứ, replay, số state và thời gian khớp log. CSV UTF-8 ngoài Assets có đơn vị, escape dấu phẩy và ngoặc kép đúng. Vẽ lại không chạy DFS. JSON không đổi | NOT RUN |
+| G14 | EM/ED · 05 | Thử isolated, qa_broken, giới hạn cực thấp trên màn cần nhiều bước, hủy giữa batch, chạy lại. Đổi bản nháp, ID, hash, luật hoặc tạo replay lệch | Phân biệt Unsolvable đã duyệt hết, lỗi dữ liệu, LimitReached chưa kết luận, hủy và lỗi replay. Tiếp tục dòng độc lập khi có thể, không giữ kết quả sai nguồn. Không chứng nhận M hay cho replay bản cũ. Lưu log và ảnh nút | NOT RUN |
+| G15 | ED/PM · 03/05 | Replay Solution cả 5 màn. Thử Play, Pause giữa bước và sau bước 6 màn 3, Next Step, Restart Replay, Stop, 0.5×/1×/2× | Tô sáng ID kế. Pause giữ khung. Next chỉ hoàn tất bước dở hoặc đúng một bước mới rồi dừng khi ổn định. Lượt 7 ID 8 còn 4 xe ở bãi. Restart về 0, không bỏ bước, đủ chuỗi mới Win. Lưu clip và trace từng bước | NOT RUN |
+| G16 | ED/PM/W · 03/05 | Thử demo với hồ sơ trống và có kỷ lục, chọn tay, đóng giữa bước, Stop, thoát Play Mode, reload mã, ID sai, callback cũ, mở lại | Không ghi tiến độ, sửa scene hoặc để callback cũ. Lỗi nêu màn, vị trí bước, ID và lý do. Xem quy trình cô lập bên dưới và loại công cụ khỏi Web ở G12 | NOT RUN |
+| G17 | EM · 02/04 | Thử StarScoring.Calculate với mẫu biên D2, số âm, đảo hoặc trùng ngưỡng, Win với S nhỏ hơn M. Đối chiếu tệp sao và cấu hình lỗi | Điểm 3/2/1 đúng hai biên đóng, 0 nếu thua. Tham số sai ném ArgumentException hoặc lớp con. Cấu hình sai bị chặn. Lưu bộ tham số, kết quả và exception | NOT RUN |
+| G18 | EM/PM · 02/03 | So hai mẫu thắng S=M=12 có đỉnh giả định 3 và 5. Thua, Retry, thoát, vào lại từ Sảnh, thử lưu kết quả kém hơn bằng dữ liệu thử | Hai mẫu đều 3 sao. Đỉnh không tham gia công thức. Không cộng bước cũ hoặc hạ kỷ lục. Phiên mới S=0, bỏ lượt không có sao | NOT RUN |
+| G19 | EM/PM/ED · 02/03/05 | Với từng lời giải thật, phát theo ID, đối chiếu từng lần nhận ở phiên chơi và phiên demo, kể cả lệnh cuối | Mỗi lệnh lấy đúng một xe. Tổng 69, S từng màn 6/9/12/18/24. Thắng thật mỗi màn 3 sao, demo chỉ báo kết quả kiểm tra. So bước, HUD, trace và lưu | NOT RUN |
+
+**G05 có giới hạn dữ liệu.** Trong level_01 thật, cả sáu xe nằm ở x=1 hoặc 3 sát cột x=2 thông đến cửa (2,0). Việc lấy xe chỉ mở thêm đường. Không thể tạo Blocked theo BFS trên màn này. Ghi riêng phần bất khả thi, không đồng nhất Blocked với nhấn trùng. Chạy hai lượt thắng thật 0,1,2,3,4,5 và kiểm callback lặp. Để thử chính xác tình huống sáu xe có chặn, dùng bản sao RAM riêng ID thử có thêm tường (0,3), (1,4), (2,3) quanh xe 2. Xác minh bằng GetLegalMoves trước, bấm 2 khi 1 còn chắn, sau đó thắng bằng sáu ID trên. Đối chứng thêm G02 trên màn 2 thật. Báo ba nguồn kết quả riêng cho 00.
+
+**Điểm và lưu.** Dùng `StarScoring.Calculate(status, S, M, a, b)`. Với Win và d = S − M, thử d tại 0, a, a+1, b, b+1. Hai đầu 0 và a cho 3 sao, a+1 và b cho 2 sao, b+1 cho 1 sao. Kiểm thêm a âm, b âm, a=b, a>b và S<M. Chặn lưu khi S khác N dù hàm thuần có thể tính điểm. Kiểm trao sao tại logic Win, ghi một lần theo phiên, chờ hết trình diễn mới hiện bảng. Thua, bỏ lượt và replay không được ghi thắng.
+
+| ID | N và M kỳ vọng nếu replay Win | a,b | S mẫu cho 3 sao | S mẫu cho 2 sao | S mẫu cho 1 sao |
+|---|---:|---|---|---|---|
+| level_01 | 6 | 0,1 | 6 | 7 | 8 |
+| level_02 | 9 | 0,1 | 9 | 10 | 11 |
+| level_03 | 12 | 0,2 | 12 | 13,14 | 15 |
+| level_04 | 18 | 1,3 | 18,19 | 20,21 | 22 |
+| level_05 | 24 | 2,4 | 24,26 | 27,28 | 29 |
+
+Mỗi lệnh nhận lấy đúng một xe khỏi sân, không sinh hoặc trả lại xe. Chỉ khi replay thắng và S=N mới chứng nhận M=N. **Mọi lượt thắng thật hiện nay đều 3 sao.** S>N trong bảng chỉ là tham số giả lập. DFS tìm lời giải đầu tiên, không chứng minh tối ưu đỉnh bãi.
+
+**Cô lập Visual Replay.** Giữ một scene thử với thay đổi chưa lưu. Chụp scene đang mở, dirty flag, hash file, phiên chơi, tiến độ và khóa đối chứng trước, trong, sau demo và sau mở lại. Kiểm cả khi chưa có khóa tiến độ và khi hồ sơ có kỷ lục thấp hơn. Theo dõi số lần gọi lưu bằng bộ đếm của kho QA hoặc breakpoint tại điểm ghi, yêu cầu **0** kể cả khi thắng, callback lặp và hủy giữa bước. Dữ liệu cuối bằng nhau chưa chứng minh không từng ghi. Nếu thiếu quan sát số lần ghi, để phần đó chưa xác minh.
+
+- Kiểm levelId, SHA-256 nội dung, phiên bản `carmatch-v1` và replay logic thắng trước khi cho phát. Qua reflection Editor trên GameController, quan sát BeginDemo, HighlightDemo (−1 để bỏ), TryDemoMove theo ID, SetDemoPlayback và EndDemo. Chỉ gửi khi DemoReady, tăng DemoStep khi nhận, so DemoState với từng state đã replay, dùng DemoSettled kể cả ở cuối. Theo dõi DemoSession khi khởi động lại. Chặn chọn tay, không thay tốc độ toàn game, không dừng phiên Play Mode do người dùng mở.
+- Dùng riêng chuỗi minh họa màn 3 `0 1 2 3 4 5 8 6 7 9 10 11` sau khi xác minh logic. Chuỗi P04 có đuôi `8 7 11 9 6 10`, giữ cả hai. Không đổi thứ tự DFS. Lưu clip từ Dashboard tới Win, so lại hồ sơ, scene, input, callback, khói và hiệu ứng khi mở lại.
+
+### Ma trận hồi quy K01–K11
+
+| Ca | Nơi thử · liên kết | Cách tái hiện và tiêu chí giữ lại | Trạng thái |
+|---|---|---|---|
+| K01 | EM/ED · G09,13 | 5 màn và mẫu 5×5, 6×6, 7×7, 8×8, 9×9, 11×9. Kiểm kích thước hiển thị lẻ, bù hai hàng, bảy đích y=0, làn y=1 không spawn. Preview, lưu nạp bản nháp E01 không bù lặp | NOT RUN |
+| K02 | EM · G02,09 | So tập GetLegalMoves trước từng nước và khoảng cách đường theo ParkingReplayTests. BFS bốn hướng không xuyên tường hoặc xe, không mở lối tắt. Đường trình diễn từ state trước đi qua cửa hợp lệ và làn đến đúng slot | NOT RUN |
+| K03 | EM · G08,09,19 | Validate/Solve 5 màn và replay 8 chuỗi bảng dưới. So ID, số xe, đỉnh, lý do thua, cạnh và bãi. Thử bộ sáu trong bộ nhớ. Giữ riêng Solver và P04 | NOT RUN |
+| K04 | EM/PM · G04 | Từ cùng sáu lệnh, 8 tạo [0,5,8] rồi Playing, thử tiếp 7 trước khi trình diễn xong. Nhánh 7 thua với 5 xe còn trên sân, thử lệnh 8 bị từ chối, không tăng S | NOT RUN |
+| K05 | PM · G01,05,07 | Start → Chơi → Sảnh → thẻ 1. Thử LoadError và Thử lại, isolated thua Deadlock ngay khi nạp và sau Retry. P04 đủ 8 kết quả, chỉ Next khi thắng còn màn, hoàn thành 5 đúng một lần, Retry ở 5 | NOT RUN |
+| K06 | PM · G03,09,11 | qa_long, click đúp, cùng frame, hai ngón, giữ, click xe chạy và UI. Một nhấn mới/frame, thử dưới 120 ms, đúng 120 ms nếu đo được và 150–200 ms khác frame. Không phát lại lệnh bị từ chối. A/B giữ hai ô, cùng tiến qua các khoảng đo XZ trước khi A đỗ | NOT RUN |
+| K07 | PM · G03,09 | Lặp bảng A–G của UPG-Q0 ở trên với B đang chạy và B đã đỗ. A C B, sau E ghép A/C/E đúng một lần. F khi E chạy, lúc dồn và sau dồn. Sau F là [21,43,65], sau G xanh là [21,76,43,65]. Không trùng ID hay đích cùng nhóm | NOT RUN |
+| K08 | PM · G03,04,09 | NarrowBoard, chung nút/cạnh, xe sau đường ngắn, màn 2 mở 7, bãi sắp đầy, nhận ngay khi dồn. Thử 7 lệnh chưa trình diễn rồi H thứ 8. Không vượt ở cổ chai, xuyên, kẹt hoặc nhận H trễ. Thử lại bằng lần nhấn mới khi đủ điều kiện. So với chuỗi chậm | NOT RUN |
+| K09 | PM · G06,09 | Restart khi chạy, chờ, đổi đích, dịch, ghép, dồn và trước bảng kết quả. Thử disable, bật lại, unload. Kiểm generation trước khi dọn, đợi qua thời gian công việc cũ. Không callback, popup, hạt, lệnh hay chỗ giữ sót, không mất kết quả đã chốt | NOT RUN |
+| K10 | PM/ED/W · G10,12 | P05 tại bốn cỡ G10 và 800×450. Kiểm Start, Sảnh, màn 1/5, HUD, 7 vạch, chữ có dấu và vật liệu. UI che thì chặn, bỏ che chọn đúng. Đổi cỡ khi 0 chạy giữ phiên và state, sau đó nhận 1. Tách RenderTexture khỏi Game View và Web thật | NOT RUN |
+| K11 | EM/PM · G09 | Lấy XML và log đầy đủ cùng SHA. So 223 + 21 theo quy tắc đầu mục. Lưu danh sách ca mới và mọi chênh lệch có lý do, không chạy chọn lọc để kết luận toàn bộ | NOT RUN |
+
+**Mốc P04 và K03.** Đã so tĩnh tám dãy ID trong LEVEL_RESULTS với ParkingReplayTests.cs của Integration và GameplayTests.cs của PlayMode. Chưa phát lại trong đợt này. Mỗi ô ghi số lệnh / đỉnh sau ghép / tổng cạnh tới đích khi nhận. Năm chuỗi thắng có 69 lệnh, ba chuỗi HolderFull có 30, tổng P04 là 99. Màn 1–2 không có nhánh đầy bãi trong bộ thật. So riêng năm lời giải Solver mới, giữ nguyên giới hạn và báo sai khác.
+
+| Màn | Win | Lose/HolderFull | Xe còn khi thua |
+|---|---|---|---|
+| 1 | 6 / 2 / 36 | — | — |
+| 2 | 9 / 3 / 55 | — | — |
+| 3 | 12 / 6 / 105 | 7 / 7 / 53 | 5 |
+| 4 | 18 / 6 / 182 | 10 / 7 / 96 | 8 |
+| 5 | 24 / 6 / 226 | 13 / 7 / 99 | 11 |
+
+Đo hiệu năng màn 5 trước và sau trên cùng máy, cùng chế độ Editor, thiết lập, camera, kích thước, chuỗi và khoảng lấy mẫu sau làm nóng. Ghi trung vị và p95 thời gian khung hình, GC/frame, material, hạt và đối tượng sau nhiều Restart. Kiểm khói không che màu và số lượng không tăng mãi. Đo riêng Web nếu có dữ liệu cũ tương đương. Không suy hiệu năng từ ảnh, không tự đặt ngưỡng đạt cho số đo chưa chốt.
+
+### G11 · P1 đổi tab trên Chromium, ca chặn nghiệm thu
+
+**Công cụ tại Q0.** Windows có Chrome 159.0.8154.59 và Edge 159.0.4402.55 theo metadata tệp, Node v24.18.0 có WebSocket. Chưa mở trình duyệt. Trong Builds/Upgrade01 của QA còn Q2-225c19b/Focus-replay.cjs và Focus-events.json, W-225c19b/Analyze.mjs, BuildSource.cjs, Inspect.mjs, Pixels.mjs, Timeline.mjs cùng Focus.csv và Timeline.csv. Sáu script Node qua kiểm cú pháp. Focus-replay chỉ mô phỏng listener, thử lọc kéo cũ. Nhóm W đọc gói và bằng chứng có sẵn, dùng mốc hash, đường dẫn và tọa độ cũ. Chưa có bộ lái Chromium độc lập dùng được ngay trong các script QA đã rà. Không lấy hash cả ảnh cũ làm chuẩn vì HUD và xe nay có thể chuyển động.
+
+1. **Trước Web**, đối chiếu U2-F với trace cũ, mô phỏng mất mouseup, blur canvas/window, visibilitychange, trở lại rồi nhấn ngay, di chuột buttons=0 và kéo buttons=1. Kiểm cả dọn listener, chuột, touch và UI. Chỉ đủ kiểm tra sơ bộ. Ở U2-W, 06 tự thực hiện lượt riêng bằng Chrome và Edge cài sẵn qua CDP cục bộ trong profile QA tạm hoặc bằng tay. Dùng phiên QA tách khỏi 01, tuần tự để không tranh focus. Không gọi hàm gameplay, chỉnh trang hay can thiệp guard. Giữ cùng URL gói và cùng SHA-256 với 01, ghi phiên bản trình duyệt thực lúc chạy.
+2. **Mỗi biến thể nạp mới** ở màn 1 sau Sảnh, kiểm 6 xe, bảy ô trống, Bước 0. Dùng cửa sổ 500×800 nếu phù hợp, đo lại canvas và tâm xe 0 bằng ảnh. (187,429) là mốc cũ, không dùng nếu lệch. Nhấn trái tại (8,8) đã xác nhận là nền trống, giữ khoảng 350 ms, qua tab phụ, xác nhận game hidden/blur và tab phụ focus, nhả ở tab phụ. Kiểm pointerup/mouseup ở tab phụ khi game ẩn. Trở lại, đợi khoảng 600 ms và thử thêm nhánh thao tác ngay.
+3. **A — chỉ rê thẳng** tới xe 0, không bấm. Bắt ảnh trước, lúc di chuyển và sau khi đủ thời gian xe có thể đỗ. Không có down mới, không được nhích xe ra đường, sáng vạch giữ, tăng bước hay đổi bãi. Còn 6 xe, 0 chỗ giữ/đỗ, S=0. Nếu đã tự chạy, giữ bằng chứng FAIL, không dùng lượt này thay cho B.
+4. **B — đi qua nền rồi bấm**. Sau nhả ngoài ở phiên khác, rê qua nhiều điểm nền cách khoảng 70 ms rồi tới xe, kiểm vẫn 6/0/0. Nhấn trái mới và nhả một lần. Phải còn 5 xe, đúng một chỗ giữ rồi một xe đỏ ở ô đầu, S=1. Thử riêng Chơi lại và Sảnh làm thao tác mới đầu tiên sau trở lại. Mỗi nút nhận ngay một lần, Restart về 6/0/0, Sảnh mở xác nhận đúng một lần, không bấm xuyên.
+5. **Đối chứng** giữ trái khi quay về, kéo đến xe rồi nhả trên xe, sau đó bấm mới. Thử nhả trong game trước khi đi, kéo không blur, đổi tab không nhấn, mất sự kiện nhả, bấm nhanh hợp lệ và thao tác chạm. Không chọn do kéo, không nuốt bấm đầu, không nhân đôi lệnh. Tách touch giả lập với thiết bị thật.
+6. **Bằng chứng độc lập** lưu hành động, DOM hai tab và ảnh timestamp theo từng ca. Ghép theo UTC epoch, kiểm thứ tự bằng thời gian đơn điệu từng tab, ghi target, tọa độ, pointerId/type, button, buttons, which, down/up/click, blur/focus, visibility, isTrusted và HUD. CDP có thể tách trạng thái nút theo session. isTrusted không chứng minh chuột vật lý. Nếu thiếu dấu nhả hoặc sai focus, tách lỗi công cụ, giữ log và làm lại phiên sạch. Khi DOM đúng nhưng game sai, ghi FAIL trên môi trường đó, chưa quy nguyên nhân. Đọc log 01 sau khi hoàn tất lượt QA, tách vị trí đo và mọi bất đồng. Chỉ đóng P1 sau khi cả 01 và 06 có bằng chứng độc lập đạt trên cả hai trình duyệt.
+
+| Người và môi trường | A | B | Restart lần đầu | Sảnh lần đầu | Đối chứng giữ, nhả và chạm |
+|---|---|---|---|---|---|
+| 06 · Chrome | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| 06 · Edge | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| 01 · Chrome | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| 01 · Edge | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+
+### G12 · Kiểm tra nội dung và giới hạn Web
+
+- So HEAD nguồn, hash archive, BuildReport, scene Gameplay, log, hash ZIP và danh mục file. GET trang chính và từng tài nguyên thực do loader yêu cầu, kiểm HTTP, MIME, Content-Encoding và giải nén theo cấu hình. So byte runtime và SHA-256 năm JSON, kiểm Stars tách riêng. Rà assembly, mã demo, Solver, Dashboard, test và dấu fixture. Đối chiếu cả báo cáo đóng gói lẫn nội dung giải nén.
+- Mỗi trình duyệt lưu network, console, ảnh, chuỗi ID và thời gian. So theo cùng số lần tải. Mốc lịch sử 225c19b cho hai lần tải mỗi trình duyệt có 6 thông báo shader, 12 INVALID_ENUM, 8 INVALID_OPERATION và 4 cảnh báo framebuffer. Kiểm AudioContext trước/sau tương tác và lỗi mới riêng. Mốc cũ không phải ngưỡng cho phép lỗi.
+- Ghi riêng trang trực tiếp, iframe cùng origin, fullscreen vào/ra và tải lại ở cùng origin. Localhost chưa chứng minh host công khai, iframe khác origin hay thiết bị thật. Không suy kết quả các môi trường này từ CDP hoặc XML.
