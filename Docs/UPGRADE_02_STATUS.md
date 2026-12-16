@@ -6,12 +6,12 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 
 | Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng, giới hạn |
 |---|---|---|---|---|---|---|---|
-| U2-00 | 00 | — | Chốt giao diện, quyền và mốc | VERIFIED | d908345 | commit mở đợt | Kiểm tra Git, asmdef, API và quyền ghi |
-| U2-F | 03 | 00 | P1 đổi tab | TODO | — | — | NOT RUN |
-| U2-C | 02 | 00 | Lệnh và điểm sao | TODO | — | — | NOT RUN |
-| U2-S | 05 | 00 | Bằng chứng Solver | TODO | — | — | NOT RUN |
-| U2-A | 07 | 00 | Đèn, neo, khói | TODO | — | — | NOT RUN |
-| U2-Q0 | 06 | 00 | Ma trận kiểm thử | TODO | — | — | NOT RUN |
+| U2-00 | 00 | — | Chốt giao diện, quyền và mốc | VERIFIED | d908345 | 989c10d | Kiểm tra Git, asmdef, API và quyền ghi |
+| U2-F | 03 | 00 | P1 đổi tab | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
+| U2-C | 02 | 00 | Lệnh và điểm sao | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
+| U2-S | 05 | 00 | Bằng chứng Solver | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
+| U2-A | 07 | 00 | Đèn, neo, khói | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
+| U2-Q0 | 06 | 00 | Ma trận kiểm thử | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
 | U2-M | 05 | S | Chứng minh số lượt | TODO | — | — | NOT RUN |
 | U2-D | 05 | S, M | Dashboard | TODO | — | — | NOT RUN |
 | U2-L | 04 | C, M | Cấu hình sao | TODO | — | — | NOT RUN |
