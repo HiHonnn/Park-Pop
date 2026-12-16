@@ -20,7 +20,7 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | VERIFIED | 599fc02 | 8ebe523 | Merge 19bb9a0. T/Run2 Unity 213 kiểm tra trong 3.080 khung, 69 lệnh, 15/15 sao. |
 | U2-R | 03 + 05 | D, H, V, T | Visual Replay | VERIFIED | f8abe06 | 376e661 + 6f00841 | Unity fabff29 đạt 69 lệnh, 5 Win, G15–16, Run1 và Reload mã 0, không ghi tiến độ. |
 | U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | VERIFIED | fabff29 | fabff29 | QA/Q-fabff29/U2-Q.md. Đủ K01–11 Editor, 290/290 EditMode và 34/34 Play Mode. G10 đo riêng. |
-| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | RUNNING | fabff29 | fabff29 | BuildPlayer 1, BuildReport 0 lỗi 0 cảnh báo. ZIP và HTTP khớp. Chờ 01 và 06 thử trình duyệt. |
+| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | RUNNING | fabff29 | fabff29 | BuildPlayer 1. 01 xác nhận P1 A và B trên Chrome và Edge, chờ kiểm độc lập 06 và hồi quy Web. |
 | U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
 
 ## Quyền ghi
