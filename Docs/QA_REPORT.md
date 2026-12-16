@@ -357,3 +357,34 @@ Lỗi server, cache, thao tác hoặc script thì thử lại cùng gói. Chỉ 
 - Ghi OS, Unity, API đồ họa, FPS, kích thước và phiên bản browser nếu áp dụng. Gắn log, XML, ảnh và clip với cùng phiên, seq, nhóm và ID. Chụp có timestamp trước/sau bấm, A/B cùng tiến, B đổi đích, E tới bãi, ghép, dồn, F vào và G chèn, cả lúc di chuyển lẫn đứng yên. Giữ ảnh lỗi và mốc phục hồi, che dữ liệu nhạy cảm.
 - Báo P0 ngay cho 00 khi sai luật, mất/nhân xe, kẹt, hỏng phiên hoặc chặn tiến trình. P1 khi vẫn chơi được nhưng input, đích, HUD hoặc màu gây nhầm. Chuyển 02 luật/đường, 03 phiên/hiển thị, 04 dữ liệu, 05 solver/preview, 07 asset, 01 gói Web, 06 công cụ đo. Đính kèm SHA, bước tái hiện, mong đợi, thực tế và tần suất.
 - Chưa có điểm quan sát P/F thực tế, kết quả timing, đo xung đột, ảnh ứng viên hay kiểm thử Web trong Q0. Không suy độ an toàn mọi lịch bấm từ một clip hoặc một FPS. Không xác nhận thao tác tay bằng input ảo. Thiếu bằng chứng giữ NOT RUN, gặp trở ngại ghi BLOCKED và nguyên nhân. Tách sai lệch FAIL khỏi lỗi công cụ. Chỉ ghi PASS sau khi đủ căn cứ cho đúng biến thể và SHA.
+
+## UPG-Q1 · Bàn giao test cho Q2
+
+**Đã viết và biên dịch ngoài Unity. K01–K11 trong Unity và Web đều NOT RUN.** Gốc `952f09a4d43353d790550392591449b1d81ebbe4` sau P và Q0. Branch `upgrade/01-q1`. Chờ F, V và SHA ứng viên tích hợp của 00. Không thay đổi API, gameplay, dữ liệu, scene hoặc cấu hình.
+
+### Đối chiếu với bộ cũ
+
+Đếm tĩnh theo thuộc tính test và bộ tham số, so tên lớp, phương thức và số lần xuất hiện với XML `aadf1fc`. Không mất phương thức hay giảm số trường hợp cũ. Chưa xác nhận Test Runner nhận đủ từng fullname. Không thêm Ignore, Explicit hoặc bỏ qua khi thiếu tính năng.
+
+| Bộ | Mốc cũ | Có thêm trước Q1 | Q1 bổ sung | Dự kiến từ mã nguồn | Kết quả Unity |
+|---|---:|---:|---:|---:|---|
+| EditMode | 173 | 40 (8 Data, 17 Domain, 15 LevelPreview) | 10 Integration | 223 | NOT RUN |
+| Play Mode | 6 | 0 | 15 | 21 | NOT RUN |
+
+| Mã | Cách kiểm tra đã chuẩn bị | Phần cần xác nhận trên ứng viên |
+|---|---|---|
+| K01–K04 | `Integration.ParkingReplayTests` đối chiếu tập ID hợp lệ **trước từng nước** với Domain v1 tại `805ea93`, tổng cạnh đến đích lúc nhận theo UPG-L, 5 lời giải Solver và hai nhánh lượt 7 từ cùng state cha. Dùng cùng các ca hình học, 7 đích, preview và lưu/nạp của C/S | Đúng 5 màn qua Resources, 69 lượt Solver và 99 lượt P04. Không gộp số đếm hai tập |
+| K04–K05 | Giữ cả 6 tên GameplayTests cũ. Qua UI Start bằng nhấn, giữ và thả Chơi, kiểm tra generation. Thay so khay Canvas bằng ID, màu Body, anchor, collider, bóng và trạng thái đã trình diễn. Giữ Deadlock, màn 6 RAM, Retry, Next, bảng kết quả và thêm LoadError. ID 8 cho nhận lệnh 7 tiếp trong khi chưa ghép xong, ID 7 gây thua từ chối lệnh thứ 8 | Chỉ một lần hoàn thành, kết quả chờ trình diễn, đúng chuỗi và lý do. Thông báo đầy bãi theo GameHud mới |
+| K06–K08 | `ConcurrentParkingTests.cs` dùng A–G của Q0, H thử lệnh thứ 8 khi 7 lệnh chưa trình diễn. Hai ngón cùng frame, giữ, click lặp, dưới ngưỡng, A/B cách 150–200 ms, B đang chạy và đã đỗ, F lúc E đang chạy, lúc dồn và sau dồn. Màn 2 kiểm 5 mở 7. Biến thể cổ chai chỉ mở x=5 ở y=1…5 và chuyển B về (9,6) | Kiểm input ảo tại 30 Hz mô phỏng, không nhận lệnh trễ. Xem trace và ảnh xác nhận ít nhất hai khoảng A/B cùng tiến, thứ tự vào bãi, thay đích, ghép một lần và dồn đúng |
+| K09 | Restart lúc chạy, dịch xe đã đỗ, chờ, đổi đích, ghép bộ cuối, dồn có lệnh kế và sau khi logic thua trước popup. Thử OnDisable, bật lại và nạp lại scene khi xe đang đi | Không có callback cũ sau khoảng chờ. Xác minh mốc hủy so với frame thực, nhất là chuyển pha ngắn |
+| K10 | `P05_ResizeAndHitTest` dùng RenderTexture có Start và màn 1/5 ở bốn cỡ K10, giữ 800×450, UI chặn rồi thả click, resize khi xe đang đi. Kiểm giới hạn HUD, tâm xe, 7 anchor, vạch và vật liệu | Xem lại ảnh V và Game View thật cho độ rõ chữ, màu, viền, che khuất. Không suy kết quả bằng tay từ RenderTexture |
+| K11 | Chuẩn bị đối chiếu XML theo fullname, bộ tham số, số lượng từng phương thức, trùng tên, lỗi, skip và inconclusive | 06 chạy trọn hai bộ trên cùng SHA khi 00 giao Q2. So XML, log, mã thoát, ảnh và các ca bổ sung. Giải trình mọi chênh lệch |
+
+### Kiểm chứng ngoài Unity và cách lấy bằng chứng
+
+- Dùng `NetCoreRuntime/dotnet.exe DotNetSdkRoslyn/csc.dll -noconfig @<assembly>.rsp` của 6000.3.10f1, tham chiếu Unity và package sẵn có. Biên dịch lại Domain, Data, Solver, EditMode.Integration và PlayMode từ nguồn, năm mã thoát 0. Reflection không kiểm được các field/property của F ở bước biên dịch.
+- Kiểm nhẹ bằng PowerShell nạp DLL thuần. Tám chuỗi khớp 99 tập ID và 5 Win / 3 Lose, tổng cạnh từng chuỗi theo thứ tự bảng L02 là 36, 55, 105, 53, 182, 96, 226, 99. Hai fixture 12 xe qua LevelValidator. Sau A–G bãi là `[21,76,43,65]`, thêm H còn `[43,65]`. Biến thể hẹp có đường A/B dài 36/14 cạnh. Đây là kiểm tra dữ liệu và luật, chưa đo chuyển động.
+- Tại worktree QA, `Builds/Upgrade01/Q1/` giữ compile.txt, Inventory.txt, v1.txt, RouteCheck.txt, fixtures.txt và Check-K11.ps1. Kiểm tra âm bằng XML lịch sử phát hiện đúng thiếu 50 và 15 ca so với danh sách dự kiến. Khi có XML mới chạy `Check-K11.ps1 -Candidate <thư mục chứa EditMode.xml và PlayMode.xml>`. Đây là công cụ cục bộ ngoài repo.
+- Q2 dùng Unity `-batchmode -projectPath <bản sao ứng viên> -runTests -testPlatform <EditMode hoặc PlayMode> -testResults <xml> -logFile <log>` tuần tự, giữ đồ họa cho Play Mode. Đặt `CARMATCH_QA_EVIDENCE` tới thư mục bằng chứng mới ngoài Assets. Tên PNG có UTC, frame, phiên, seq và mốc thao tác. `GameplayObservations.cs` lấy mẫu ở cuối render camera, ghi motion.tsv cho ca theo dõi với thời gian mô phỏng và thời gian thực, seq đã nhận/đã diễn, stage, ID, XZ, đích 0–6, chuyển động, chờ, đỗ, số lần ghép.
+- Theo P/QA.md và F/QA.md, đo bận bằng PendingCount, seq và presentedSeq. ReservedIndex có thể thuộc nhóm kế, còn Bay.reservations chỉ là nhóm hiện hành. Không dựa vào tên Resolving. Thiếu điểm quan sát trên P riêng lẻ phải chờ F. Test cờ và số liệu vị trí bổ trợ nhau.
+- Giới hạn của phép đo tự động gồm ngưỡng phát hiện tâm xe sát nhau dưới 0,5 ô khi nội suy giữa hai frame, bước nhảy trên 1,01 ô/frame, tâm vào ô tường và timeout chờ hội tụ. Không chứng minh mọi va chạm mesh hoặc mọi lịch bấm. Chưa đo đúng biên 120 ms trên thiết bị thật, chuột do hệ điều hành tổng hợp từ touch, focus thật, ảnh hay FPS thực tế. Không có build Web ở Q1.
