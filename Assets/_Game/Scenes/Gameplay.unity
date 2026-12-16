@@ -964,6 +964,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarMatch.UI.GameHud
   startPanel: {fileID: 253904478}
+  warningSign: {fileID: 21300000, guid: 6582bd407c15fe8498d88f8544d7db3a, type: 3}
+  stopSign: {fileID: 21300000, guid: 4d11d8064e96120418a1688cd87521f8, type: 3}
+  warningRing: {fileID: 21300000, guid: 7e1ef4ae6a322bf4db9dcef68168dc66, type: 3}
   play: {fileID: 1765248012}
   header: {fileID: 1560017964}
   level: {fileID: 613943608}
@@ -2411,6 +2414,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarMatch.Presentation.BoardView
   cameraFit: {fileID: 2023764339}
+  crossTrafficPrefab: {fileID: 2603882466479944887, guid: 72be87d236226f045afeef0423bb5bad, type: 3}
   rim: {fileID: 925545427}
   roadBase: {fileID: 111076638}
   roadPrefab: {fileID: 4263631627701887663, guid: 22bd6807481dc2a45996e31987a960b3, type: 3}

@@ -9,6 +9,16 @@ namespace CarMatch.Application
 {
     public sealed partial class GameController
     {
+        private TrafficCycle traffic = new TrafficCycle(null);
+        private IReadOnlyList<int> deferredOrder;
+        internal string TrafficStage => traffic.Phase.ToString();
+        internal int LaneOwnerSeq => traffic.Owner;
+        internal long TrafficRound => traffic.Round;
+        internal long NextTrafficUs => traffic.NextUs;
+        internal float TrafficProgress => traffic.Progress(ActiveUs);
+        internal bool AtStopLine(int id) => pending.Exists(m => m.Id == id && m.AtLine);
+        internal bool HasPassedLine(int id) => pending.Exists(m => m.Id == id && m.PassedLine);
+
         private readonly RunClock clock = new RunClock();
         private readonly HashSet<int> arrivals = new HashSet<int>();
         private RunOutcome outcome;
@@ -36,13 +46,10 @@ namespace CarMatch.Application
         {
             if (trace == null)
                 return;
-            int occupied = 0;
-            foreach (var motion in pending)
-                if (motion.Current.Y == 1 || motion.Next.Y == 1)
-                    occupied++;
-            int id = plan.Move.SelectedCarId;
-            trace($"{generation},{Level.Id},{plan.Seq},{id},{ActiveUs},{clock.Phase},{name}," +
-                $"{PendingCount},{(slot < 0 ? ReservedIndex(id) : slot)},{occupied}");
+            int id = plan?.Move.SelectedCarId ?? -1;
+            int assigned = plan == null ? -1 : slot < 0 ? ReservedIndex(id) : slot;
+            trace($"{generation},{Level.Id},{plan?.Seq ?? 0},{id},{ActiveUs},{clock.Phase},{name}," +
+                $"{PendingCount},{assigned},{(traffic.Owner == 0 ? 0 : 1)},{traffic.Phase},{traffic.Owner},{traffic.Round}");
         }
 
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -64,6 +71,8 @@ namespace CarMatch.Application
         private void ResetRun()
         {
             arrivals.Clear();
+            traffic = new TrafficCycle(null);
+            deferredOrder = null;
             clock.Reset(Now);
             outcome = null;
             rules = null;
@@ -125,9 +134,14 @@ namespace CarMatch.Application
                 return;
             moving.Clear();
             while (remaining > 0 && PendingCount > 0 && activePlan.Session == generation)
-                remaining -= AdvanceSegment(remaining);
+            {
+                long budget = Math.Min(remaining, traffic.NextUs - ActiveUs);
+                remaining -= AdvanceSegment(budget);
+                ResolveTraffic();
+            }
 
-            clock.Advance(remaining);
+            AdvanceEmpty(remaining);
+            ShowTraffic();
             if (remaining > 0 && phase == Phase.Playing)
                 board.AnimateReady(remaining / 1000000f);
 #if UNITY_EDITOR
@@ -139,6 +153,80 @@ namespace CarMatch.Application
             {
                 shownSecond = second;
                 hud.ShowTime(second);
+            }
+        }
+
+        private void ShowTraffic()
+        {
+            if (!traffic.Enabled)
+                return;
+            board.RenderTraffic(traffic.Phase, TrafficProgress);
+            hud.ShowTraffic(traffic.Phase, TrafficProgress, traffic.Round, clock.Phase == RunPhase.Ready);
+        }
+
+        private void AdvanceEmpty(long remaining)
+        {
+            if (!traffic.Enabled || clock.Phase != RunPhase.Running)
+            {
+                clock.Advance(remaining);
+                return;
+            }
+            // Giữ trace chi tiết khi thử, giới hạn cả với mốc giả rất lớn.
+            int events = 0;
+            while (remaining > 0)
+            {
+                if (trace == null || events >= 1024)
+                {
+                    long skipped = traffic.SkipEmpty(remaining);
+                    clock.Advance(skipped);
+                    remaining -= skipped;
+                    if (skipped > 0)
+                        Trace("SkipEmpty", null);
+                }
+                long delta = Math.Min(remaining, traffic.NextUs - ActiveUs);
+                clock.Advance(delta);
+                remaining -= delta;
+                ResolveTraffic();
+                events++;
+            }
+        }
+
+        private bool NeedsTraffic => state.Status == GameStatus.Playing ||
+            (state.Status == GameStatus.Win && PendingCount > 0 &&
+                (PendingCount > 1 || !pending[0].PassedLine));
+
+        private void UpdateSignals()
+        {
+            string signal;
+            while ((signal = traffic.Transition(ActiveUs, NeedsTraffic)) != null)
+                Trace(signal, null);
+        }
+
+        private void ResolveTraffic()
+        {
+            if (!traffic.Enabled)
+                return;
+
+            // Cùng mốc: đóng hoặc cho đuôi xe ngang ra trước khi xét đầu xe mới.
+            UpdateSignals();
+            for (int i = 0; i < PendingCount; i++)
+            {
+                CarMotion motion = pending[i];
+                if (!motion.AtLine)
+                    continue;
+                if (i == 0 && board.Bay.SlideTimeUs() == 0 && traffic.Grant(motion.Plan.Seq))
+                {
+                    motion.EnterLane();
+                    Trace("LaneEnter", motion.Plan);
+                    UpdateSignals();
+                    continue;
+                }
+                string reason = traffic.Closed ? "Traffic" : i > 0 ? "Lane" : "Shifting";
+                if (motion.WaitReason != reason)
+                {
+                    motion.HoldLine(reason);
+                    Trace("Waiting", motion.Plan);
+                }
             }
         }
 
@@ -179,8 +267,20 @@ namespace CarMatch.Application
                 moving.Add(motion.Id);
                 if (wasAboveLane && motion.Current.Y == 1)
                     Trace("LaneCenter", motion.Plan);
+                if (motion.TailClear && traffic.Owner == motion.Plan.Seq)
+                {
+                    traffic.Release(motion.Plan.Seq);
+                    Trace("LaneExit", motion.Plan);
+                }
                 if (motion.Arrived)
+                {
+                    if (deferredOrder != null)
+                    {
+                        bay.Reserve(deferredOrder);
+                        deferredOrder = null;
+                    }
                     Arrive(motion.Plan, motion.LandingSlot);
+                }
             }
 
             if (stage == Stage.Parked || stage == Stage.Matching)

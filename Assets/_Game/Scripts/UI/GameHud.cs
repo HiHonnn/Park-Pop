@@ -22,10 +22,63 @@ namespace CarMatch.UI
         [SerializeField] private Text retryLabel;
         [SerializeField] private Button next;
 
+        [SerializeField] private Sprite warningSign, stopSign, warningRing;
+        private Camera roadCamera;
+        private Image sign, ring;
+        private Text notice;
+        private string trafficHint;
+        private readonly HashSet<string> introduced = new HashSet<string>();
+        private bool teachTraffic;
+
+        internal void StartTraffic(Camera camera, string id)
+        {
+            roadCamera = camera;
+            teachTraffic = introduced.Add(id);
+            if (!sign)
+            {
+                sign = HudElements.Rect(transform, "TrafficSign", 60, 60).gameObject.AddComponent<Image>();
+                sign.raycastTarget = false;
+                sign.transform.SetSiblingIndex(header.transform.GetSiblingIndex());
+                ring = HudElements.Rect(sign.transform, "Ring", 64, 64).gameObject.AddComponent<Image>();
+                ring.sprite = warningRing;
+                ring.raycastTarget = false;
+                ring.type = Image.Type.Filled;
+                ring.fillMethod = Image.FillMethod.Radial360;
+            }
+            sign.gameObject.SetActive(false);
+            if (teachTraffic)
+                ShowNotice("Chờ khi xe chạy ngang");
+        }
+
+        internal void ShowTraffic(TrafficPhase phase, float progress, long round, bool ready)
+        {
+            bool warning = phase == TrafficPhase.Warning;
+            bool visible = warning || phase == TrafficPhase.Draining;
+            if (sign.gameObject.activeSelf != visible)
+                sign.gameObject.SetActive(visible);
+            if (visible)
+            {
+                sign.sprite = warning ? warningSign : stopSign;
+                ring.fillAmount = warning ? 1f - progress : 0;
+            }
+            if (!ready)
+                ShowNotice(teachTraffic && warning && round == 1 ? "Sắp có xe chạy ngang" : null);
+        }
+
+        private void ShowNotice(string hint)
+        {
+            trafficHint = hint;
+            string text = busyTime > 0 ? "Đợi hàng xe di chuyển" : hint;
+            if (notice.text == (text ?? ""))
+                return;
+            notice.text = text ?? "";
+            remaining.gameObject.SetActive(text == null);
+            level.gameObject.SetActive(text == null || wide != true);
+        }
+
         private Canvas canvas;
         private Text[] labels;
         private float layoutScale = 1f;
-        private string levelLabel;
         private float busyTime;
         private LobbyView lobby;
         private System.Action<int> chooseLevel;
@@ -39,6 +92,13 @@ namespace CarMatch.UI
         private Text record;
         private bool? wide;
         private GameObject focusCover;
+
+        internal void ClearTraffic()
+        {
+            if (sign)
+                sign.gameObject.SetActive(false);
+            roadCamera = null;
+        }
 
         internal void CoverBoard(bool visible)
         {
@@ -114,6 +174,10 @@ namespace CarMatch.UI
             back = ui.ActionButton(bar, "BackToLobby", null, HudElements.Mint, 146, 62, 0, 0);
             HudElements.Icon(back.transform, HudIcon.Shape.Back, 26, -47, 0, HudElements.Ink);
             ui.Label(back.transform, "Label", "Sảnh", 27, 96, 14, 1);
+            notice = ui.Label(bar, "Notice", "", 24, 284, 0, 0, HudElements.Gold);
+            notice.resizeTextForBestFit = true;
+            notice.resizeTextMinSize = 34;
+            notice.resizeTextMaxSize = 48;
             steps = ui.Label(bar, "Steps", "", 26, 138, 0, 0);
             goal = ui.Label(bar, "Goal", "Ghép 3 xe", 24, 146, 0, 0);
 
@@ -146,6 +210,8 @@ namespace CarMatch.UI
             if (singleRow == wide)
                 return;
             wide = singleRow;
+            notice.rectTransform.anchoredPosition = singleRow ? new Vector2(-150, 1) : new Vector2(-108, -35);
+            level.gameObject.SetActive(!singleRow || notice.text.Length == 0);
             background.sizeDelta = shadow.sizeDelta = ((RectTransform)header.transform).sizeDelta =
                 singleRow ? new Vector2(934, 86) : new Vector2(552, 130);
             ((RectTransform)back.transform).anchoredPosition = singleRow ? new Vector2(-381, 0) : new Vector2(-189, 25);
@@ -168,6 +234,15 @@ namespace CarMatch.UI
             if (lobby == null)
                 return;
             Vector2 size = ((RectTransform)transform).rect.size;
+            if (sign && sign.gameObject.activeSelf && roadCamera)
+            {
+                Vector3 point = roadCamera.WorldToViewportPoint(new Vector3(-.5f, 0, 1));
+                float unit = size.y / (2 * roadCamera.orthographicSize);
+                float diameter = .82f * unit;
+                float left = Mathf.Max(diameter * .55f, point.x * size.x - diameter * .55f);
+                sign.rectTransform.localScale = Vector3.one * (diameter / 60);
+                sign.rectTransform.anchoredPosition = new Vector2(left - size.x * .5f, (point.y - .5f) * size.y);
+            }
             float available = size.x / 600f;
             float scale = Mathf.Max(1f, Mathf.Min(targetScale / canvas.scaleFactor, available));
             lobby.Fit(size, scale);
@@ -271,16 +346,17 @@ namespace CarMatch.UI
             back.interactable = true;
             ShowTime(0);
             busyTime = 0f;
+            ShowNotice(null);
             startPanel.SetActive(false);
             resultPanel.SetActive(false);
             header.SetActive(true);
-            level.text = levelLabel = $"Màn {number}/{count}";
+            level.text = $"Màn {number}/{count}";
         }
 
         internal void ShowBusy()
         {
-            level.text = "Đang bận";
-            busyTime = .55f;
+            busyTime = .9f;
+            ShowNotice(trafficHint);
         }
 
         private void Update()
@@ -289,7 +365,7 @@ namespace CarMatch.UI
                 return;
             busyTime -= Time.unscaledDeltaTime;
             if (busyTime <= 0f)
-                level.text = levelLabel;
+                ShowNotice(trafficHint);
         }
 
         internal void ShowRemaining(int count) => remaining.text = $"Còn {count} xe";

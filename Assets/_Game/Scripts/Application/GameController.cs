@@ -152,6 +152,10 @@ namespace CarMatch.Application
         {
             if (!board.Bay)
                 return -1;
+            if (deferredOrder != null)
+                for (int i = 0; i < deferredOrder.Count; i++)
+                    if (deferredOrder[i] == carId)
+                        return i;
             int slot = board.Bay.ReservedIndex(carId);
             if (slot >= 0)
                 return slot;
@@ -258,6 +262,7 @@ namespace CarMatch.Application
             stars = 0;
             state = presentedState = null;
             hud.CoverBoard(false);
+            hud.ClearTraffic();
             board.Clear();
         }
 
@@ -444,6 +449,12 @@ namespace CarMatch.Application
             hud.ShowLevel(levelIndex + 1, levels.Count);
             hud.ShowRemaining(state.RemainingCarIds.Count);
             rules = catalog.For(Level.Id);
+            traffic = new TrafficCycle(rules.Traffic);
+            if (traffic.Enabled)
+            {
+                board.BuildTraffic();
+                hud.StartTraffic(board.BoardCamera, Level.Id);
+            }
             if (rules.UsesDefault)
                 Debug.LogWarning($"Scoring/Stars.json · {Level.Id} dùng ngưỡng mặc định.");
             PresentState();
@@ -538,7 +549,7 @@ namespace CarMatch.Application
             CarView car = board.GetCar(id);
             car.DisableSelection();
             board.RefreshReady(Level, state);
-            pending.Add(new CarMotion(plan, car));
+            pending.Add(new CarMotion(plan, car, traffic.Enabled));
             if (PendingCount == 1)
             {
                 activePlan = plan;
@@ -548,6 +559,8 @@ namespace CarMatch.Application
                 ReserveVisibleGroup();
             hud.ShowRemaining(state.RemainingCarIds.Count);
             Trace("Accepted", plan);
+            ResolveTraffic();
+            ShowTraffic();
             if (state.Status == GameStatus.Win)
             {
                 Trace("LogicWin", plan);
@@ -562,7 +575,15 @@ namespace CarMatch.Application
                 MovePlan plan = motion.Plan;
                 if (plan.ClosesGroup || motion == pending[PendingCount - 1])
                 {
-                    board.Bay.Reserve(plan.Move.HolderAfterInsert);
+                    // Sau khi đã cấp đường ra, chỉ đổi đích logic. Áp dụng
+                    // cả nhóm mới ngay khi xe đã đỗ ở ô từng được bảo đảm.
+                    if (traffic.Enabled && pending[0].PassedLine && !pending[0].Arrived)
+                    {
+                        deferredOrder = plan.Move.HolderAfterInsert;
+                        board.Bay.ShowReservations(deferredOrder);
+                    }
+                    else
+                        board.Bay.Reserve(plan.Move.HolderAfterInsert);
                     return;
                 }
             }
@@ -655,11 +676,13 @@ namespace CarMatch.Application
 
         private void CheckProgress(float delta)
         {
-            stalled = moving.Count > 0 ? 0f : stalled + delta;
+            stalled = moving.Count > 0 || traffic.Phase == TrafficPhase.Crossing ? 0f : stalled + delta;
             if (stalled < 2f)
                 return;
             foreach (var car in pending)
-                Debug.LogWarning($"Xe {car.Id}, seq {car.Plan.Seq}, ô ({car.Current.X},{car.Current.Y}), chờ {car.WaitReason}");
+                Debug.LogWarning($"Phiên {generation}, xe {car.Id}, seq {car.Plan.Seq}, ô " +
+                    $"({car.Current.X},{car.Current.Y}) tới ({car.Next.X},{car.Next.Y}), " +
+                    $"chờ {car.WaitReason}, pha {traffic.Phase}, quyền {traffic.Owner}");
             stalled = 0f;
         }
 

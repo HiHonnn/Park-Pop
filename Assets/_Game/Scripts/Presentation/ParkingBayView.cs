@@ -17,7 +17,25 @@ namespace CarMatch.Presentation
         private const int SlideSpeed = 6;
         private MaterialPropertyBlock tint;
         private Material surface;
-        private Mesh outline, signal, lanePaint;
+        private Mesh outline, signal, lanePaint, stopPaint;
+        private GameObject stopLine;
+
+        internal void BuildStopLine(int width)
+        {
+            stopPaint = new Paint().Strip(0, 0, width - .08f, .06f).Finish("StopLine");
+            var mark = AddSurface(transform, "StopLine", .018f);
+            mark.transform.position = new Vector3((width - 1) * .5f, .018f, 1.47f);
+            mark.sharedMesh = stopPaint;
+            SetColor(mark, new Color32(255, 88, 66, 255));
+            stopLine = mark.gameObject;
+            stopLine.SetActive(false);
+        }
+
+        internal void SetStopLine(bool closed)
+        {
+            if (stopLine.activeSelf != closed)
+                stopLine.SetActive(closed);
+        }
 
         internal void Build(ParkingLayout layout, MeshRenderer lane)
         {
@@ -49,6 +67,7 @@ namespace CarMatch.Presentation
             Destroy(outline);
             Destroy(signal);
             Destroy(lanePaint);
+            Destroy(stopPaint);
         }
 
         internal Vector3 Target(int id) => anchors[reservations[id]].position;
@@ -61,6 +80,11 @@ namespace CarMatch.Presentation
             for (int i = 0; i < order.Count; i++)
                 reservations.Add(order[i], i);
 
+            ShowReservations(order);
+        }
+
+        internal void ShowReservations(IReadOnlyList<int> order)
+        {
             for (int i = 0; i < Capacity; i++)
                 ShowMark(i, i < order.Count && !parked.ContainsKey(order[i]));
         }
@@ -153,15 +177,8 @@ namespace CarMatch.Presentation
         {
             var paint = new Paint();
             int half = width / 2;
-            for (int x = 1 - half; x < half; x++)
+            for (int x = -half; x <= half; x++)
                 paint.Strip(x, 0f, .42f, .065f);
-            for (int side = -1; side <= 1; side += 2)
-            for (int i = 0; i < 2; i++)
-            {
-                float x = side * (half - .25f * i);
-                paint.Strip(x, .075f, .265f, .08f, side * 48f);
-                paint.Strip(x, -.075f, .265f, .08f, -side * 48f);
-            }
             return paint.Finish("Lane");
         }
 

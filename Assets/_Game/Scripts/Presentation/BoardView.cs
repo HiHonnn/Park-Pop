@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CarMatch.Domain;
+using CarMatch.Application;
 using UnityEngine;
 
 namespace CarMatch.Presentation
@@ -8,6 +9,7 @@ namespace CarMatch.Presentation
     public sealed class BoardView : MonoBehaviour
     {
         [SerializeField] private BoardCameraFit cameraFit;
+        [SerializeField] private Transform crossTrafficPrefab;
         [SerializeField] private Transform rim;
         [SerializeField] private Transform roadBase;
         [SerializeField] private Transform roadPrefab;
@@ -21,6 +23,31 @@ namespace CarMatch.Presentation
         private readonly HashSet<int> legal = new HashSet<int>();
         private float engineAngle;
         private Transform content;
+        private Transform crossing;
+        private int width;
+        internal Camera BoardCamera => cameraFit.GetComponent<Camera>();
+
+        internal void BuildTraffic()
+        {
+            crossing = Instantiate(crossTrafficPrefab, Vector3.zero, Quaternion.LookRotation(Vector3.right), content);
+            crossing.gameObject.SetActive(false);
+            Bay.BuildStopLine(width);
+        }
+
+        internal void RenderTraffic(TrafficPhase phase, float progress)
+        {
+            bool visible = phase == TrafficPhase.Crossing;
+            Bay.SetStopLine(visible || phase == TrafficPhase.Draining);
+            if (visible)
+            {
+                // Mũi ở mép trái lúc vào, đuôi ra khỏi mép phải khi kết thúc.
+                float half = (float)CarView.HalfLength;
+                float x = -.5f - half + progress * (width + 2 * half);
+                crossing.position = new Vector3(x, 0f, 1f);
+            }
+            if (crossing.gameObject.activeSelf != visible)
+                crossing.gameObject.SetActive(visible);
+        }
 
         internal event Action<int> CarPressed;
 
@@ -85,6 +112,7 @@ namespace CarMatch.Presentation
             }
             cars.Clear();
             Bay = null;
+            crossing = null;
             content = null;
         }
 
@@ -95,7 +123,7 @@ namespace CarMatch.Presentation
             content.SetParent(transform, false);
 
             var layout = new ParkingLayout(level.Width, level.Height);
-            int width = layout.Width;
+            width = layout.Width;
             int height = layout.Height;
             cameraFit.Fit(width, height);
             ResizeBase(rim, width, height, 0.28f);
