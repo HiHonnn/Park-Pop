@@ -18,7 +18,7 @@ using TouchPhase = UnityEngine.InputSystem.TouchPhase;
 
 namespace CarMatch.Tests.PlayMode
 {
-    public class GameplayTests
+    public partial class GameplayTests
     {
         // Scene và controller nằm trong Assembly-CSharp. Chỉ quan sát các trường
         // nội bộ và nạp fixture qua LoadLevels. Mọi thao tác chơi đi qua Input System.
@@ -39,7 +39,7 @@ namespace CarMatch.Tests.PlayMode
             new[] { 0, 1, 2, 3, 4, 5, 7, 6, 8, 10, 9, 13, 11 }
         };
 
-        Component controller, hud, holder;
+        Component controller, hud;
         Camera camera;
         Mouse mouse;
         Touchscreen touch;
@@ -48,18 +48,63 @@ namespace CarMatch.Tests.PlayMode
         GameObject panel;
         ResultCounter results;
         float oldDelta;
-        static T Field<T>(object obj, string name) =>
-            (T)obj.GetType().GetField(name, Private).GetValue(obj);
+        static T Field<T>(object obj, string name)
+        {
+            var field = obj.GetType().GetField(name, Private);
+            if (field == null) throw new MissingFieldException(obj.GetType().FullName, name);
+            return (T)field.GetValue(obj);
+        }
+
         PuzzleState State => Field<PuzzleState>(controller, "state");
         string Phase => Field<object>(controller, "phase").ToString();
         int Index => Field<int>(controller, "levelIndex");
         LevelDefinition Level => Field<IReadOnlyList<LevelDefinition>>(controller, "levels")[Index];
-        Image[] Icons => Field<Image[]>(holder, "icons");
+        Component Board => Field<Component>(controller, "board");
+        Component Bay => Property<Component>(Board, "Bay");
+        Transform[] Anchors => Field<Transform[]>(Bay, "anchors");
+        IDictionary Cars => Field<IDictionary>(Board, "cars");
+        int Session => Field<int>(controller, "generation");
+        int Seq => Field<int>(controller, "seq");
+        int Presented => Field<int>(controller, "presentedSeq");
+        int Pending => Property<int>(controller, "PendingCount");
+        int Matches => Property<int>(controller, "MatchCount");
+        string Stage => Property<string>(controller, "MotionStage");
+        bool Settled => Pending == 0 && Presented == Seq &&
+            Phase == State.Status.ToString();
+
+        static T Property<T>(object owner, string name)
+        {
+            var prop = owner.GetType().GetProperty(name, Private);
+            if (prop == null) throw new MissingMemberException(owner.GetType().FullName, name);
+            return (T)prop.GetValue(owner);
+        }
+
+        T Observe<T>(string name, int id)
+        {
+            var method = controller.GetType().GetMethod(name, Private);
+            if (method == null) throw new MissingMethodException(controller.GetType().FullName, name);
+            return (T)method.Invoke(controller, new object[] { id });
+        }
+
+        int Reserved(int id) => Observe<int>("ReservedIndex", id);
+        bool Moving(int id) => Observe<bool>("IsMoving", id);
+        bool Waiting(int id) => Observe<bool>("IsWaiting", id);
+        bool Parked(int id) => Observe<bool>("IsParked", id);
         Button Button(string name) => Field<Button>(hud, name);
         string Label(string name) => Field<Text>(hud, name).text;
-        Transform Car(int id) => ((Component)Field<IDictionary>(
-            Field<Component>(controller, "board"), "cars")[id]).transform;
-        Vector2 Center(int id) => camera.WorldToScreenPoint(Car(id).GetComponent<BoxCollider>().bounds.center);
+        Transform Car(int id) => ((Component)Cars[id]).transform;
+        Vector2 Center(int id)
+        {
+            var box = Car(id).GetComponent<BoxCollider>();
+            return camera.WorldToScreenPoint(box.transform.TransformPoint(box.center));
+        }
+
+        Vector2 ButtonCenter(string name)
+        {
+            var rect = (RectTransform)Button(name).transform;
+            Assert.That(rect.gameObject.activeInHierarchy, Is.True, name);
+            return camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center));
+        }
 
         [UnitySetUp]
         public IEnumerator OpenGameplay()
@@ -80,16 +125,53 @@ namespace CarMatch.Tests.PlayMode
             camera = Camera.main;
             controller = GameObject.Find("Board").GetComponent("GameController");
             hud = Field<Component>(controller, "hud");
-            holder = Field<Component>(controller, "holder");
             panel = Field<GameObject>(hud, "resultPanel");
             results = panel.AddComponent<ResultCounter>();
             Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(5));
+            StartRecording();
+            yield return SetTarget(500, 800);
+            var start = Field<GameObject>(hud, "startPanel");
+            Assert.That(Phase, Is.EqualTo("Start"));
+            Assert.That(start.activeInHierarchy, Is.True);
+            Assert.That(Field<GameObject>(hud, "header").activeInHierarchy || panel.activeSelf, Is.False);
+            Assert.That(Button("play").GetComponentInChildren<Text>().text, Is.EqualTo("Chơi"));
+            Assert.That(start.GetComponentsInChildren<Text>().Any(t => t.text == "Car Match"), Is.True);
+            if (TestContext.CurrentContext.Test.MethodName == nameof(P05_ResizeAndHitTest))
+            {
+                foreach (var size in Viewports)
+                {
+                    yield return SetTarget(size.x, size.y);
+                    Inside(ButtonCenter("play"));
+                    Capture($"start-{size.x}x{size.y}");
+                    yield return null;
+                }
+                yield return SetTarget(500, 800);
+            }
+            Capture("start");
+            int generation = Session;
+            yield return Click(new Vector2(10, 10));
+            Assert.That(Phase, Is.EqualTo("Start"));
+            var play = new MouseState { position = ButtonCenter("play") };
+            InputSystem.QueueStateEvent(mouse, play);
+            yield return null;
+            InputSystem.QueueStateEvent(mouse, play.WithButton(MouseButton.Left));
+            yield return null;
+            yield return null;
+            Assert.That(Phase, Is.EqualTo("Start"));
+            Assert.That(Seq, Is.Zero);
+            InputSystem.QueueStateEvent(mouse, new MouseState { position = play.position });
+            yield return Until(() => Phase == "Playing", "release Play");
+            yield return null;
+            Assert.That(Session, Is.EqualTo(generation + 1));
+            Assert.That(start.activeSelf, Is.False);
+            Assert.That(Field<GameObject>(hud, "header").activeInHierarchy, Is.True);
             CheckFresh(1, 5);
         }
 
         [UnityTearDown]
         public IEnumerator Cleanup()
         {
+            StopRecording();
             Time.captureDeltaTime = oldDelta;
             if (mouse != null) InputSystem.RemoveDevice(mouse);
             if (touch != null) InputSystem.RemoveDevice(touch);
@@ -99,16 +181,17 @@ namespace CarMatch.Tests.PlayMode
             if (target) UnityEngine.Object.Destroy(target);
             if (results) UnityEngine.Object.Destroy(results);
             yield return null;
+            Assert.That(violation, Is.Null);
         }
 
-        static IEnumerator Until(Func<bool> ready, string step)
+        IEnumerator Until(Func<bool> ready, string step)
         {
-            for (int i = 0; i < 300; i++)
+            for (int i = 0; i < 1800; i++)
             {
                 if (ready()) yield break;
                 yield return null;
             }
-            Assert.Fail("Timeout: " + step);
+            Assert.Fail($"Timeout {step} session={Session} seq={Seq}/{Presented} phase={Phase} stage={Stage}");
         }
 
         IEnumerator Click(Vector2 point)
@@ -125,41 +208,58 @@ namespace CarMatch.Tests.PlayMode
 
         IEnumerator Press(string name)
         {
-            var rect = (RectTransform)Button(name).transform;
-            Assert.That(rect.gameObject.activeInHierarchy, Is.True, name);
-            yield return Click(camera.WorldToScreenPoint(rect.TransformPoint(rect.rect.center)));
+            int generation = Session;
+            yield return Click(ButtonCenter(name));
             yield return null;
+            Assert.That(Session, Is.EqualTo(generation + 1), name);
+        }
+
+        static void SameState(PuzzleState actual, PuzzleState expected)
+        {
+            Assert.That(actual.RemainingCarIds, Is.EqualTo(expected.RemainingCarIds));
+            Assert.That(actual.HolderCarIds, Is.EqualTo(expected.HolderCarIds));
+            Assert.That(actual.Status, Is.EqualTo(expected.Status));
+            Assert.That(actual.LoseReason, Is.EqualTo(expected.LoseReason));
         }
 
         void CheckView(PuzzleState expected)
         {
-            Assert.That(State.RemainingCarIds, Is.EqualTo(expected.RemainingCarIds));
-            Assert.That(State.HolderCarIds, Is.EqualTo(expected.HolderCarIds));
-            Assert.That(State.Status, Is.EqualTo(expected.Status));
-            Assert.That(State.LoseReason, Is.EqualTo(expected.LoseReason));
+            SameState(State, expected);
+            SameState(Field<PuzzleState>(controller, "presentedState"), expected);
+            Assert.That(Pending, Is.Zero);
+            Assert.That(Presented, Is.EqualTo(Seq));
             Assert.That(Phase, Is.EqualTo(expected.Status.ToString()));
             Assert.That(Label("remaining"), Is.EqualTo($"Còn {expected.RemainingCarIds.Count} xe"));
-            Assert.That(Field<IReadOnlyList<int>>(holder, "displayed"), Is.EqualTo(expected.HolderCarIds));
-            var board = Field<Component>(controller, "board");
-            Assert.That(Field<IDictionary>(board, "cars").Keys, Is.EquivalentTo(expected.RemainingCarIds));
-            var colors = Field<Material[]>(board, "bodyColors");
-            var slots = Field<RectTransform[]>(holder, "slots");
-            var icons = Icons;
-            Assert.That(icons.Length, Is.EqualTo(7));
-            for (int i = 0; i < icons.Length; i++)
+            var parked = expected.HolderCarIds;
+            Assert.That(Cars.Keys, Is.EquivalentTo(expected.RemainingCarIds.Concat(parked)));
+            var colors = Field<Material[]>(Board, "bodyColors");
+            Assert.That(colors.Distinct().Count(), Is.EqualTo(5));
+            Assert.That(Anchors.Length, Is.EqualTo(7));
+            Assert.That(Field<IDictionary>(Bay, "parked").Count, Is.EqualTo(parked.Count));
+            Assert.That(Field<IDictionary>(Bay, "reservations").Count, Is.EqualTo(parked.Count));
+            foreach (int id in Cars.Keys)
             {
-                Assert.That(icons[i].enabled, Is.EqualTo(i < expected.HolderCarIds.Count));
-                if (!icons[i].enabled) continue;
-                var car = Level.GetCar(expected.HolderCarIds[i]);
-                Assert.That(icons[i].color, Is.EqualTo(colors[(int)car.Color].color));
-                Assert.That(icons[i].rectTransform.anchoredPosition, Is.EqualTo(slots[i].anchoredPosition));
-                Assert.That(icons[i].rectTransform.localScale, Is.EqualTo(Vector3.one));
+                var view = (Component)Cars[id];
+                int slot = parked.ToList().IndexOf(id);
+                Assert.That(Property<int>(view, "Id"), Is.EqualTo(id));
+                Assert.That(Reserved(id), Is.EqualTo(slot));
+                Assert.That(view.GetComponent<BoxCollider>().enabled, Is.EqualTo(slot < 0));
+                var body = Field<MeshRenderer>(view, "body");
+                Assert.That(body.sharedMaterial, Is.SameAs(colors[(int)Level.GetCar(id).Color]));
+                Assert.That(body.sharedMaterial.shader.name, Does.Not.Contain("InternalErrorShader"));
+                if (slot < 0) continue;
+                Assert.That(Parked(id), Is.True);
+                Assert.That(Car(id).Find("ParkingShadow"), Is.Not.Null);
+                Assert.That(Vector3.Distance(Car(id).position, Anchors[slot].position), Is.LessThan(.01f));
+                Assert.That(Car(id).localScale.x, Is.GreaterThan(0f));
             }
             Assert.That(panel.activeInHierarchy, Is.EqualTo(expected.Status != GameStatus.Playing));
         }
 
         void CheckFresh(int number, int total)
         {
+            Assert.That(Seq, Is.Zero);
+            Assert.That(Matches, Is.Zero);
             Assert.That(Index, Is.EqualTo(number - 1));
             Assert.That(Label("level"), Is.EqualTo($"Màn {number}/{total}"));
             CheckView(PuzzleRules.CreateInitialState(Level));
@@ -170,19 +270,37 @@ namespace CarMatch.Tests.PlayMode
             var move = MoveResolver.TryApplyMove(Level, State, id);
             Assert.That(move.Valid, Is.True, $"{Level.Id} car={id}");
             bool seventh = Level.Id == "level_03" && State.HolderCarIds.Count == 6;
+            int seq = Seq;
+            int matches = Matches;
+            var instance = Car(id);
             yield return Click(Center(id));
-            Assert.That(Phase, Is.EqualTo("Resolving"), $"{Level.Id} car={id}");
+            Assert.That(Seq, Is.EqualTo(seq + 1), $"car={id}");
+            SameState(State, move.ResultingState);
+            Assert.That(panel.activeSelf, Is.False);
+            Assert.That(Pending, Is.EqualTo(1));
+            Assert.That(instance.GetComponent<BoxCollider>().enabled, Is.False);
+            Assert.That(Label("remaining"), Is.EqualTo($"Còn {State.RemainingCarIds.Count} xe"));
             if (seventh)
             {
+                CheckTargets(move.HolderAfterInsert.ToArray());
+                Capture($"seventh-{id}");
                 yield return Click(Center(id));
-                yield return Click(Center(id == 7 ? 8 : 7));
-                Assert.That(Phase, Is.EqualTo("Resolving"));
+                if (move.Status == GameStatus.Lose)
+                {
+                    yield return Click(Center(8));
+                    Assert.That(Seq, Is.EqualTo(seq + 1));
+                }
             }
-            Assert.That(State.RemainingCarIds, Is.EqualTo(move.ResultingState.RemainingCarIds));
-            Assert.That(State.HolderCarIds, Is.EqualTo(move.ResultingState.HolderCarIds));
-            Assert.That(panel.activeSelf, Is.False);
-            yield return Until(() => Phase != "Resolving", $"{Level.Id} car={id}");
+            yield return Until(() => Settled, $"{Level.Id} car={id}");
+            Assert.That(Matches, Is.EqualTo(matches + (move.MatchedCarIds.Count > 0 ? 1 : 0)));
+            if (move.MatchedCarIds.Count == 0) Assert.That(Car(id), Is.SameAs(instance));
             CheckView(move.ResultingState);
+            if (seventh && move.Status == GameStatus.Lose)
+            {
+                yield return Click(Center(8));
+                Assert.That(Seq, Is.EqualTo(seq + 1));
+                CheckView(move.ResultingState);
+            }
         }
 
         IEnumerator Replay(int[] ids, bool win, int peak, int total)
@@ -206,12 +324,14 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(State.RemainingCarIds.Count, Is.EqualTo(Level.Cars.Count - ids.Length));
             bool last = Index + 1 == total;
             Assert.That(Label("title"), Is.EqualTo(!win ? "Thua rồi!" : last ? "Hoàn thành!" : $"Qua màn {Index + 1}!"));
-            if (!win) Assert.That(Label("message"), Is.EqualTo("Khay đã đầy."));
+            if (!win) Assert.That(Label("message"), Is.EqualTo("Bãi đỗ đã đầy."));
             if (last && win) Assert.That(Label("message"), Is.EqualTo($"Bạn đã vượt qua cả {total} màn."));
             Assert.That(Button("next").gameObject.activeInHierarchy, Is.EqualTo(win && !last));
             yield return new WaitForSeconds(0.5f);
             Assert.That(results.Count, Is.EqualTo(count + 1));
-            Debug.Log($"Q01 {Level.Id}/{total} [{string.Join(" ", ids)}] {State.Status}/{State.LoseReason} " +
+            Capture($"{Level.Id}-{State.Status}");
+            yield return null;
+            Debug.Log($"Q1 {Level.Id}/{total} [{string.Join(" ", ids)}] {State.Status}/{State.LoseReason} " +
                       $"peak={high} board={State.RemainingCarIds.Count} holder={State.HolderCarIds.Count} panel={results.Count}");
         }
 
@@ -235,42 +355,43 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(results.Count, Is.EqualTo(8));
             yield return Press("retry");
             CheckFresh(5, 5);
-            Debug.Log("Q01 P04 complete once, Next hidden, Retry on level 5");
+            Debug.Log("Q1 P04 complete once, Next hidden, Retry on level 5");
         }
 
         [UnityTest]
         public IEnumerator P01_P03_DoubleClickAndRestartDuringTravelAndMatch()
         {
-            var car = Car(2);
-            var start = car.position;
+            var start = Car(2).position;
+            var point = Center(2);
+            yield return Click(point);
+            yield return Click(point);
             yield return Click(Center(2));
-            yield return Click(Center(2));
-            yield return Click(Center(3));
-            Assert.That(Phase, Is.EqualTo("Resolving"));
+            Assert.That(Seq, Is.EqualTo(1));
             Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 2 }));
-            Assert.That(car.position, Is.Not.EqualTo(start));
+            Assert.That(Car(2).position, Is.Not.EqualTo(start));
+            Assert.That(Pending, Is.Positive);
             yield return Press("restart");
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(2f);
             CheckFresh(1, 5);
             Assert.That(Car(2).position, Is.EqualTo(start));
-            Debug.Log("Q01 P01 double + other ID, P03 travel restart");
-            yield return Click(Center(0));
-            yield return Until(() => Icons[0].enabled && Phase == "Resolving", "insert");
+            yield return Move(0);
+            yield return Move(3);
+            yield return Click(Center(1));
+            yield return Until(() => Stage == "Shifting" || Car(3).position.x > Anchors[1].position.x,
+                "blue shifts right");
             yield return Press("restart");
-            yield return new WaitForSeconds(0.6f);
+            yield return new WaitForSeconds(2f);
             CheckFresh(1, 5);
-            Debug.Log("Q01 P03 restart during insert");
             foreach (int id in Wins[0].Take(5)) yield return Move(id);
             yield return Click(Center(5));
-            yield return Until(() => Icons[0].rectTransform.localScale.x > 1.01f, "highlight");
+            yield return Until(() => Stage == "Matching", "last triple");
             Assert.That(State.Status, Is.EqualTo(GameStatus.Win));
-            Assert.That(Phase, Is.EqualTo("Resolving"));
+            Assert.That(panel.activeSelf, Is.False);
             yield return Press("restart");
-            yield return new WaitForSeconds(1.5f);
+            yield return new WaitForSeconds(2f);
             CheckFresh(1, 5);
             Assert.That(results.Count, Is.Zero);
             yield return Move(0);
-            Debug.Log("Q01 P03 restart during final triple, no stale panel, fresh pick");
         }
 
         [UnityTest]
@@ -289,17 +410,19 @@ namespace CarMatch.Tests.PlayMode
             finger.phase = TouchPhase.Ended;
             InputSystem.QueueStateEvent(touch, finger);
             yield return Until(() => visual.localPosition != start, "shake");
-            Assert.That(Phase, Is.EqualTo("Resolving"));
-            yield return Until(() => Phase == "Playing", "end shake");
+            Assert.That(Seq, Is.EqualTo(2));
+            Assert.That(Reserved(7), Is.EqualTo(-1));
+            yield return Until(() => visual.localPosition == start, "end shake");
+            yield return new WaitForSeconds(.3f);
             Assert.That(visual.localPosition, Is.EqualTo(start));
             CheckView(state);
             yield return Move(5);
             yield return Move(7);
             Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 5 }));
-            Debug.Log("Q01 P02 touch 7 blocked, shake restored, 5 unlocks 7");
+            Debug.Log("Q1 P02 touch 7 blocked, shake restored, 5 unlocks 7");
         }
 
-        IEnumerator Resize(int width, int height)
+        IEnumerator SetTarget(int width, int height)
         {
             var old = target;
             target = new RenderTexture(width, height, 24);
@@ -310,33 +433,42 @@ namespace CarMatch.Tests.PlayMode
             Canvas.ForceUpdateCanvases();
             Assert.That(camera.pixelWidth, Is.EqualTo(width));
             Assert.That(camera.pixelHeight, Is.EqualTo(height));
+        }
+
+        IEnumerator Resize(int width, int height)
+        {
+            yield return SetTarget(width, height);
+            var layout = new ParkingLayout(Level.Width, Level.Height);
             var corners = new Vector3[4];
-            foreach (var rect in Field<RectTransform[]>(holder, "slots")
-                         .Append((RectTransform)Button("restart").transform))
+            ((RectTransform)Button("restart").transform).GetWorldCorners(corners);
+            foreach (var corner in corners) Inside(camera.WorldToScreenPoint(corner));
+            var header = Field<GameObject>(hud, "header").GetComponent<RectTransform>();
+            header.GetWorldCorners(corners);
+            float headerBottom = camera.WorldToScreenPoint(corners[0]).y;
+            foreach (var corner in corners) Inside(camera.WorldToScreenPoint(corner));
+            foreach (int x in new[] { 0, layout.Width - 1 })
             {
-                rect.GetWorldCorners(corners);
-                foreach (var corner in corners) Inside(camera.WorldToScreenPoint(corner));
+                float edge = x == 0 ? -.5f : x + .5f;
+                Inside(camera.WorldToScreenPoint(new Vector3(edge, 0, -.5f)));
+                var top = camera.WorldToScreenPoint(new Vector3(edge, .3f, layout.Height - .5f));
+                Inside(top);
+                Assert.That(top.y, Is.LessThan(headerBottom), "HUD overlaps top row");
             }
-            foreach (int id in State.RemainingCarIds) Inside(Center(id));
-            var evidence = Environment.GetEnvironmentVariable("CARMATCH_QA_EVIDENCE");
-            if (!string.IsNullOrEmpty(evidence) && target.IsCreated())
+            for (int i = 0; i < 7; i++)
             {
-                var previous = RenderTexture.active;
-                var frame = new Texture2D(width, height, TextureFormat.RGB24, false);
-                try
-                {
-                    RenderTexture.active = target;
-                    frame.ReadPixels(new Rect(0, 0, width, height), 0, 0);
-                    System.IO.File.WriteAllBytes(System.IO.Path.Combine(evidence,
-                        $"{Level.Id}-{width}x{height}.png"), frame.EncodeToPNG());
-                }
-                finally
-                {
-                    RenderTexture.active = previous;
-                    UnityEngine.Object.Destroy(frame);
-                }
+                Assert.That(Anchors[i].position, Is.EqualTo(new Vector3(layout.Slot(i).X, 0, 0)));
+                var mark = Anchors[i].Find("Mark").GetComponent<MeshRenderer>();
+                Assert.That(mark.enabled, Is.True);
+                Inside(camera.WorldToScreenPoint(mark.bounds.min));
+                Inside(camera.WorldToScreenPoint(mark.bounds.max));
             }
-            Debug.Log($"Q01 P05 {width}x{height} {Level.Id} slots, restart, car centers inside");
+            foreach (int id in State.RemainingCarIds)
+            {
+                Inside(Center(id));
+                Assert.That(Center(id).y, Is.LessThan(headerBottom));
+            }
+            Capture($"{Level.Id}-{width}x{height}");
+            yield return null;
         }
 
         void Inside(Vector2 point)
@@ -345,10 +477,16 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(point.y, Is.InRange(0f, (float)camera.pixelHeight));
         }
 
+        static readonly Vector2Int[] Viewports =
+        {
+            new Vector2Int(640, 308), new Vector2Int(640, 360),
+            new Vector2Int(1280, 720), new Vector2Int(360, 640)
+        };
+
         [UnityTest]
         public IEnumerator P05_ResizeAndHitTest()
         {
-            yield return Resize(360, 640);
+            foreach (var size in Viewports) yield return Resize(size.x, size.y);
             yield return Move(2);
             yield return Resize(800, 450);
             yield return Move(5);
@@ -366,18 +504,25 @@ namespace CarMatch.Tests.PlayMode
             UnityEngine.Object.Destroy(cover);
             yield return null;
             yield return Move(0);
-            Debug.Log("Q01 P05 resize clicks, UI intercept and release");
+            Debug.Log("Q1 P05 resize clicks, UI intercept and release");
             var largest = Resources.Load<TextAsset>("Levels/level_05");
             LoadFixture(LevelValidator.Parse(largest.name, largest.text));
-            yield return Resize(360, 640);
+            foreach (var size in Viewports) yield return Resize(size.x, size.y);
             yield return Click(Center(0));
-            yield return Until(() => Icons[0].enabled && Phase == "Resolving", "slide");
+            yield return Until(() => Moving(0) && Pending > 0, "slide");
+            int session = Session;
+            var beforeResize = State;
             yield return Resize(800, 450);
-            yield return Until(() => Phase == "Playing", "resize during slide");
+            Assert.That(Session, Is.EqualTo(session));
+            Assert.That(Seq, Is.EqualTo(1));
+            SameState(State, beforeResize);
+            yield return Until(() => Settled, "resize during slide");
             Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 0 }));
             CheckView(State);
             yield return Move(1);
-            Debug.Log("Q01 P05 level 5 resize during slide, next click");
+            Capture("after-resize");
+            yield return null;
+            Debug.Log("Q1 P05 level 5 resize during slide, next click");
         }
 
         void LoadFixture(LevelLoadResult load)
@@ -404,7 +549,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(State.LoseReason, Is.EqualTo(LoseReason.Deadlock));
             Assert.That(Label("message"), Is.EqualTo("Không còn xe nào có đường ra."));
             Assert.That(results.Count, Is.EqualTo(2));
-            Debug.Log("Q01 P04 isolated Deadlock before input, same after Retry");
+            Debug.Log("Q1 P04 isolated Deadlock before input, same after Retry");
         }
 
         [UnityTest]

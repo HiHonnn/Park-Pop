@@ -1,0 +1,7 @@
+{
+    "name": "CarMatch.Tests.EditMode.Integration",
+    "rootNamespace": "CarMatch.Tests.EditMode.Integration",
+    "references": ["CarMatch.Domain", "CarMatch.Data", "CarMatch.Solver"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}
