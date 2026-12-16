@@ -26,6 +26,8 @@ namespace CarMatch.Editor.Art
             EnsureFolder("Materials");
             EnsureFolder("Meshes");
             EnsureFolder("Textures");
+            EnsureFolder("Sprites");
+            TrafficSprites.Generate(Generated + "/Sprites", RequireFreePath);
 
             Material Paint(string name, Color32 color) =>
                 LoadOrCreate($"{Generated}/Materials/{name}.mat", () =>
@@ -69,13 +71,48 @@ namespace CarMatch.Editor.Art
             var tile = Shape("RoadTile", mesh => mesh.Shell(.5f, .5f, 0, -.05f, 0, .025f, .009f));
             var block = Shape("WallBlock", mesh => mesh.Shell(.47f, .47f, 0, 0, .29f, .086f, .055f));
             var readyMesh = LoadOrCreate($"{Generated}/Meshes/ReadyLights.asset", BuildReadyLights);
-            var ready = EffectMaterial("ReadyLights", "Universal Render Pipeline/Unlit", true);
-            var smoke = EffectMaterial("ExhaustSmoke", "Universal Render Pipeline/Particles/Unlit", false);
+            var ready = EffectMaterial("ReadyLights", Effect.Headlights);
+            var tail = EffectMaterial("RearLights", Effect.TailLights);
+            var ivory = Paint("TrafficIvory", new Color32(255, 245, 217, 255));
+            var smoke = EffectMaterial("ExhaustSmoke", Effect.Smoke);
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             var cylinder = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
             if (!cube || !cylinder)
                 throw new InvalidOperationException("Thiếu mesh Cube hoặc Cylinder tích hợp của Unity.");
 
+            void AddWheels(Transform root)
+            {
+                const float radius = .11f;
+                var extents = cylinder.bounds.extents;
+                var scale = new Vector3(radius / extents.x, .05f / extents.y, radius / extents.z);
+                foreach (int side in new[] { -1, 1 })
+                foreach (int end in new[] { -1, 1 })
+                {
+                    string name = (end < 0 ? "Rear" : "Front") + "Wheel" + (side < 0 ? "Left" : "Right");
+                    Part(root, name, cylinder, tire, new(side * .30f, radius, end * .228f), scale)
+                        .localRotation = Quaternion.Euler(0, 0, 90);
+                }
+            }
+
+            CreatePrefab("CrossTrafficVisual", root =>
+            {
+                // Xe ngà với cặp sọc đua xanh đậm. Mũi +Z giống CarVisual.
+                Part(root, "Shell", body, ivory, Vector3.zero, Vector3.one);
+                Part(root, "CabinGlass", cabin, windows, Vector3.zero, Vector3.one);
+                var contact = Part(root, "ContactShadow", shadow, tire, Vector3.zero, Vector3.one);
+                contact.GetComponent<MeshRenderer>().shadowCastingMode = ShadowCastingMode.Off;
+                AddWheels(root);
+                foreach (int side in new[] { -1, 1 })
+                {
+                    string suffix = side < 0 ? "Left" : "Right";
+                    Part(root, "Stripe" + suffix, cube, windows,
+                        new(side * .062f, .452f, -.062f), new(.075f, .008f, .244f));
+                    Part(root, "Headlight" + suffix, lamp, glass,
+                        new(side * .162f, .214f, .373f), Vector3.one);
+                    Part(root, "TailLight" + suffix, lamp, rear,
+                        new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
+                }
+            });
             CreatePrefab("CarVisual", root =>
             {
                 // Body là neo rung của phần thân. Bánh, bóng và bô giữ nguyên theo gốc.
@@ -85,16 +122,14 @@ namespace CarMatch.Editor.Art
                 var glow = lights.GetComponent<MeshRenderer>();
                 glow.shadowCastingMode = ShadowCastingMode.Off;
                 glow.receiveShadows = false;
+                AddRearLights(lights, tail);
                 lights.gameObject.SetActive(false);
                 AddExhaust(root, smoke);
                 var contact = Part(root, "ContactShadow", shadow, tire, Vector3.zero, Vector3.one);
                 var renderer = contact.GetComponent<MeshRenderer>();
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 renderer.receiveShadows = false;
-                // Chuẩn hóa theo mesh tích hợp trước khi xoay trục bánh từ Y sang X.
-                const float radius = .11f;
-                var extents = cylinder.bounds.extents;
-                var wheelScale = new Vector3(radius / extents.x, .05f / extents.y, radius / extents.z);
+                AddWheels(root);
                 foreach (int side in new[] { -1, 1 })
                 {
                     string suffix = side < 0 ? "Left" : "Right";
@@ -102,13 +137,6 @@ namespace CarMatch.Editor.Art
                         new(side * .162f, .214f, .373f), Vector3.one);
                     Part(chassis, "TailLight" + suffix, lamp, rear,
                         new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
-                    foreach (int end in new[] { -1, 1 })
-                    {
-                        string axle = end < 0 ? "Rear" : "Front";
-                        Part(root, axle + "Wheel" + suffix, cylinder, tire,
-                            new(side * .30f, radius, end * .228f), wheelScale)
-                            .localRotation = Quaternion.Euler(0, 0, 90);
-                    }
                 }
             });
             CreatePrefab("RoadTile", root =>
@@ -135,17 +163,27 @@ namespace CarMatch.Editor.Art
             Debug.Log("Car Match hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
         }
 
-        // Một mesh cho hai quầng sáng. Mặt nghiêng theo góc nhìn, nằm gọn trong ô.
+        private static void AddRearLights(Transform lights, Material tail)
+        {
+            var rear = Part(lights, "RearLights", lights.GetComponent<MeshFilter>().sharedMesh,
+                tail, Vector3.zero, Vector3.one);
+            rear.localRotation = Quaternion.Euler(0, 180, 0);
+            var renderer = rear.GetComponent<MeshRenderer>();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
+        }
+
+        // Mặt phẳng ngay trên chóa đèn, luôn hướng lên khi xe quay quanh Y.
         private static Mesh BuildReadyLights()
         {
             var vertices = new List<Vector3>();
             var uv = new List<Vector2>();
             foreach (float x in new[] { -.162f, .162f })
             {
-                vertices.Add(new(x - .124f, .295f, .21f));
-                vertices.Add(new(x - .124f, .443f, .409f));
-                vertices.Add(new(x + .124f, .443f, .409f));
-                vertices.Add(new(x + .124f, .295f, .21f));
+                vertices.Add(new(x - .124f, .296f, .252f));
+                vertices.Add(new(x - .124f, .296f, .409f));
+                vertices.Add(new(x + .124f, .296f, .409f));
+                vertices.Add(new(x + .124f, .296f, .252f));
                 uv.AddRange(new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right });
             }
             var mesh = new Mesh { name = "ReadyLights" };
@@ -157,8 +195,12 @@ namespace CarMatch.Editor.Art
             return mesh;
         }
 
-        private static Material EffectMaterial(string name, string shaderName, bool glow)
+        private enum Effect { Headlights, TailLights, Smoke }
+
+        private static Material EffectMaterial(string name, Effect effect)
         {
+            string shaderName = effect == Effect.Smoke
+                ? "Universal Render Pipeline/Particles/Unlit" : "Universal Render Pipeline/Unlit";
             var shader = Shader.Find(shaderName);
             if (!shader) throw new InvalidOperationException($"Thiếu shader {shaderName}.");
             var texture = LoadOrCreate($"{Generated}/Textures/{name}.asset", () =>
@@ -170,9 +212,16 @@ namespace CarMatch.Editor.Art
                 for (int x = 0; x < size; x++)
                 {
                     float r = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f;
-                    var color = glow ? Color.Lerp(new Color(1, 1, .82f), new Color(1, .68f, .04f),
-                        Mathf.InverseLerp(.22f, .55f, r)) : Color.white;
-                    color.a = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(glow ? .42f : .6f, 1, r));
+                    var color = effect switch
+                    {
+                        Effect.Headlights => Color.Lerp(new Color(1, 1, .82f), new Color(1, .68f, .04f),
+                            Mathf.InverseLerp(.22f, .55f, r)),
+                        Effect.TailLights => Color.Lerp(new Color(1, .88f, .82f), new Color(1, .035f, .09f),
+                            Mathf.InverseLerp(.19f, .48f, r)),
+                        _ => Color.white
+                    };
+                    float inner = effect == Effect.Headlights ? .42f : .6f;
+                    color.a = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(inner, 1, r));
                     mask.SetPixel(x, y, color);
                 }
                 mask.Apply(false);
@@ -182,6 +231,8 @@ namespace CarMatch.Editor.Art
             {
                 var material = new Material(shader) { name = name, renderQueue = (int)RenderQueue.Transparent };
                 material.SetTexture("_BaseMap", texture);
+                // 03 tăng alpha lên 1 bằng MaterialPropertyBlock khi phanh.
+                if (effect == Effect.TailLights) material.SetColor("_BaseColor", new Color(1, 1, 1, .64f));
                 material.SetOverrideTag("RenderType", "Transparent");
                 material.SetFloat("_Surface", 1);
                 material.SetFloat("_ZWrite", 0);
