@@ -1,8 +1,24 @@
 # Car Match · Upgrade 03
 
-**Đang kiểm chứng.** [Tiến độ từng task](UPGRADE_03_STATUS.md) · [Ca kiểm thử](QA_REPORT.md) · [Chuỗi xe và dữ liệu](LEVEL_RESULTS.md) · [Hợp đồng](API_CONTRACT.md).
+**Đã nghiệm thu cục bộ 15/15 task.** Chưa phát hiện lỗi P0/P1 trong phạm vi đã kiểm. [Tiến độ từng task](UPGRADE_03_STATUS.md) · [Ca kiểm thử](QA_REPORT.md) · [Chuỗi xe và dữ liệu](LEVEL_RESULTS.md) · [Hợp đồng](API_CONTRACT.md).
 
 Nhánh cục bộ `upgrade/03-integration` bắt đầu từ `9a0e10a9478340920294141e26c0b57ff988bf10`. Nguồn Web 02 `fabff2972ce8a3165bae25e278b90b01e81fde70` là tổ tiên, cùng cây game. Giữ lại hai asset của chủ dự án ở checkout develop. Bản kế hoạch được chép riêng tại 2fc695b. Các đường dẫn bằng chứng ghi theo tên nhóm, ví dụ `Presentation/T` là `E:/VNGGAME/CarMatch-Presentation/Builds/Upgrade03/T`. Bằng chứng cục bộ nằm ngoài Git.
+
+## Chơi thử trên máy dự án
+
+[Mở game](http://127.0.0.1:8693/) · [Thử khung hẹp](http://127.0.0.1:8693/embed.html) · [Ảnh và clip](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Gallery.html) · [Hướng dẫn Solver và Replay](SOLVER_GUIDE.md). Nếu chưa mở được trang, dùng lệnh trong mục [Gói Web dùng chung](#gói-web-dùng-chung).
+
+1. Dùng cùng trình duyệt và cùng địa chỉ khi kiểm tra lưu. Thắng 01–05 để mở 06. Ở màn 06, thử ngắm bàn cờ, bấm nền và chọn xe đang bị chặn. Đồng hồ phải đứng ở 00:00 cho tới khi chọn được xe đầu tiên.
+2. Khi xe ngang qua, bấm thêm xe ở hai lối. Quan sát đèn, khói lúc phanh và thứ tự đi tiếp. Mở xác nhận về sảnh, đổi tab rồi quay lại. Xe chỉ đi tiếp sau khi đóng xác nhận. Thử giữ chuột trên nền, sang tab khác nhả chuột rồi quay lại rê qua xe. Đừng bấm cho tới khi đã kiểm xem xe có tự chạy không.
+3. Thử về sảnh giữa lượt, sau đó thắng lại, tải lại trang, cuộn từ các thẻ cuối về 01. So thời gian và số sao. Hãy ghi lại thời gian thắng đầu tiên, thời gian tốt nhất và số lần phải chơi lại, nhất là màn 05–06. Ghi thêm nếu khó nhận ra biển báo, xe được phép đi hoặc chữ ở màn hình hẹp.
+4. Trong Unity Hub, mở đúng thư mục `C:/Users/hoang/.codex/worktrees/upgrade-03-integration/CarMatch` bằng 6000.3.10f1. Vào **Tools → Car Match → Solver → Dashboard** để kiểm **Solve All** và thử tạm dừng lúc xe đang chờ. Checkout ở ổ E vẫn là develop.
+
+<details>
+<summary>Gợi ý hai nhánh ở lượt thứ bảy của màn 06</summary>
+
+Chọn hàng ba xe sát bãi nhất từ trái sang phải, rồi làm tương tự với hàng ngay trên. Ở hàng tiếp theo, xe xanh lá bên trái sẽ làm đầy bãi. Thử lại và chọn xe đỏ bên phải để ghép ba đỏ. Sau đó chọn trái, giữa của hàng này rồi lần lượt từng hàng từ dưới lên, trái sang phải. Nếu đang đủ bảy lệnh chờ, đợi có chỗ và chọn lại chiếc chưa đi.
+
+</details>
 
 ## Sao, thời gian và hồ sơ
 
@@ -149,3 +165,41 @@ Cổng 8693 là origin thử riêng. Hồ sơ lưu ở nguồn Web khác không 
 - Hồ sơ thử ở cổng 8694 riêng. Nhóm 01 chạy Upgrade 02 qua 69 lệnh thắng trên mỗi trình duyệt rồi đổi sang gói 03 tại cùng origin. Đọc progress.ndjson trong `Chrome-v1`, `Edge-v1b` và hai thư mục `-migrate`. Lượt Edge-v1 đầu không hoàn tất, giữ riêng log. Trước lần chơi mới, năm bản ghi v2 có hasTime=false. V1 còn nguyên sau cả hai lượt chơi mới và tải lại.
 - T26 ghi 3.840 khoảng requestAnimationFrame trong 16 mẫu có focus. Mỗi trình duyệt ở 640×308, 640×360, 1280×720, 360×640 có 120 khoảng cho màn 05 tĩnh và 360 cho màn 06 có giao thông. Trung vị 6,9 ms, p95 7,0 ms và không có khoảng trên 16,67 ms trong cả 16 mẫu. Bảng so với 02 ở U3-W.md, số đo gốc ở perf.ndjson của lượt chính và `-frames`. Đây là nhịp callback của trình duyệt. Chưa đo riêng FPS nội bộ hoặc cấp phát C# trên Web.
 - Trong lượt nghiệm thu của 01 không có ngoại lệ JavaScript hay tải mạng thất bại. Mỗi lần tải còn 3 thông báo ERROR Shader cho CoreCopy, StencilDitherMaskSeed, HDRDebugView và 6 INVALID_ENUM như mốc 02. Mỗi lượt chính hoặc iframe có hai chu kỳ fullscreen ghi 8 INVALID_OPERATION và 4 cảnh báo framebuffer. Còn thông báo AudioContext và JS_FileSystem_Sync. Lượt chính hai trình duyệt báo lưu Web.data.br vào cache thành công. Chưa thấy lỗi hiển thị hoặc hỏng tiến độ do các thông báo trên. Xem summary.csv, console.ndjson và ảnh. Không suy rộng sang GPU khác, điện thoại thật, iframe khác nguồn hoặc host công khai.
+
+### Kiểm tra độc lập của nhóm 06
+
+Dùng cùng gói, bốn hồ sơ thử riêng. Trong `E:/VNGGAME/CarMatch-QA/Builds/Upgrade03/W-030010f/` xem Audit.txt, Terminals.csv, Verified.csv và các thư mục sau. Mỗi lượt có 87 lệnh ở sáu nhánh thắng và 37 lệnh ở bốn nhánh thua 03–06, kèm thử lại và tải lại. Không cộng lệnh thử đổi tab vào hai số này.
+
+| Lượt | Ảnh PNG | HTTP 200 | Đổi tab | Sau tải lại |
+|---|---:|---:|---:|---|
+| `Chrome-direct-full-1797448359305` | 234 | 10 | 6/6 | 6/6 màn, 18/18 sao, chọn lại 01 |
+| `Edge-direct-full-1797449042328` | 234 | 10 | 6/6 | 6/6 màn, 18/18 sao, chọn lại 01 |
+| `Chrome-iframe-full-1797449386132` | 230 | 12 | 6/6 | 6/6 màn, 18/18 sao, chọn lại 01 |
+| `Edge-iframe-full-1797448702203` | 230 | 12 | 6/6 | 6/6 màn, 18/18 sao, chọn lại 01 |
+
+00 kiểm lại bằng `ReviewQA.mjs`, `CheckSequence.mjs` và `CheckOutcomes.ps1` trong thư mục điều phối. Nguồn đối chiếu ở qa-runs.txt, kết quả ở Sequences.log, Outcomes.log và Final-audit.log.
+
+- Kiểm SHA-256 của 928 ảnh. Cả 496 lệnh và danh sách ID dự kiến trong bãi ở moves.ndjson khớp Replay.csv của nhóm 04. Kiểm riêng 40 ảnh kết quả theo hash và số sao đo từ hình. Có 24 lần thắng ba sao và 16 lần thua chủ đích. ID trong trace là kịch bản bấm, không đọc được biến nội bộ từ ảnh.
+- Trong bốn lượt, 24 lần giữ nền rồi nhả chuột ở tab khác đều ghi được thứ tự ẩn → nhả tại tab phụ → hiện lại. Ở nhánh A không có lần nhấn mới, nhánh B có đúng một lần. 17 mốc chụp trong mỗi lượt nằm trong các pha dự kiến qua ba đợt giao thông khi đường trống. Các mốc chụp không thay thế phép thử biên bằng đồng hồ giả.
+- Trên trang trực tiếp, 06 có ảnh bốn cỡ canvas yêu cầu. Đổi về 640×308 lúc xe chờ rồi trở lại 390×648. Ở iframe, thay kích thước cửa sổ ngoài vẫn giữ canvas 390×648. Lượt 06 xác nhận cờ bật và tắt fullscreen với viewport mô phỏng. Dùng ảnh và kích thước của 01 để kiểm khung toàn màn hình 1920×1028.
+- Từng trình duyệt có thêm một lượt trên trang trực tiếp. Sau đổi tab, lần bấm mới vào Chơi lại trả về sáu xe, đồng hồ 00:00. Bấm Sảnh mở xác nhận. Chạm mô phỏng nhận một xe. Xem hai thư mục `*-direct-variants-*`, ảnh 016, 018, 020 và [ma trận T01–T26](QA_REPORT.md).
+
+## Kết luận và phạm vi đã kiểm
+
+- Không còn task bị chặn. Trong các lượt đo, chưa thấy xe kẹt hoặc xuyên nhau, tự chọn xe sau khi nhả chuột ở tab khác, mất hồ sơ, tính sai sao hay chốt giờ trước khi xe cuối đỗ. Giao thông giữ thứ tự lệnh, nhóm màu và bảy ô. Khi đủ bảy lệnh chờ, lần nhấn tiếp theo có thể bị từ chối. HUD bỏ số bước và chữ “Ghép 3 xe”, giữ chỉ dấu đích, dùng vạch đều và các nút bo tròn.
+- **Cần người chơi đánh giá** độ khó và mức sao tạm, cảm giác khi hai xe sít nhau, khả năng nhận ra đèn và khói trên sân nhỏ cùng sự khác nhau giữa biển hướng dẫn và cảnh báo. Ở 640×308 các chi tiết xe rất nhỏ. Khi kiểm console hãy tải, vào và thoát fullscreen, rồi tải lại. Theo dõi cảnh báo đồ họa và lưu nêu trên ở mức P2.
+- **Giới hạn** gồm lỗi ghi và dữ liệu hỏng chỉ gây thử trong Editor, chưa kiểm toàn bộ tổ hợp màu xe, trạng thái nút và thiết bị trên Web. Chưa kiểm âm thanh bằng tai, dữ liệu chơi tay, GPU khác, điện thoại thật, host công khai và iframe khác nguồn. Không dùng số đo tự động để kết luận đã cân bằng game.
+
+## Các mốc bàn giao
+
+| Mốc | Thời điểm địa phương GMT+7 | Commit |
+|---|---|---|
+| Lưu kế hoạch | 16/12/2026 23:22 | 2fc695b |
+| Tích hợp giao diện | 17/12 00:31 | 9b5054a |
+| Xong Replay và cân chỉnh thử | 17/12 00:46 | 010c072 |
+| Xác nhận kiểm thử Editor, chọn nguồn Web | 17/12 01:17 | 030010f42d5a6d8036e0461f804fa3229bd6d51a |
+| Đã nhập báo cáo QA và chốt U3-W | 17/12 02:38 | ae7b15a3885ba9d5a3e683ab3bbef397a52a4228 |
+
+Chỉ thay tài liệu sau SHA nguồn Web. Xem SHA của bản báo cáo ở dòng U3-END trong [bảng điều phối](UPGRADE_03_STATUS.md). Commit chốt bảng là HEAD bàn giao. Để tra lại sau khi có các thay đổi khác, dùng `git log -1 --format=%H --grep="^U3-END · chốt 15/15" upgrade/03-integration`. [Nhật ký kiểm cuối](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Final-audit.log) lưu SHA đầy đủ sau tài liệu.
+
+Checkout tích hợp sạch. Giữ nguyên main b86ce59 và develop 9a0e10a, hai asset sửa tay và bản kế hoạch chưa theo dõi ở develop. Đã so lại hash ba tệp đó và ZIP RC. Không thay AGENTS.md, các task R02/R03/BUF, Packages hay ProjectSettings. Không nhập nhánh vào develop hoặc main, không push, không phát hành.
