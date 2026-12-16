@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Runtime.CompilerServices;
 using CarMatch.Data;
 using CarMatch.Domain;
@@ -66,7 +67,8 @@ namespace CarMatch.Editor.Solver
                     continue;
                 }
 
-                string error = CheckReplay(level, result.SolutionCarIds, result.PeakHolderUsage);
+                string error = CheckReplay(level, result.SolutionCarIds, result.PeakHolderUsage,
+                    warning => Debug.LogWarning($"[Solve] {level.Id} · {warning}"));
                 if (error != null)
                     Debug.LogError($"{report} · Replay thất bại · {error}");
                 else
@@ -74,7 +76,8 @@ namespace CarMatch.Editor.Solver
             }
         }
 
-        internal static string CheckReplay(LevelDefinition level, IReadOnlyList<int> ids, int expectedPeak)
+        internal static string CheckReplay(LevelDefinition level, IReadOnlyList<int> ids, int expectedPeak,
+            Action<string> reportParkingIssue = null)
         {
             var state = PuzzleRules.CreateInitialState(level);
             int peak = state.HolderCarIds.Count;
@@ -83,6 +86,17 @@ namespace CarMatch.Editor.Solver
                 var move = MoveResolver.TryApplyMove(level, state, ids[i]);
                 if (!move.Valid)
                     return $"Lượt {i + 1}, ID {ids[i]} · {move.Failure}";
+                // Đường đỗ dùng state trước lượt và vị trí sau chèn. Lỗi nối làn
+                // được báo riêng, không đổi kết luận về lời giải logic của JSON cũ.
+                if (reportParkingIssue != null)
+                {
+                    string issue = CheckParking(level, state, move);
+                    if (issue != null)
+                    {
+                        reportParkingIssue($"Lượt {i + 1}, ID {ids[i]} · {issue}");
+                        reportParkingIssue = null;
+                    }
+                }
                 state = move.ResultingState;
                 peak = Math.Max(peak, state.HolderCarIds.Count);
             }
@@ -92,6 +106,20 @@ namespace CarMatch.Editor.Solver
             if (peak != expectedPeak)
                 return $"Đỉnh khay sau ghép không khớp · Replay={peak} Solver={expectedPeak}";
             return null;
+        }
+
+        private static string CheckParking(LevelDefinition level, PuzzleState before, MoveResult move)
+        {
+            int slot = move.HolderAfterInsert.ToList().IndexOf(move.SelectedCarId);
+            try
+            {
+                var path = Pathfinder.FindParkingPath(level, before, move.SelectedCarId, slot);
+                return path.Found ? null : $"Không nối được tới ô đỗ {slot + 1} · {path.Failure}";
+            }
+            catch (InvalidOperationException error)
+            {
+                return error.Message;
+            }
         }
     }
 }

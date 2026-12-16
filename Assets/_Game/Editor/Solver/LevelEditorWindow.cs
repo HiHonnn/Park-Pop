@@ -70,7 +70,7 @@ namespace CarMatch.Editor.Solver
                 if (width != draft.Width || height != draft.Height)
                     Run(() => { draft.Resize(width, height); MarkModified(); });
                 GUILayout.FlexibleSpace();
-                GUILayout.Label($"{draft.Tiles.Count(t => t.Kind == Brush.Car)} xe · Khay 7 ô");
+                GUILayout.Label($"{draft.Tiles.Count(t => t.Kind == Brush.Car)} xe · Bãi 7 ô");
                 if (hasUnsavedChanges)
                     GUILayout.Label("Chưa lưu", EditorStyles.boldLabel);
             }
@@ -82,8 +82,14 @@ namespace CarMatch.Editor.Solver
                     color = (CarColor)EditorGUILayout.EnumPopup(color, GUILayout.Width(100));
             }
 
-            EditorGUILayout.LabelField("Gốc (0, 0) ở dưới trái. Nhấp trái để vẽ, nhấp phải để xóa.", EditorStyles.miniLabel);
-            DrawGrid();
+            var preview = new LevelPreview(draft);
+            EditorGUILayout.LabelField($"Puzzle {draft.Width} × {draft.Height}   ·   Sân {preview.Layout.Width} × {preview.Layout.Height}" +
+                "   ·   Làn, bãi và tường bù tự sinh", EditorStyles.boldLabel);
+            string advice = preview.SizeAdvice;
+            if (advice != null)
+                EditorGUILayout.HelpBox(advice, MessageType.Info);
+            EditorGUILayout.LabelField("Gốc puzzle ở dưới trái, ngay trên làn. Nhấp trái để vẽ, nhấp phải để xóa.", EditorStyles.miniLabel);
+            DrawGrid(preview);
             EditorGUILayout.LabelField("Mở và lưu tệp .json ngoài Assets và Resources. Luôn chọn tên tệp mới.", EditorStyles.miniLabel);
             if (!string.IsNullOrEmpty(message))
             {
@@ -93,19 +99,20 @@ namespace CarMatch.Editor.Solver
             }
         }
 
-        private void DrawGrid()
+        private void DrawGrid(LevelPreview preview)
         {
+            var layout = preview.Layout;
             scroll = EditorGUILayout.BeginScrollView(scroll);
-            Rect grid = GUILayoutUtility.GetRect(Pitch * draft.Width, Pitch * draft.Height,
+            Rect grid = GUILayoutUtility.GetRect(Pitch * layout.Width, Pitch * layout.Height,
                 GUILayout.ExpandWidth(false), GUILayout.ExpandHeight(false));
             Event input = Event.current;
             if (input.type == EventType.MouseDown && input.button <= 1 && grid.Contains(input.mousePosition))
             {
                 int x = (int)((input.mousePosition.x - grid.x) / Pitch);
-                int y = draft.Height - 1 - (int)((input.mousePosition.y - grid.y) / Pitch);
+                int y = layout.Height - 1 - (int)((input.mousePosition.y - grid.y) / Pitch);
                 GUI.FocusControl(null);
-                draft.Paint(x, y, input.button == 1 ? Brush.Empty : brush, color);
-                MarkModified();
+                if (preview.TryPaint(new Cell(x, y), input.button == 1 ? Brush.Empty : brush, color))
+                    MarkModified();
                 input.Use();
                 Repaint();
             }
@@ -118,11 +125,17 @@ namespace CarMatch.Editor.Solver
                 foreach (var tile in draft.Tiles)
                     tiles[tile.X, tile.Y] = tile;
 
-                for (int y = 0; y < draft.Height; y++)
-                for (int x = 0; x < draft.Width; x++)
+                for (int y = 0; y < layout.Height; y++)
+                for (int x = 0; x < layout.Width; x++)
                 {
-                    var rect = new Rect(grid.x + x * Pitch, grid.y + (draft.Height - y - 1) * Pitch, Pitch - 2, Pitch - 2);
-                    var tile = tiles[x, y];
+                    var rect = new Rect(grid.x + x * Pitch, grid.y + (layout.Height - y - 1) * Pitch, Pitch - 2, Pitch - 2);
+                    var display = new Cell(x, y);
+                    if (!preview.TryLogical(display, out Cell logical))
+                    {
+                        DrawGenerated(rect, preview, display, style);
+                        continue;
+                    }
+                    var tile = tiles[logical.X, logical.Y];
                     Color fill = new Color32(195, 205, 214, 255);
                     string label = "";
                     if (tile?.Kind == Brush.Wall)
@@ -140,11 +153,26 @@ namespace CarMatch.Editor.Solver
                         label = tile.Id < 10000 ? tile.Id.ToString() : "ID…";
                     }
                     EditorGUI.DrawRect(rect, fill);
-                    string hint = tile?.Kind == Brush.Car ? $"({x}, {y}) · {tile.Color} · ID {tile.Id}" : $"({x}, {y})";
+                    string hint = $"Puzzle ({logical.X}, {logical.Y})";
+                    if (tile?.Kind == Brush.Car)
+                        hint += $" · {tile.Color} · ID {tile.Id}";
                     GUI.Label(rect, new GUIContent(label, hint), style);
                 }
             }
             EditorGUILayout.EndScrollView();
+        }
+
+        private static void DrawGenerated(Rect rect, LevelPreview preview, Cell display, GUIStyle style)
+        {
+            int number = preview.SlotNumber(display);
+            bool lane = preview.IsLane(display);
+            Color32 fill = lane ? new Color32(132, 194, 208, 255) :
+                number > 0 ? new Color32(255, 225, 154, 255) : new Color32(101, 112, 128, 255);
+            string label = lane ? (display.X == preview.Layout.Width / 2 ? "LÀN" : "–") :
+                number > 0 ? $"P{number}" : "×";
+            string hint = lane ? "Làn lưu thông" : number > 0 ? $"Ô đỗ {number}" : "Tường bù";
+            EditorGUI.DrawRect(rect, fill);
+            GUI.Label(rect, new GUIContent(label, hint + " · Tự sinh, chỉ xem"), style);
         }
 
         private void MarkModified()
@@ -176,6 +204,11 @@ namespace CarMatch.Editor.Solver
 
         private void SaveDraft()
         {
+            string advice = new LevelPreview(draft).SizeAdvice;
+            if (advice != null && !EditorUtility.DisplayDialog("Kích thước puzzle",
+                    $"{advice}\nGiữ {draft.Width} × {draft.Height} để lưu theo tọa độ hiện tại?",
+                    "Giữ kích thước", "Quay lại sửa"))
+                return;
             string path = EditorUtility.SaveFilePanel("Lưu bản nháp mới", "", "draft", "json");
             if (string.IsNullOrEmpty(path))
                 return;
@@ -193,14 +226,20 @@ namespace CarMatch.Editor.Solver
 
         private void SolveDraft()
         {
-            SolverResult result = draft.Solve(Budget);
+            string parkingIssue = null;
+            SolverResult result = draft.Solve(Budget, warning => parkingIssue = warning);
             severity = result.Status == SolverStatus.Solvable ? MessageType.Info : MessageType.Warning;
             message = $"{result.Status} · {result.VisitedStates}/{Budget.MaxStates} trạng thái · " +
                 $"{result.ElapsedMs}/{Budget.TimeLimitMs} ms · Cache {result.CacheHits}";
             if (result.Status == SolverStatus.Solvable)
-                message += $"\nReplay Win · Đỉnh khay {result.PeakHolderUsage}/7 · ID {string.Join(", ", result.SolutionCarIds)}";
+                message += $"\nReplay Win · Đỉnh bãi {result.PeakHolderUsage}/7 · ID {string.Join(", ", result.SolutionCarIds)}";
             else if (result.Status == SolverStatus.LimitReached)
                 message += "\nHết ngân sách, chưa thể kết luận.";
+            if (parkingIssue != null)
+            {
+                severity = MessageType.Warning;
+                message += $"\n{parkingIssue}";
+            }
         }
 
         private void Run(Action action)
