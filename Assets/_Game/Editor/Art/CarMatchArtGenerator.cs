@@ -40,10 +40,32 @@ namespace CarMatch.Editor.Art
             Paint("CarBody_Yellow", new Color32(255, 211, 78, 255));
             Paint("CarBody_Purple", new Color32(172, 112, 229, 255));
             var glass = Paint("Glass", new Color32(220, 232, 243, 255));
+            var windows = Paint("TintedGlass", new Color32(26, 66, 91, 255));
+            var rear = Paint("TailLamp", new Color32(183, 37, 55, 255));
             var tire = Paint("Tire", new Color32(52, 59, 81, 255));
             var road = Paint("Road", new Color32(75, 82, 106, 255));
             var wall = Paint("Wall", new Color32(240, 225, 201, 255));
-            var body = LoadOrCreate($"{Generated}/Meshes/CarBody.asset", BuildBody);
+            Mesh Shape(string name, Action<ShapeBuilder> draw) =>
+                LoadOrCreate($"{Generated}/Meshes/{name}.asset", () =>
+                {
+                    var builder = new ShapeBuilder();
+                    draw(builder);
+                    return builder.Finish(name);
+                });
+
+            // Thân và mui dùng chung slot màu 0. Kính nghiêng về sau để lộ nắp ca-pô.
+            var body = Shape("CarBody", mesh =>
+            {
+                mesh.Shell(.305f, .41f, 0, .085f, .278f, .09f, .049f);
+                mesh.Shell(.219f, .145f, -.062f, .398f, .45f, .05f, .024f);
+            });
+            var cabin = Shape("CabinGlass", mesh =>
+                mesh.Shell(.263f, .254f, -.036f, .26f, .412f, .059f, .144f, .055f, .104f, -.026f));
+            var lamp = Shape("Lamp", mesh => mesh.Shell(.064f, .037f, 0, 0, .071f, .018f, .009f));
+            var shadow = Shape("ContactShadow", mesh =>
+                mesh.Face(ShapeBuilder.Ring(.345f, .407f, 0, .003f, .124f)));
+            var tile = Shape("RoadTile", mesh => mesh.Shell(.5f, .5f, 0, -.05f, 0, .025f, .009f));
+            var block = Shape("WallBlock", mesh => mesh.Shell(.47f, .47f, 0, 0, .29f, .086f, .055f));
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             var cylinder = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
             if (!cube || !cylinder)
@@ -52,7 +74,11 @@ namespace CarMatch.Editor.Art
             CreatePrefab("CarVisual", root =>
             {
                 Part(root, "Body", body, red, Vector3.zero, Vector3.one);
-                Part(root, "CabinGlass", cube, glass, new(0, .34f, -.055f), new(.46f, .16f, .44f));
+                Part(root, "CabinGlass", cabin, windows, Vector3.zero, Vector3.one);
+                var contact = Part(root, "ContactShadow", shadow, tire, Vector3.zero, Vector3.one);
+                var renderer = contact.GetComponent<MeshRenderer>();
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
                 // Chuẩn hóa theo mesh tích hợp trước khi xoay trục bánh từ Y sang X.
                 const float radius = .11f;
                 var extents = cylinder.bounds.extents;
@@ -60,21 +86,23 @@ namespace CarMatch.Editor.Art
                 foreach (int side in new[] { -1, 1 })
                 {
                     string suffix = side < 0 ? "Left" : "Right";
-                    Part(root, "Headlight" + suffix, cube, glass,
-                        new(side * .18f, .2675f, .375f), new(.11f, .065f, .07f));
+                    Part(root, "Headlight" + suffix, lamp, glass,
+                        new(side * .162f, .214f, .373f), Vector3.one);
+                    Part(root, "TailLight" + suffix, lamp, rear,
+                        new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
                     foreach (int end in new[] { -1, 1 })
                     {
                         string axle = end < 0 ? "Rear" : "Front";
                         Part(root, axle + "Wheel" + suffix, cylinder, tire,
-                            new(side * .30f, radius, end * .24f), wheelScale)
+                            new(side * .30f, radius, end * .228f), wheelScale)
                             .localRotation = Quaternion.Euler(0, 0, 90);
                     }
                 }
             });
             CreatePrefab("RoadTile", root =>
-                Part(root, "Surface", cube, road, new(0, -.025f, 0), new(1, .05f, 1)));
+                Part(root, "Surface", tile, road, Vector3.zero, Vector3.one));
             CreatePrefab("WallVisual", root =>
-                Part(root, "Block", cube, wall, new(0, .15f, 0), new(.94f, .30f, .94f)));
+                Part(root, "Block", block, wall, Vector3.zero, Vector3.one));
             CreatePrefab("ExitVisual", root =>
             {
                 // Đặt trên RoadTile, đỉnh chữ V hướng +Z.
@@ -92,7 +120,7 @@ namespace CarMatch.Editor.Art
                 image.color = new Color32(52, 59, 81, 255);
                 image.raycastTarget = false;
             }, ui: true);
-            Debug.Log("Car Match A01 hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
+            Debug.Log("Car Match hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
         }
 
         private static void EnsureFolder(string name)
@@ -154,12 +182,13 @@ namespace CarMatch.Editor.Art
             return part.transform;
         }
 
-        // Hai khối vát góc chung một submesh để đổi màu cả thân và nóc qua Body.
-        private static Mesh BuildBody()
+        // Mỗi mặt có đỉnh riêng để giữ cạnh rõ khi thu nhỏ ở góc camera chơi.
+        private sealed class ShapeBuilder
         {
-            var vertices = new List<Vector3>();
-            var triangles = new List<int>();
-            void Face(params Vector3[] points)
+            private readonly List<Vector3> vertices = new();
+            private readonly List<int> triangles = new();
+
+            public void Face(params Vector3[] points)
             {
                 int start = vertices.Count;
                 vertices.AddRange(points);
@@ -171,24 +200,24 @@ namespace CarMatch.Editor.Art
                 }
             }
 
-            void Shell(float x, float z, float centerZ, float bottom, float top, float corner, float bevel)
+            public static Vector3[] Ring(float w, float d, float centerZ, float y, float corner)
             {
-                Vector3[] Ring(float y, float inset)
+                float back = centerZ - d, front = centerZ + d;
+                return new Vector3[]
                 {
-                    float w = x - inset, d = z - inset;
-                    float back = centerZ - d, front = centerZ + d;
-                    return new Vector3[]
-                    {
-                        new(-w, y, back + corner), new(-w, y, front - corner),
-                        new(-w + corner, y, front), new(w - corner, y, front),
-                        new(w, y, front - corner), new(w, y, back + corner),
-                        new(w - corner, y, back), new(-w + corner, y, back)
-                    };
-                }
+                    new(-w, y, back + corner), new(-w, y, front - corner),
+                    new(-w + corner, y, front), new(w - corner, y, front),
+                    new(w, y, front - corner), new(w, y, back + corner),
+                    new(w - corner, y, back), new(-w + corner, y, back)
+                };
+            }
 
-                var low = Ring(bottom, 0);
-                var rim = Ring(top - bevel, 0);
-                var high = Ring(top, bevel);
+            public void Shell(float x, float z, float centerZ, float bottom, float top,
+                float corner, float bevel, float? insetX = null, float? insetZ = null, float offsetZ = 0)
+            {
+                var low = Ring(x, z, centerZ, bottom, corner);
+                var rim = Ring(x, z, centerZ, top - bevel, corner);
+                var high = Ring(x - (insetX ?? bevel), z - (insetZ ?? bevel), centerZ + offsetZ, top, corner);
                 for (int i = 0; i < low.Length; i++)
                 {
                     int j = (i + 1) % low.Length;
@@ -200,14 +229,15 @@ namespace CarMatch.Editor.Art
                 Face(low);
             }
 
-            Shell(.31f, .41f, 0, .085f, .29f, .085f, .035f);
-            Shell(.245f, .15f, -.085f, .40f, .45f, .04f, .025f);
-            var mesh = new Mesh { name = "CarBody" };
-            mesh.SetVertices(vertices);
-            mesh.SetTriangles(triangles, 0);
-            mesh.RecalculateNormals();
-            mesh.RecalculateBounds();
-            return mesh;
+            public Mesh Finish(string name)
+            {
+                var mesh = new Mesh { name = name };
+                mesh.SetVertices(vertices);
+                mesh.SetTriangles(triangles, 0);
+                mesh.RecalculateNormals();
+                mesh.RecalculateBounds();
+                return mesh;
+            }
         }
     }
 }
