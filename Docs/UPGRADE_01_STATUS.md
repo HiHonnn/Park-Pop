@@ -7,13 +7,13 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | UPG-00 | 00 | — | VERIFIED | 8d79e9c | 805ea93 | HEAD, 8 worktree gốc, SHA-256 RC khớp, hợp đồng v1.1 |
 | UPG-L | 04 | 00 | INTEGRATED | 805ea93 | 2931a7f | 35/35 ô đáy trống, 693 đối chiếu đường. UPG-L/Routes.csv · merge 8cb01ef |
 | UPG-C | 02 | 00 | INTEGRATED | 805ea93 | 03335a7 | 168/168 NUnit, 107 trạng thái và 99 lượt. UPG-C/comparison.log · merge a2f0d02 |
-| UPG-A | 07 | 00 | RUNNING | 805ea93 | — | Đã đo PNG, đang xác minh bằng Unity |
+| UPG-A | 07 | 00 | INTEGRATED | 805ea93 | 6331662 | UPG-A/UnitySummary.txt, 2 lần sinh giữ 53 file và 28 GUID · merge 3aab9bc |
 | UPG-M | 03 | 00 | INTEGRATED | 805ea93 | 65974ab | M/StartFinal.log 38/38, hình tạm chờ V · merge 0081784 |
 | UPG-Q0 | 06 | 00 | INTEGRATED | 805ea93 | 24b6426 | Ma trận 173+6, A–G và K01–11. Kiểm tra tĩnh, chưa chạy test · merge 9719b07 |
-| UPG-P | 03 | M, L, C | RUNNING | a2f0d02 | — | Bãi 3D và trình diễn chậm |
-| UPG-S | 05 | C, L | RUNNING | a2f0d02 | — | Preview E01 và replay |
-| UPG-F | 03 | P | TODO | — | — | Chưa chạy |
-| UPG-Q1 | 06 | P, Q0 | TODO | — | — | Chưa chạy |
+| UPG-P | 03 | M, L, C | INTEGRATED | a2f0d02 | 84e6392 | P/Probe2 238 kiểm tra trong 3.413 khung, nhánh 7 và 8 · merge 952f09a |
+| UPG-S | 05 | C, L | INTEGRATED | a2f0d02 | ee364fd | Preview và Solver, Mono 206/206. Xem Solver/Builds/Upgrade01/Checks · merge fa8a7ff |
+| UPG-F | 03 | P | RUNNING | 952f09a | — | Đang kiểm tra chuyển động, phiên, thứ tự lệnh |
+| UPG-Q1 | 06 | P, Q0 | RUNNING | 952f09a | — | Test tích hợp và Play Mode, chờ F và V để chạy đầy đủ |
 | UPG-V | 03 | F, A | TODO | — | — | Chưa chạy |
 | UPG-Q2 | 06 | V, Q1, S | TODO | — | — | Chưa chạy |
 | UPG-W | 01 và 06 | Q2 | TODO | — | — | Chưa chạy |
