@@ -6,6 +6,21 @@ mergeInto(LibraryManager.library, {
         if (Module['carMatchMouseGuard']) return;
         var guard = Module['carMatchMouseGuard'] = { pending: false };
 
+        // Ghi mốc ngay trong DOM, kể cả khi trình duyệt ngừng gọi frame Unity.
+        guard.flags = (document.hasFocus() ? 0 : 1) | (document.hidden ? 2 : 0);
+        guard.edges = [];
+        function flag(mask, on) {
+            var next = on ? guard.flags | mask : guard.flags & ~mask;
+            if (next === guard.flags) return;
+            guard.flags = next;
+            guard.edges.push(Math.floor(performance.now() * 1000) * 8 + next + 4);
+        }
+        function focus(event) {
+            if (event.target === window || event.target === canvas) flag(1, false);
+        }
+        function wake(event) {
+            if (event.isTrusted && !document.hidden) flag(1, false);
+        }
         var pressed = false;
         var interrupted = false;
         function cancel() {
@@ -22,14 +37,18 @@ mergeInto(LibraryManager.library, {
             }));
         }
         function blur(event) {
+            if (event.target === window) flag(1, true);
             if (event.target === window || event.target === canvas) cancel();
         }
         function visibility() {
+            flag(2, document.hidden);
             if (document.hidden) cancel();
+            else flag(1, !document.hasFocus());
         }
         function down(event) {
             if (event.button !== 0 || document.hidden || !event.isTrusted ||
                 (event.sourceCapabilities && event.sourceCapabilities.firesTouchEvents)) return;
+            wake(event);
             pressed = true;
             interrupted = false;
             guard.pending = true;
@@ -48,6 +67,8 @@ mergeInto(LibraryManager.library, {
                 event.stopPropagation();
         }
 
+        window.addEventListener('focus', focus, true);
+        canvas.addEventListener('pointerdown', wake, true);
         window.addEventListener('blur', blur, true);
         document.addEventListener('visibilitychange', visibility, true);
         canvas.addEventListener('mousedown', down, true);
@@ -55,6 +76,8 @@ mergeInto(LibraryManager.library, {
         window.addEventListener('pointermove', move, true);
         window.addEventListener('mousemove', move, true);
         Module.deinitializers.push(function () {
+            window.removeEventListener('focus', focus, true);
+            canvas.removeEventListener('pointerdown', wake, true);
             window.removeEventListener('blur', blur, true);
             document.removeEventListener('visibilitychange', visibility, true);
             canvas.removeEventListener('mousedown', down, true);
@@ -63,6 +86,14 @@ mergeInto(LibraryManager.library, {
             window.removeEventListener('mousemove', move, true);
             delete Module['carMatchMouseGuard'];
         });
+    },
+
+    CarMatch_ReadClock__proxy: 'sync',
+    CarMatch_ReadClock__sig: 'd',
+    CarMatch_ReadClock: function () {
+        var guard = Module['carMatchMouseGuard'];
+        if (guard.edges.length) return guard.edges.shift();
+        return Math.floor(performance.now() * 1000) * 8 + guard.flags;
     },
 
     CarMatch_TakeMousePress__proxy: 'sync',

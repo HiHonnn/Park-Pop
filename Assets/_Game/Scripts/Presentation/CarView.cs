@@ -26,7 +26,6 @@ namespace CarMatch.Presentation
         private ParticleSystem exhaust;
         private bool emitting;
         private bool paused;
-        private float speed = 1f;
         private float phaseOffset;
         internal int Id { get; private set; }
 
@@ -72,7 +71,6 @@ namespace CarMatch.Presentation
 
         internal void SetPlayback(bool pause, float rate)
         {
-            speed = rate;
             var main = exhaust.main;
             main.simulationSpeed = rate;
             if (paused == pause)
@@ -133,17 +131,17 @@ namespace CarMatch.Presentation
             onPressed?.Invoke(Id);
         }
 
-        internal IEnumerator Shake()
+        internal IEnumerator Shake(Func<long> now)
         {
             if (shaking)
                 yield break;
             shaking = true;
-            const float duration = 0.26f;
+            const long duration = 260000;
+            long began = now();
             Vector3 start = visualRoot.localPosition;
-            for (float elapsed = 0; elapsed < duration && onPressed != null && !readyLights.activeSelf;
-                elapsed += Time.deltaTime * speed)
+            while (now() - began < duration && onPressed != null && !readyLights.activeSelf)
             {
-                float t = elapsed / duration;
+                float t = (now() - began) / (float)duration;
                 float offset = 0.09f * (1f - t) * Mathf.Sin(4f * Mathf.PI * t);
                 visualRoot.localPosition = start + Vector3.right * offset;
                 yield return null;
@@ -154,7 +152,7 @@ namespace CarMatch.Presentation
             shaking = false;
         }
 
-        internal void ShowWaiting(bool value)
+        internal void ShowWaiting(bool value, float delta)
         {
             if (!waiting && !value)
                 return;
@@ -166,23 +164,22 @@ namespace CarMatch.Presentation
                 return;
             }
             Emit(false);
-            waitingTime += Time.deltaTime * speed;
+            waitingTime += delta;
             Tint(.3f + .18f * Mathf.Sin(waitingTime * 8f));
         }
 
-        internal bool Advance(Cell destination, float distance)
+        internal void Advance(Cell origin, Cell destination, float fraction)
         {
             Vector3 target = BoardView.World(destination);
-            Vector3 before = transform.position;
+            Vector3 before = BoardView.World(origin);
             visualRoot.rotation = Quaternion.LookRotation(target - before);
-            Vector3 after = Vector3.MoveTowards(before, target, distance);
+            Vector3 after = fraction >= 1f ? target : before + (target - before) * fraction;
             transform.position = after;
             bool reached = after.Equals(target);
             // Chỉ đường vào bãi gọi Advance. Dịch xe đã đỗ không bật lại khói.
             Emit(!before.Equals(after) && !(reached && destination.Y == 0));
             if (destination.Y == 0)
                 transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f, after.z);
-            return reached;
         }
 
 #if UNITY_EDITOR
