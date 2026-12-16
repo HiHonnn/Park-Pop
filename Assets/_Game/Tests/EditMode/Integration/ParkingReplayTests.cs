@@ -82,12 +82,18 @@ namespace CarMatch.Tests.EditMode.Integration
         public void K03_SolverReplaysWithParkingPaths()
         {
             int count = 0;
-            foreach (var level in levels)
+            int[] lengths = { 6, 9, 12, 18, 24 };
+            int[] a = { 0, 0, 0, 1, 2 };
+            int[] b = { 1, 1, 2, 3, 4 };
+            for (int i = 0; i < levels.Count; i++)
             {
+                var level = levels[i];
+                Assert.That(level.Cars.Count, Is.EqualTo(lengths[i]));
                 var solved = PuzzleSolver.Solve(level, PuzzleRules.CreateInitialState(level),
                     new SearchOptions(100000, 5000));
                 Assert.That(solved.Status, Is.EqualTo(SolverStatus.Solvable));
                 var state = PuzzleRules.CreateInitialState(level);
+                int steps = 0;
                 foreach (int id in solved.SolutionCarIds)
                 {
                     var move = MoveResolver.TryApplyMove(level, state, id);
@@ -95,11 +101,33 @@ namespace CarMatch.Tests.EditMode.Integration
                     int slot = move.HolderAfterInsert.ToList().IndexOf(id);
                     Assert.That(Pathfinder.FindParkingPath(level, state, id, slot).Found, Is.True);
                     state = move.ResultingState;
+                    steps++;
+                    Assert.That(state.RemainingCarIds.Count, Is.EqualTo(level.Cars.Count - steps),
+                        $"G19 {level.Id} after {steps} accepted commands");
+                    Assert.That(StarScoring.Calculate(state.Status, steps, lengths[i], a[i], b[i]),
+                        Is.EqualTo(steps == lengths[i] ? 3 : 0));
                     count++;
                 }
                 Assert.That(state.Status, Is.EqualTo(GameStatus.Win));
+                Assert.That(steps, Is.EqualTo(level.Cars.Count));
+                Console.WriteLine($"G19 {level.Id} N={level.Cars.Count} S={steps} replay=Win");
             }
             Assert.That(count, Is.EqualTo(69));
+        }
+
+        // Hai kết quả minh họa theo II.D, không phải hai đường đi của DFS.
+        [Test]
+        public void G18_EqualWinningStepsIgnoreObservedPeak()
+        {
+            var samples = new[] { (steps: 12, peak: 3), (steps: 12, peak: 5) };
+            int minimum = levels[2].Cars.Count;
+            Assert.That(minimum, Is.EqualTo(12));
+            foreach (var sample in samples)
+            {
+                int stars = StarScoring.Calculate(GameStatus.Win, sample.steps, minimum, 0, 2);
+                Assert.That(stars, Is.EqualTo(3), $"simulated peak={sample.peak}");
+            }
+            Assert.That(StarScoring.Calculate(GameStatus.Lose, 7, minimum, 0, 2), Is.Zero);
         }
 
         [Test]

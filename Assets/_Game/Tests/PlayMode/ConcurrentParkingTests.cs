@@ -91,7 +91,8 @@ namespace CarMatch.Tests.PlayMode
             accepted = now;
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             Debug.Log($"Q1 click f={Time.frameCount} t={now:F5} dtMs={delta:F2} id={id} session={Session} seq={Seq}/{Presented} target={Reserved(id)}");
-            if (rapid) Assert.That(delta, Is.InRange(150d, 200.01d));
+            if (rapid) Assert.That(delta, Is.InRange(150d, 200d));
+            CheckSteps(before + 1);
             Assert.That(Seq, Is.EqualTo(before + 1), $"ID {id}");
             Assert.That(Pending, Is.EqualTo(Seq - Presented));
             Assert.That(Pending, Is.InRange(1, 7));
@@ -130,6 +131,8 @@ namespace CarMatch.Tests.PlayMode
             yield return Click(new Vector2(10, 10));
             Assert.That(Seq, Is.Zero);
             yield return Press("retry");
+            CheckLobby(0, 5);
+            yield return Choose(1);
             CheckFresh(1, 5);
         }
 
@@ -197,6 +200,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Moving(B), Is.True);
             Assert.That(Parked(B), Is.False);
             CheckTargets(A, C, B);
+            CheckSteps(3);
             yield return Pick(D);
             CheckTargets(A, C, B, D);
             yield return Pick(E);
@@ -287,6 +291,8 @@ namespace CarMatch.Tests.PlayMode
             yield return Pick(A);
             yield return Pick(B, true);
             yield return Until(() => Waiting(B), "shorter follower waits");
+            Assert.That(Field<bool>(Cars[B], "emitting"), Is.False);
+            Assert.That(Field<GameObject>(Cars[B], "readyLights").activeSelf, Is.False);
             Assert.That(Parked(B), Is.False);
             while (Presented == 0 && !Parked(B))
             {
@@ -309,6 +315,8 @@ namespace CarMatch.Tests.PlayMode
             foreach (int id in Wins[2].Take(6)) yield return Move(id);
             yield return Pick(8);
             CheckTargets(0, 5, 8, 1, 4, 2, 3);
+            CheckSteps(7);
+            Assert.That(storage.Writes, Is.Zero);
             Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 1, 4, 2, 3 }));
             yield return Pick(7, true);
             Assert.That(Presented, Is.EqualTo(6));
@@ -445,7 +453,9 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Phase, Is.EqualTo("Start"));
             Assert.That(results.Count, Is.Zero);
             yield return Click(ButtonCenter("play"));
-            yield return Until(() => Phase == "Playing", "return from Start");
+            yield return Until(() => Phase == "Lobby", "return from Start");
+            CheckLobby(0, 5);
+            yield return Choose(1);
             CheckFresh(1, 5);
             yield return Click(Center(2));
             Assert.That(Pending, Is.Positive);
@@ -453,6 +463,7 @@ namespace CarMatch.Tests.PlayMode
             yield return null;
             Assert.That(controller == null, Is.True);
             controller = GameObject.Find("Board").GetComponent("GameController");
+            InstallStorage(storage);
             hud = Field<Component>(controller, "hud");
             yield return new WaitForSeconds(2f);
             Assert.That(Phase, Is.EqualTo("Start"));
