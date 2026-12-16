@@ -11,7 +11,7 @@ namespace CarMatch.Application
 {
     public sealed class GameController : MonoBehaviour
     {
-        private enum Phase { Start, Loading, Playing, Resolving, Win, Lose, LoadError }
+        private enum Phase { Start, Loading, Lobby, Playing, ConfirmExit, Resolving, Win, Lose, LoadError }
         private enum Stage { Idle, Blocked, Shifting, Driving, Waiting, Parked, Matching, Compacting }
         private const int MaxPending = 7;
         private const float DriveSpeed = 7f;
@@ -42,6 +42,13 @@ namespace CarMatch.Application
         private int presentedSeq;
         private Phase phase;
         private int generation;
+        private LevelProgress progress;
+        private System.Func<string> readProgress;
+        private System.Action<string> writeProgress;
+        private bool trackProgress;
+        private int scoredSession = -1;
+        private int stars;
+        private double pausedAt;
 
         internal int PendingCount => pending.Count;
         internal int MatchCount { get; private set; }
@@ -111,7 +118,7 @@ namespace CarMatch.Application
             CarMatch_InstallMouseFocusGuard();
 #endif
             board.CarPressed += SelectCar;
-            hud.Bind(Play, Restart, Next);
+            hud.Bind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby, ChooseLevel);
             phase = Phase.Start;
             levels = null;
             state = null;
@@ -122,7 +129,7 @@ namespace CarMatch.Application
         private void OnDisable()
         {
             board.CarPressed -= SelectCar;
-            hud.Unbind(Play, Restart, Next);
+            hud.Unbind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby);
             CancelPresentation();
         }
 
@@ -140,6 +147,7 @@ namespace CarMatch.Application
             activePlan = null;
             stage = Stage.Idle;
             seq = presentedSeq = 0;
+            stars = 0;
             state = presentedState = null;
             board.Clear();
         }
@@ -150,32 +158,47 @@ namespace CarMatch.Application
                 return;
 
             CancelPresentation();
-            StartCoroutine(StartAfterClick());
+            StartCoroutine(StartAfterClick(generation));
         }
 
-        private IEnumerator StartAfterClick()
+        private IEnumerator StartAfterClick(int session)
         {
             // Button.onClick chạy khi nhả. Giữ màn phủ đến khi EventSystem xử lý hết frame đó.
             yield return null;
-            LoadLevels(LevelRepository.LoadAll());
+            if (generation == session && phase == Phase.Loading)
+                LoadLobby(LevelRepository.LoadAll());
         }
 
         private void Restart()
         {
-            if (phase == Phase.Start)
+            if (phase == Phase.Start || phase == Phase.Loading || phase == Phase.Lobby)
                 return;
 
             CancelPresentation();
             if (levels == null)
-                LoadLevels(LevelRepository.LoadAll());
+                LoadLobby(LevelRepository.LoadAll());
             else
                 StartLevel();
         }
 
-        private void LoadLevels(LevelLoadResult result)
+        // QA có thể thay cả hai delegate trước khi nhấn Chơi, không cần đổi khóa PlayerPrefs.
+        internal void SetProgressStorage(System.Func<string> read, System.Action<string> write)
         {
-            if (phase != Phase.Loading)
+            readProgress = read ?? throw new System.ArgumentNullException(nameof(read));
+            writeProgress = write ?? throw new System.ArgumentNullException(nameof(write));
+        }
+
+        private void LoadLobby(LevelLoadResult result) => LoadCatalogue(result, true);
+
+        // Đường vào trực tiếp cho fixture cũ, không đọc hoặc ghi tiến độ thật.
+        private void LoadLevels(LevelLoadResult result) => LoadCatalogue(result, false);
+
+        private void LoadCatalogue(LevelLoadResult result, bool openLobby)
+        {
+            if (phase != Phase.Loading || !openLobby)
                 CancelPresentation();
+            progress = null;
+            trackProgress = openLobby;
 
             if (!result.Success)
             {
@@ -189,7 +212,55 @@ namespace CarMatch.Application
             // Repository đã kiểm tra toàn bộ tập màn và sắp theo order.
             levels = result.Levels;
             levelIndex = 0;
+            progress = openLobby
+                ? new LevelProgress(levels, readProgress, writeProgress)
+                : new LevelProgress(levels, () => "", _ => { });
+            if (openLobby)
+                ShowLobby();
+            else
+                StartLevel();
+        }
+
+        private void ShowLobby()
+        {
+            phase = Phase.Lobby;
+            hud.ShowLobby(levels, progress);
+        }
+
+        private void ChooseLevel(int index)
+        {
+            if (phase != Phase.Lobby || !progress.Unlocked(levels, index))
+                return;
+            CancelPresentation();
+            levelIndex = index;
             StartLevel();
+        }
+
+        private void RequestExit()
+        {
+            if (phase != Phase.Playing)
+                return;
+            pausedAt = Time.unscaledTimeAsDouble;
+            phase = Phase.ConfirmExit;
+            hud.ConfirmExit(true);
+        }
+
+        private void Resume()
+        {
+            if (phase != Phase.ConfirmExit)
+                return;
+            nextPress += Time.unscaledTimeAsDouble - pausedAt;
+            pressFrame = Time.frameCount;
+            phase = Phase.Playing;
+            hud.ConfirmExit(false);
+        }
+
+        private void ReturnToLobby()
+        {
+            if (phase != Phase.ConfirmExit && phase != Phase.Win && phase != Phase.Lose)
+                return;
+            CancelPresentation();
+            ShowLobby();
         }
 
         private void StartLevel()
@@ -198,7 +269,26 @@ namespace CarMatch.Application
             board.Build(Level, state);
             hud.ShowLevel(levelIndex + 1, levels.Count);
             hud.ShowRemaining(state.RemainingCarIds.Count);
+            RecordWin(generation);
             PresentState();
+        }
+
+        private void RecordWin(int session)
+        {
+            if (session != generation || scoredSession == session || state.Status != GameStatus.Win)
+                return;
+
+            scoredSession = session;
+            int minimum = Level.Cars.Count;
+            if (minimum == 0 || seq != minimum)
+            {
+                Debug.LogWarning($"Màn {Level.Id} thắng với {seq}/{minimum} bước. Không ghi kỷ lục.");
+                return;
+            }
+
+            stars = StarScoring.Calculate(state.Status, seq, minimum, 0, 1);
+            if (trackProgress)
+                progress.RecordWin(Level.Id, stars, seq);
         }
 
         private void Next()
@@ -262,7 +352,12 @@ namespace CarMatch.Application
             var plan = new MovePlan(generation, ++seq, move, path.Path);
             state = move.ResultingState;
             if (state.Status != GameStatus.Playing)
+            {
                 phase = Phase.Resolving;
+                hud.LockExit();
+                RecordWin(plan.Session);
+            }
+            hud.ShowSteps(seq);
             CarView car = board.GetCar(id);
             car.DisableSelection();
             pending.Add(new CarMotion(plan, car));
@@ -303,7 +398,7 @@ namespace CarMatch.Application
             shakes++;
             if (PendingCount == 0)
                 stage = Stage.Blocked;
-            yield return board.GetCar(id).Shake();
+            yield return board.GetCar(id).Shake(() => phase == Phase.ConfirmExit);
             if (session != generation)
                 yield break;
             shakes--;
@@ -322,6 +417,8 @@ namespace CarMatch.Application
                 Mouse.current?.leftButton.isPressed != true && Touchscreen.current?.press.isPressed != true)
                 waitForRelease = false;
 
+            if (phase == Phase.ConfirmExit)
+                return;
             moving.Clear();
             if (PendingCount == 0 || activePlan.Session != generation)
                 return;
@@ -427,7 +524,8 @@ namespace CarMatch.Application
                     break;
                 case GameStatus.Win:
                     phase = Phase.Win;
-                    hud.ShowWin(levelIndex + 1, levels.Count);
+                    hud.ShowWin(levelIndex + 1, levels.Count, stars, progress.Stars(Level.Id),
+                        progress.Steps(Level.Id), progress.Warning);
                     break;
                 case GameStatus.Lose:
                     phase = Phase.Lose;
