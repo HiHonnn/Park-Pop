@@ -20,7 +20,9 @@ namespace CarMatch.Tests.PlayMode
         {
             public string levelId;
             public bool won;
-            public int bestStars, bestSteps;
+            public bool hasTime;
+            public int preservedStars, bestTimeStars;
+            public long bestTimeCs;
         }
 
         [Serializable]
@@ -28,29 +30,43 @@ namespace CarMatch.Tests.PlayMode
         {
             public int version;
             public string lastWonId;
+            public bool importedV1;
             public SavedRecord[] records;
         }
 
+        const string V1 = "CarMatch.Progress.v1";
+        const string V2 = "CarMatch.Progress.v2";
+
         sealed class MemoryProgress
         {
-            public string Json = "";
-            public bool DenyWrite;
-            public int Reads, Writes;
-            public string Read()
+            public readonly Dictionary<string, string> Values = new Dictionary<string, string> { ["other"] = "keep" };
+            public readonly List<string> ReadKeys = new List<string>();
+            public readonly List<string> WriteKeys = new List<string>();
+            public bool DenyWrite, IgnoreWrite;
+            public int Writes => WriteKeys.Count(k => k == V2);
+            public string Json => Values.TryGetValue(V2, out var json) ? json : null;
+            public string Read(string key)
             {
-                Reads++;
-                return Json;
+                ReadKeys.Add(key);
+                return Values.TryGetValue(key, out var value) ? value : null;
             }
 
-            public void Write(string json)
+            public void Write(string key, string json)
             {
-                Writes++;
+                WriteKeys.Add(key);
                 if (DenyWrite) throw new InvalidOperationException("QA read-only");
-                Json = json;
+                if (!IgnoreWrite) Values[key] = json;
+            }
+
+            public void CheckIsolation()
+            {
+                Assert.That(Values["other"], Is.EqualTo("keep"));
+                Assert.That(WriteKeys.All(k => k == V2 || k.StartsWith(V2 + ".backup.", StringComparison.Ordinal)), Is.True);
             }
 
             public SavedProgress Snapshot() => JsonUtility.FromJson<SavedProgress>(Json);
             public SavedRecord[] Records() => Snapshot().records;
+            public SavedRecord Record(string id) => Records().SingleOrDefault(r => r.levelId == id);
         }
 
         MemoryProgress storage;
@@ -68,62 +84,103 @@ namespace CarMatch.Tests.PlayMode
 
         void InstallStorage(MemoryProgress memory)
         {
+            storage?.CheckIsolation();
             storage = memory;
-            InvokeController("SetProgressStorage", (Func<string>)memory.Read, (Action<string>)memory.Write);
+            InvokeController("SetKeyedProgressStorage", (Func<string, string>)memory.Read,
+                (Action<string, string>)memory.Write);
         }
 
         IEnumerator ReloadProgress(LevelLoadResult catalogue = null)
         {
-            int reads = storage.Reads;
+            int reads = storage.ReadKeys.Count;
             InvokeController("LoadLobby", catalogue ?? LevelRepository.LoadAll());
             yield return null;
-            Assert.That(storage.Reads, Is.EqualTo(reads + 1));
+            Assert.That(storage.ReadKeys.Skip(reads).First(), Is.EqualTo(V2));
             Assert.That(Phase, Is.EqualTo("Lobby"));
         }
 
-        void CheckRecord(string id, int count)
+        // LoadLobby kiểm cả hai bảng phát hành. Thay riêng sân đầu trong bản sao RAM,
+        // giữ đủ ID 01–06. LoadLevels vẫn dành cho fixture con không lưu.
+        static LevelLoadResult WithFirstBoard(string json)
+        {
+            var sources = Resources.LoadAll<TextAsset>("Levels").ToDictionary(x => x.name, x => x.text);
+            sources["level_01"] = Regex.Replace(Regex.Replace(json,
+                @"""id""\s*:\s*""[^""]+""", @"""id"":""level_01"""), @"""order""\s*:\s*\d+", @"""order"":1");
+            var data = LevelRepository.LoadFromJson(sources);
+            Assert.That(data.Success, Is.True, string.Join(", ", data.Errors));
+            Assert.That(data.Levels.Count, Is.EqualTo(6));
+            return data;
+        }
+
+        long ActiveUs => Property<long>(controller, "ActiveUs");
+        long ScoreCs => Property<long>(controller, "ScoreCs");
+        int Arrivals => Property<int>(controller, "ArrivalCount");
+        string RunStage => Property<string>(controller, "RunStage");
+        static string Timer(long cs) => $"{cs / 6000:00}:{cs / 100 % 60:00},{cs % 100:00}";
+
+        int CheckScore()
+        {
+            Assert.That(RunStage, Is.EqualTo("Result"));
+            Assert.That(Arrivals, Is.EqualTo(Seq));
+            long cs = ActiveUs / 10000 + (ActiveUs % 10000 >= 5000 ? 1 : 0);
+            Assert.That(ScoreCs, Is.EqualTo(cs));
+            var rule = LevelRulesCatalog.Load(Field<IReadOnlyList<LevelDefinition>>(controller, "levels")
+                .Select(l => l.Id)).For(Level.Id);
+            int stars = cs <= rule.ThreeStarCs ? 3 : cs <= rule.TwoStarCs ? 2 : 1;
+            Assert.That(Field<int>(controller, "stars"), Is.EqualTo(stars));
+            return stars;
+        }
+
+        void CheckRecord(string id, long best, int stars)
         {
             var save = storage.Snapshot();
-            Assert.That(save.version, Is.EqualTo(1));
+            Assert.That(save.version, Is.EqualTo(2));
             Assert.That(save.lastWonId, Is.EqualTo(id));
             Assert.That(save.records.Select(r => r.levelId), Is.Unique);
             var record = save.records.Single(r => r.levelId == id);
-            Assert.That(record.won, Is.True);
-            Assert.That(record.bestSteps, Is.EqualTo(count));
-            Assert.That(record.bestStars, Is.EqualTo(3));
+            Assert.That(record.won && record.hasTime, Is.True);
+            Assert.That(record.bestTimeCs, Is.EqualTo(best));
+            Assert.That(record.bestTimeStars, Is.EqualTo(stars));
         }
 
-        // U2-T tách kết quả lượt thắng, kỷ lục/cảnh báo và hàng sao thành ba vùng.
+        // Nội dung và trường HUD của U3-T. Rà lại bố cục, thông điệp và đèn sau H/V.
         void CheckWinDetails(string expectedRecord)
         {
             Assert.That(Phase, Is.EqualTo("Win"));
             Assert.That(Seq, Is.EqualTo(Level.Cars.Count));
-            Assert.That(Label("message"), Is.EqualTo($"{Seq} bước · Tối thiểu {Level.Cars.Count}"));
+            int stars = CheckScore();
+            Assert.That(Label("message"), Is.EqualTo(Timer(ScoreCs)));
             Assert.That(Field<Text>(hud, "record").gameObject.activeInHierarchy, Is.True);
             Assert.That(Label("record"), Is.EqualTo(expectedRecord));
-            Assert.That(Field<int>(controller, "stars"), Is.EqualTo(3));
             var row = Field<GameObject>(hud, "starRow");
             Assert.That(row.activeInHierarchy, Is.True);
             var rating = Field<Graphic[]>(hud, "rating");
             Assert.That(rating.Length, Is.EqualTo(3));
             Assert.That(rating, Is.Unique);
+            int index = 0;
             foreach (var star in rating)
             {
                 Assert.That(star.transform.parent, Is.EqualTo(row.transform));
                 Assert.That(star.isActiveAndEnabled, Is.True);
                 Assert.That(Field<object>(star, "Symbol").ToString(), Is.EqualTo("Star"));
-                Assert.That((Color32)star.color, Is.EqualTo(new Color32(255, 211, 78, 255)));
+                Assert.That((Color32)star.color, Is.EqualTo(index++ < stars
+                    ? new Color32(255, 211, 78, 255) : (Color32)Color.gray));
             }
         }
 
         void CheckSteps(int count)
         {
             Assert.That(Seq, Is.EqualTo(count));
-            Assert.That(Label("steps"), Is.EqualTo($"Bước {count}"));
+            long seconds = ActiveUs / 1000000;
+            Assert.That(Label("steps"), Is.EqualTo($"{seconds / 60:00}:{seconds % 60:00}"));
+            if (count == 0)
+            {
+                Assert.That(ActiveUs, Is.Zero);
+                Assert.That(ScoreCs, Is.EqualTo(-1));
+            }
         }
 
-        // Dùng cho các bộ đã thắng tuần tự, mỗi màn đúng ba sao.
-        void CheckLobby(int completed, int total)
+        void CheckLobby(int completed, int total, int? expectedStars = null)
         {
             Assert.That(Phase, Is.EqualTo("Lobby"));
             Assert.That(State, Is.Null);
@@ -135,7 +192,10 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(ContinueButton.GetComponentInChildren<Text>().text,
                 Is.EqualTo(completed == total ? "Chơi lại" : "Tiếp tục"));
             Assert.That(Field<Text>(Lobby, "summary").text, Is.EqualTo($"Đã vượt {completed}/{total} màn"));
-            Assert.That(Field<Text>(Lobby, "stars").text, Is.EqualTo($"{3 * completed}/{3 * total}"));
+            int sum = expectedStars ?? (completed == 0 ? 0 : storage.Records()
+                .Where(r => Field<IReadOnlyList<LevelDefinition>>(controller, "levels").Any(l => l.Id == r.levelId))
+                .Sum(r => Math.Max(r.preservedStars, r.bestTimeStars)));
+            Assert.That(Field<Text>(Lobby, "stars").text, Is.EqualTo($"{sum}/{3 * total}"));
             Assert.That(Cards.Count, Is.EqualTo(Math.Max(10, total)));
             for (int i = 0; i < Cards.Count; i++)
             {
@@ -192,7 +252,7 @@ namespace CarMatch.Tests.PlayMode
             int session = Session;
             yield return Click(UiCenter(ContinueButton));
             Assert.That(Session, Is.EqualTo(session + 1));
-            CheckFresh(number, 5);
+            CheckFresh(number, 6);
         }
 
         [UnityTest]
@@ -208,20 +268,21 @@ namespace CarMatch.Tests.PlayMode
                 Assert.That(Field<Action<int>>(Board, "CarPressed").GetInvocationList().Length, Is.EqualTo(1));
                 yield return Click(ButtonCenter("play"));
                 yield return Until(() => Phase == "Lobby", "G01 lobby");
-                CheckLobby(0, 5);
+                CheckLobby(0, 6);
                 int session = Session;
                 Assert.That(Hint(2), Is.EqualTo("Vượt màn 1"));
                 yield return TapCard(2);
                 yield return TapCard(6);
-                CheckLobby(0, 5);
+                yield return TapCard(7);
+                CheckLobby(0, 6);
                 Assert.That(Session, Is.EqualTo(session));
                 Capture("G01-locked");
                 yield return null;
                 yield return ContinueFromLobby(1);
                 yield return Press("restart");
-                CheckFresh(1, 5);
+                CheckFresh(1, 6);
             }
-            Assert.That(storage.Reads, Is.EqualTo(3));
+            Assert.That(storage.ReadKeys, Is.EqualTo(new[] { V2, V1, V2, V1, V2, V1 }));
             Assert.That(storage.Writes, Is.Zero);
         }
 
@@ -260,22 +321,22 @@ namespace CarMatch.Tests.PlayMode
         public IEnumerator G05_RepeatedWinAndStaleCallbackDoNotInflateProgress()
         {
             int firstSession = Session;
-            yield return Replay(Wins[0], true, 2, 5);
+            yield return Replay(Wins[0], true, 2, 6);
             InvokeController("RecordWin", firstSession);
             Assert.That(storage.Writes, Is.EqualTo(1));
             yield return Press("resultLobby");
-            CheckLobby(1, 5);
+            CheckLobby(1, 6);
             yield return Choose(1);
             // Màn 1 thật không có xe bị chặn. Thử nhấn trượt trước chuỗi thắng.
             yield return Click(new Vector2(8, 8));
             CheckSteps(0);
-            yield return Replay(Wins[0], true, 2, 5);
+            yield return Replay(Wins[0], true, 2, 6);
             InvokeController("RecordWin", Session);
             InvokeController("RecordWin", firstSession);
             Assert.That(storage.Writes, Is.EqualTo(2));
             Assert.That(storage.Records().Length, Is.EqualTo(1));
             yield return Press("resultLobby");
-            CheckLobby(1, 5);
+            CheckLobby(1, 6);
             yield return ContinueFromLobby(2);
             InvokeController("RecordWin", firstSession);
             Assert.That(storage.Writes, Is.EqualTo(2));
@@ -286,13 +347,10 @@ namespace CarMatch.Tests.PlayMode
         {
             var file = Resources.Load<TextAsset>("Levels/level_01");
             var json = Regex.Replace(file.text, @"""walls""\s*:\s*\[\s*\]",
-                @"""walls"":[{""x"":0,""y"":3},{""x"":1,""y"":4},{""x"":2,""y"":3}]")
-                .Replace("level_01", "qa_blocked_six");
-            var load = LevelValidator.Parse("qa_blocked_six", json);
-            Assert.That(load.Success, Is.True, string.Join(", ", load.Errors));
-            yield return ReloadProgress(load);
+                @"""walls"":[{""x"":0,""y"":3},{""x"":1,""y"":4},{""x"":2,""y"":3}]");
+            yield return ReloadProgress(WithFirstBoard(json));
             yield return Choose(1);
-            Assert.That(Level.Id, Is.EqualTo("qa_blocked_six"));
+            Assert.That(Level.Id, Is.EqualTo("level_01"));
             Assert.That(MoveResolver.TryApplyMove(Level, State, 2).Failure, Is.EqualTo(MoveFailure.Blocked));
             var original = State;
             for (int i = 0; i < 2; i++)
@@ -303,7 +361,7 @@ namespace CarMatch.Tests.PlayMode
                 CheckSteps(0);
                 CheckView(original);
             }
-            yield return Replay(Wins[0], true, 2, 1);
+            yield return Replay(Wins[0], true, 2, 6);
             Assert.That(storage.Writes, Is.EqualTo(1));
             Assert.That(LevelRepository.LoadAll().Levels.First().Id, Is.EqualTo("level_01"));
         }
@@ -314,63 +372,58 @@ namespace CarMatch.Tests.PlayMode
             foreach (string invalid in new[] { "{", "{\"version\":2,\"records\":[]}",
                 "{\"version\":1,\"records\":[{\"levelId\":\"level_01\",\"bestStars\":3,\"bestSteps\":5,\"won\":true}]}" })
             {
-                storage.Json = invalid;
+                InstallStorage(new MemoryProgress());
+                storage.Values[V2] = invalid;
                 LogAssert.Expect(LogType.Warning, new Regex("^Không thể đọc tiến độ"));
                 yield return ReloadProgress();
-                CheckLobby(0, 5);
+                CheckLobby(0, 6);
                 Assert.That(Field<Text>(Lobby, "warning").text, Does.Contain("Không thể đọc"));
                 Assert.That(storage.Json, Is.EqualTo(invalid));
+                Assert.That(storage.Values[storage.WriteKeys.Single()], Is.EqualTo(invalid));
                 Assert.That(storage.Writes, Is.Zero);
             }
-            storage.Json = "";
-            storage.DenyWrite = true;
+            InstallStorage(new MemoryProgress { DenyWrite = true });
             yield return ReloadProgress();
             yield return Choose(1);
             LogAssert.Expect(LogType.Warning, new Regex("^Chỉ lưu trong phiên"));
             foreach (int id in Wins[0]) yield return Move(id);
             CheckSteps(6);
             Assert.That(storage.Writes, Is.EqualTo(1));
-            Assert.That(storage.Json, Is.Empty);
+            Assert.That(storage.Json, Is.Null);
             CheckWinDetails("Chỉ lưu trong phiên");
+            int earned = CheckScore();
             yield return Press("resultLobby");
-            CheckLobby(1, 5);
+            CheckLobby(1, 6, earned);
             Assert.That(Field<Text>(Lobby, "warning").text, Does.Contain("Chỉ lưu trong phiên"));
             yield return ContinueFromLobby(2);
             yield return ReloadProgress();
-            CheckLobby(0, 5);
+            CheckLobby(0, 6);
         }
 
         [UnityTest]
         public IEnumerator G07_G18_LossRetryAndExitPreserveBestWithoutCarryingSteps()
         {
-            var records = Wins.Select((ids, i) => new SavedRecord
-            {
-                levelId = $"level_{i + 1:00}", bestSteps = ids.Length, won = true, bestStars = 3
-            }).ToArray();
-            storage.Json = JsonUtility.ToJson(new SavedProgress
-            {
-                version = 1, lastWonId = "level_03", records = records
-            });
-            string best = storage.Json;
+            storage.Values[V1] = LegacyWins(5);
             yield return ReloadProgress();
-            CheckLobby(5, 5);
-            yield return ContinueFromLobby(3);
-            yield return Replay(Losses[0], false, 7, 5);
+            CheckLobby(5, 6, 15);
+            string best = storage.Json;
+            yield return Choose(3);
+            yield return Replay(Losses[0], false, 7, 6);
             CheckSteps(7);
             yield return Press("retry");
-            CheckFresh(3, 5);
+            CheckFresh(3, 6);
             yield return Move(0);
             yield return Click(ButtonCenter("back"));
             yield return Press("leave");
-            CheckLobby(5, 5);
+            CheckLobby(5, 6, 15);
             Assert.That(storage.Json, Is.EqualTo(best));
-            Assert.That(storage.Writes, Is.Zero);
+            Assert.That(storage.Writes, Is.EqualTo(1), "Only migration");
             yield return Choose(3);
-            yield return Replay(Wins[2], true, 6, 5);
+            yield return Replay(Wins[2], true, 6, 6);
             CheckSteps(12);
-            Assert.That(storage.Writes, Is.EqualTo(1));
+            Assert.That(storage.Writes, Is.EqualTo(2));
             yield return Press("resultLobby");
-            CheckLobby(5, 5);
+            CheckLobby(5, 6, 15);
         }
     }
 }
