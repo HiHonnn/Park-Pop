@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using CarMatch.Application;
 using CarMatch.Domain;
+using CarMatch.Data;
 using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.UI;
@@ -22,6 +23,7 @@ namespace CarMatch.UI
         [SerializeField] private Text retryLabel;
         [SerializeField] private Button next;
 
+        [SerializeField] private Sprite buttonFrame;
         [SerializeField] private Sprite warningSign, stopSign, warningRing;
         private Camera roadCamera;
         private Image sign, ring;
@@ -46,20 +48,22 @@ namespace CarMatch.UI
                 ring.type = Image.Type.Filled;
                 ring.fillMethod = Image.FillMethod.Radial360;
             }
-            sign.gameObject.SetActive(false);
+            sign.sprite = warningSign;
+            ring.fillAmount = 0;
+            sign.gameObject.SetActive(true);
             if (teachTraffic)
-                ShowNotice("Chờ khi xe chạy ngang");
+                ShowNotice("Xe tự đợi khi xe ngang đi qua. Bạn vẫn có thể chọn xe.");
         }
 
         internal void ShowTraffic(TrafficPhase phase, float progress, long round, bool ready)
         {
             bool warning = phase == TrafficPhase.Warning;
-            bool visible = warning || phase == TrafficPhase.Draining;
+            bool visible = ready || warning || phase == TrafficPhase.Draining;
             if (sign.gameObject.activeSelf != visible)
                 sign.gameObject.SetActive(visible);
             if (visible)
             {
-                sign.sprite = warning ? warningSign : stopSign;
+                sign.sprite = ready || warning ? warningSign : stopSign;
                 ring.fillAmount = warning ? 1f - progress : 0;
             }
             if (!ready)
@@ -73,10 +77,9 @@ namespace CarMatch.UI
             if (notice.text == (text ?? ""))
                 return;
             notice.text = text ?? "";
-            remaining.gameObject.SetActive(text == null);
-            level.gameObject.SetActive(text == null || wide != true);
         }
 
+        private Sprite backing;
         private Canvas canvas;
         private Text[] labels;
         private float layoutScale = 1f;
@@ -85,7 +88,9 @@ namespace CarMatch.UI
         private System.Action<int> chooseLevel;
         private Button back, resume, leave, resultLobby;
         private GameObject confirmPanel;
-        private Text steps, goal;
+        // Giữ tên steps cho phép đo của QA. Nội dung là thời gian.
+        private Text steps, parkingStatus, improvement;
+        private HudIcon clockIcon;
         private RectTransform background, shadow;
         private RectTransform resultCard, resultShadow;
         private GameObject starRow;
@@ -105,7 +110,7 @@ namespace CarMatch.UI
         {
             if (!focusCover && visible)
             {
-                var ui = new HudElements(level.font, retry.image.sprite);
+                var ui = new HudElements(level.font, backing, buttonFrame);
                 var cover = ui.Panel(transform, "FocusCover", HudElements.Ink, 0, 0);
                 // Không giữ lần nhấn thật đầu khi quay lại iframe.
                 cover.raycastTarget = false;
@@ -125,7 +130,7 @@ namespace CarMatch.UI
         {
             if (!demoBar)
             {
-                var ui = new HudElements(level.font, retry.image.sprite);
+                var ui = new HudElements(level.font, backing, buttonFrame);
                 demoBar = ui.Panel(transform, "DemoHUD", HudElements.Ink, 552, 82).rectTransform;
                 demoBar.anchorMin = demoBar.anchorMax = new Vector2(.5f, 1f);
                 demoLevel = ui.Label(demoBar, "Level", "", 26, 142, -190, 0, HudElements.Mint);
@@ -162,7 +167,11 @@ namespace CarMatch.UI
                 return;
             canvas = GetComponent<Canvas>();
             labels = GetComponentsInChildren<Text>(true);
-            var ui = new HudElements(level.font, retry.image.sprite);
+            backing = retry.image.sprite;
+            var ui = new HudElements(level.font, backing, buttonFrame);
+            ui.Style(restart);
+            ui.Style(retry);
+            ui.Style(next);
             lobby = new LobbyView(transform, ui, Choose);
 
             Transform bar = header.transform;
@@ -173,14 +182,21 @@ namespace CarMatch.UI
                     child.gameObject.SetActive(false);
 
             back = ui.ActionButton(bar, "BackToLobby", null, HudElements.Mint, 146, 62, 0, 0);
-            HudElements.Icon(back.transform, HudIcon.Shape.Back, 26, -47, 0, HudElements.Ink);
-            ui.Label(back.transform, "Label", "Sảnh", 27, 96, 14, 1);
-            notice = ui.Label(bar, "Notice", "", 24, 284, 0, 0, HudElements.Ink);
+            HudElements.Icon(back.transform, HudIcon.Shape.Back, 26, -38, 2, HudElements.Ink);
+            ui.Label(back.transform, "Label", "Sảnh", 27, 88, 17, 2);
+            notice = ui.Label(bar, "Notice", "", 24, 832, 0, 0);
             notice.resizeTextForBestFit = true;
-            notice.resizeTextMinSize = 34;
+            notice.resizeTextMinSize = 36;
             notice.resizeTextMaxSize = 48;
-            steps = ui.Label(bar, "Steps", "", 26, 138, 0, 0);
-            goal = ui.Label(bar, "Goal", "Ghép 3 xe", 24, 146, 0, 0);
+            parkingStatus = ui.Label(bar, "ParkingStatus", "", 26, 166, 0, 0, remaining.color);
+            parkingStatus.gameObject.SetActive(false);
+            clockIcon = HudElements.Icon(bar, HudIcon.Shape.Clock, 29, 0, 0, HudElements.Ink);
+            steps = ui.Label(bar, "Time", "", 28, 136, 0, 0);
+            steps.resizeTextForBestFit = true;
+            steps.resizeTextMinSize = 26;
+            steps.resizeTextMaxSize = 56;
+            steps.horizontalOverflow = HorizontalWrapMode.Wrap;
+            steps.gameObject.AddComponent<ClockDigits>();
 
             var card = (RectTransform)title.transform.parent;
             resultCard = card;
@@ -188,7 +204,11 @@ namespace CarMatch.UI
             starRow = ui.Panel(card, "Rating", HudElements.Ink, 230, 66, 0, 104).gameObject;
             for (int i = 0; i < rating.Length; i++)
                 rating[i] = HudElements.Icon(starRow.transform, HudIcon.Shape.Star, 53, (i - 1) * 66, 1, HudElements.Gold);
-            record = ui.Label(card, "Record", "", 24, 480, 0, -3);
+            record = ui.Label(card, "Record", "", 24, 480, 0, 0);
+            improvement = ui.Label(card, "Improvement", "", 24, 476, 0, -39);
+            improvement.resizeTextForBestFit = true;
+            improvement.resizeTextMaxSize = 48;
+            improvement.resizeTextMinSize = 32;
             message.supportRichText = false;
             resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 422, 62, 0, -119);
 
@@ -204,24 +224,29 @@ namespace CarMatch.UI
 
         private void FitHeader(float width, float scale)
         {
-            bool singleRow = width >= 960;
-            float factor = singleRow ? Mathf.Min(scale, Mathf.Min(width / 960, 1.6f))
-                : Mathf.Min(scale, Mathf.Min(1.1f, width / 578));
+            bool singleRow = width >= 920;
+            float factor = singleRow ? Mathf.Min(scale, Mathf.Min(width / 920, 1.48f))
+                : Mathf.Min(scale, Mathf.Min(1.05f, width / 578));
             header.transform.localScale = Vector3.one * factor;
             if (singleRow == wide)
                 return;
+
             wide = singleRow;
-            notice.rectTransform.anchoredPosition = singleRow ? new Vector2(-150, 1) : new Vector2(-108, -35);
-            level.gameObject.SetActive(!singleRow || notice.text.Length == 0);
+            // Giữ năm thành phần ở nguyên chỗ. Lời nhắc chỉ chiếm phần lề
+            // phía trên sân, không thay số xe hoặc che đồng hồ khi đang chơi.
+            notice.rectTransform.sizeDelta = new Vector2(singleRow ? 1712 : 1104, 78);
+            notice.rectTransform.anchoredPosition = Vector2.down * (singleRow ? 39 : 62);
             background.sizeDelta = shadow.sizeDelta = ((RectTransform)header.transform).sizeDelta =
-                singleRow ? new Vector2(934, 86) : new Vector2(552, 130);
-            ((RectTransform)back.transform).anchoredPosition = singleRow ? new Vector2(-381, 0) : new Vector2(-189, 25);
-            ((RectTransform)restart.transform).anchoredPosition = singleRow ? new Vector2(377, 0) : new Vector2(185, 25);
-            level.rectTransform.anchoredPosition = singleRow ? new Vector2(-227, 1) : new Vector2(0, 25);
-            remaining.rectTransform.anchoredPosition = singleRow ? new Vector2(-73, 1) : new Vector2(-130, -35);
-            steps.rectTransform.anchoredPosition = singleRow ? new Vector2(74, 1) : new Vector2(130, -35);
-            goal.gameObject.SetActive(singleRow);
-            goal.rectTransform.anchoredPosition = new Vector2(219, 1);
+                singleRow ? new Vector2(886, 80) : new Vector2(552, 116);
+            background.anchoredPosition = Vector2.up * 13;
+            shadow.anchoredPosition = Vector2.up * 9;
+            ((RectTransform)back.transform).anchoredPosition = singleRow ? new Vector2(-358, 13) : new Vector2(-189, 33);
+            ((RectTransform)restart.transform).anchoredPosition = singleRow ? new Vector2(354, 13) : new Vector2(185, 33);
+            level.rectTransform.anchoredPosition = singleRow ? new Vector2(-198, 14) : new Vector2(0, 34);
+            remaining.rectTransform.anchoredPosition = singleRow ? new Vector2(-31, 14) : new Vector2(-128, -20);
+            parkingStatus.rectTransform.anchoredPosition = remaining.rectTransform.anchoredPosition;
+            clockIcon.rectTransform.anchoredPosition = singleRow ? new Vector2(91, 14) : new Vector2(70, -20);
+            steps.rectTransform.anchoredPosition = singleRow ? new Vector2(176, 14) : new Vector2(155, -20);
         }
 
         private void OnEnable() => Canvas.preWillRenderCanvases += FitLabels;
@@ -259,7 +284,7 @@ namespace CarMatch.UI
                 return;
 
             confirmPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.8f);
-            resultPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.8f);
+            resultPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.54f);
 
             // UGUI Text raster hóa theo Canvas, không theo scale của cha.
             // Tăng gấp đôi độ phân giải nét chữ và giữ nguyên khung bố cục.
@@ -316,13 +341,13 @@ namespace CarMatch.UI
             startPanel.SetActive(true);
         }
 
-        internal void ShowLobby(IReadOnlyList<LevelDefinition> levels, LevelProgress progress)
+        internal void ShowLobby(IReadOnlyList<LevelDefinition> levels, LevelProgress progress, LevelRulesCatalog catalog)
         {
             header.SetActive(false);
             confirmPanel.SetActive(false);
             resultPanel.SetActive(false);
             startPanel.SetActive(false);
-            lobby.Show(levels, progress);
+            lobby.Show(levels, progress, catalog);
             FitLabels();
         }
 
@@ -338,16 +363,16 @@ namespace CarMatch.UI
 #endif
         internal void ShowTime(int seconds) => steps.text = $"{seconds / 60:00}:{seconds % 60:00}";
 
-        private static string FormatTime(long cs) => $"{cs / 6000:00}:{cs / 100 % 60:00},{cs % 100:00}";
+        internal static string FormatTime(long cs) => $"{cs / 6000:00}:{cs / 100 % 60:00},{cs % 100:00}";
 
-        internal void ShowLevel(int number, int count)
+        internal void ShowLevel(int number, int count, LevelRules rules)
         {
             lobby.Root.SetActive(false);
             confirmPanel.SetActive(false);
             back.interactable = true;
             ShowTime(0);
             busyTime = 0f;
-            ShowNotice(null);
+            ShowNotice($"3 sao trong {FormatTime(rules.ThreeStarCs)}");
             startPanel.SetActive(false);
             resultPanel.SetActive(false);
             header.SetActive(true);
@@ -369,7 +394,23 @@ namespace CarMatch.UI
                 ShowNotice(trafficHint);
         }
 
-        internal void ShowRemaining(int count) => remaining.text = $"Còn {count} xe";
+        internal void ShowRemaining(int count)
+        {
+            parkingStatus.gameObject.SetActive(false);
+            remaining.gameObject.SetActive(true);
+            remaining.text = $"Còn {count} xe";
+            ShowNotice(null);
+        }
+
+        internal void ShowParking(bool held)
+        {
+            if (!parkingStatus.gameObject.activeSelf)
+            {
+                remaining.gameObject.SetActive(false);
+                parkingStatus.gameObject.SetActive(true);
+            }
+            parkingStatus.text = held ? "Đợi xe qua" : "Đang đỗ…";
+        }
 
         internal void ShowLoadError(string reason, bool canLeave = false)
         {
@@ -378,13 +419,17 @@ namespace CarMatch.UI
         }
 
         internal void ShowWin(int number, int count, long scoreCs, int stars,
-            int best, long? bestTime, string warning)
+            int best, long? bestTime, string warning, LevelRules rules)
         {
             string detail = stars == 0 ? "Không ghi kỷ lục" : FormatTime(scoreCs);
             record.text = best > stars ? "Đã giữ thành tích trước đây" :
                 bestTime.HasValue ? $"Kỷ lục {FormatTime(bestTime.Value)}" : "Chưa có kỷ lục thời gian";
             if (!string.IsNullOrEmpty(warning))
                 record.text = warning;
+            long target = stars == 1 ? rules.TwoStarCs : rules.ThreeStarCs;
+            long gap = scoreCs - target;
+            improvement.text = stars > 0 && stars < 3 && gap > 0
+                ? $"Nhanh hơn {gap / 100},{gap % 100:00} giây để đạt {stars + 1} sao" : "";
             for (int i = 0; i < rating.Length; i++)
                 rating[i].color = i < stars ? HudElements.Gold : Color.gray;
             ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", detail, number < count,
@@ -410,17 +455,25 @@ namespace CarMatch.UI
             resultLobby.gameObject.SetActive(canLeave);
             starRow.SetActive(won);
             record.gameObject.SetActive(won);
-            resultCard.sizeDelta = resultShadow.sizeDelta = new Vector2(506, won ? 450 : 370);
-            title.rectTransform.anchoredPosition = Vector2.up * (won ? 178 : 124);
-            message.rectTransform.anchoredPosition = Vector2.up * (won ? 42 : 50);
-            ((RectTransform)resultLobby.transform).anchoredPosition = Vector2.down * (won ? 162 : 119);
+            bool suggest = won && improvement.text.Length > 0;
+            improvement.gameObject.SetActive(suggest);
+            float extra = suggest ? 36f : 0;
+            resultCard.sizeDelta = resultShadow.sizeDelta = new Vector2(506, won ? 450 + extra * 2 : 370);
+            record.rectTransform.anchoredPosition = Vector2.up * (extra * .5f - 2);
+            improvement.rectTransform.anchoredPosition = Vector2.down * 24;
+            ((RectTransform)starRow.transform).anchoredPosition = Vector2.up * (104 + extra * .5f);
+            title.rectTransform.anchoredPosition = Vector2.up * (won ? 178 + extra * .5f : 124);
+            message.rectTransform.anchoredPosition = Vector2.up * (won ? 48 + extra * .5f : 50);
+            message.resizeTextMaxSize = message.fontSize = (won ? 32 : 24) * (layoutScale > 1f ? 2 : 1);
+            ((RectTransform)resultLobby.transform).anchoredPosition = Vector2.down * (won ? 162 + extra : 119);
             startPanel.SetActive(false);
             title.text = heading;
             message.text = detail;
             header.SetActive(false);
             retryLabel.text = action;
+            retry.image.color = canAdvance ? HudElements.Mint : HudElements.Gold;
             next.gameObject.SetActive(canAdvance);
-            float y = won ? -84f : canLeave ? -41f : -82f;
+            float y = won ? -84f - extra : canLeave ? -41f : -82f;
             ((RectTransform)next.transform).anchoredPosition = new Vector2(112, y);
             ((RectTransform)retry.transform).anchoredPosition = new Vector2(canAdvance ? -112f : 0f, y);
             resultPanel.SetActive(true);

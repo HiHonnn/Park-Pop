@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using CarMatch.Application;
+using CarMatch.Data;
 using CarMatch.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -14,12 +15,13 @@ namespace CarMatch.UI
         internal static readonly Color Cream = new Color32(255, 252, 240, 255);
         internal static readonly Color Mint = new Color32(201, 239, 221, 255);
         private readonly Font font;
-        private readonly Sprite backing;
+        private readonly Sprite backing, frame;
 
-        internal HudElements(Font font, Sprite backing)
+        internal HudElements(Font font, Sprite backing, Sprite frame)
         {
             this.font = font;
             this.backing = backing;
+            this.frame = frame;
         }
 
         internal static RectTransform Rect(Transform parent, string name, float width, float height,
@@ -77,6 +79,15 @@ namespace CarMatch.UI
             return icon;
         }
 
+        internal void Style(Button button)
+        {
+            Image face = button.image;
+            face.sprite = frame;
+            face.type = Image.Type.Sliced;
+            face.pixelsPerUnitMultiplier = 96f / face.rectTransform.rect.height;
+            button.gameObject.AddComponent<ButtonDepth>();
+        }
+
         internal Button ActionButton(Transform parent, string name, string text, Color color,
             float width, float height, float x, float y)
         {
@@ -84,6 +95,7 @@ namespace CarMatch.UI
             Button button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
             button.navigation = new Navigation { mode = Navigation.Mode.None };
+            Style(button);
             if (text != null)
                 Label(image.transform, "Label", text, 28, width - 8, 0, 1);
             return button;
@@ -135,15 +147,15 @@ namespace CarMatch.UI
             var footer = HudElements.Rect(page, "Footer", 552, 120);
             footer.anchorMin = footer.anchorMax = new Vector2(.5f, 0);
             footer.anchoredPosition = Vector2.up * 67;
-            ui.Panel(footer, "Shadow", new Color32(109, 165, 150, 255), 356, 76, 0, -13);
             resume = ui.ActionButton(footer, "Continue", "", HudElements.Gold, 356, 76, 0, -6);
             resume.onClick.AddListener(() => this.choose(suggested));
             warning = ui.Label(footer, "Warning", "", 24, 540, 0, 54);
             Root.SetActive(false);
         }
 
-        internal void Show(IReadOnlyList<LevelDefinition> levels, LevelProgress progress)
+        internal void Show(IReadOnlyList<LevelDefinition> levels, LevelProgress progress, LevelRulesCatalog catalog)
         {
+            scroll.StopMovement();
             foreach (Button old in cards)
             {
                 old.gameObject.SetActive(false);
@@ -174,22 +186,32 @@ namespace CarMatch.UI
                     card.onClick.AddListener(() => choose(index));
 
                 Color ink = open ? HudElements.Ink : new Color32(72, 99, 103, 255);
-                ui.Label(card.transform, "Number", $"Màn {i + 1}", 34, 181, open ? 0 : -18, 27, ink);
+                ui.Label(card.transform, "Number", $"Màn {i + 1}", 32, 181, open ? 0 : -18, best > 0 ? 40 : 27, ink);
                 if (!open)
                     HudElements.Icon(card.transform, HudIcon.Shape.Lock, 34, 86, 26, ink);
 
                 if (best > 0)
                 {
-                    var row = ui.Panel(card.transform, "Best", HudElements.Ink, 160, 50, 0, -31);
+                    long? time = progress.BestTimeCs(levels[i].Id);
+                    bool legacy = time.HasValue && progress.KeepsLegacyStars(levels[i].Id);
+                    if (legacy)
+                        ui.Label(card.transform, "Legacy", "Sao cũ", 21, 78, -76, -2);
+                    var row = ui.Panel(card.transform, "Best", HudElements.Ink, 144, 42, legacy ? 39 : 0, -2);
                     row.raycastTarget = false;
                     for (int k = 0; k < 3; k++)
-                        HudElements.Icon(row.transform, HudIcon.Shape.Star, 38, 45 * (k - 1), 0,
+                        HudElements.Icon(row.transform, HudIcon.Shape.Star, 33, 43 * (k - 1), 0,
                             k < best ? HudElements.Gold : Color.gray);
+                    string detail = time.HasValue ? $"Kỷ lục {GameHud.FormatTime(time.Value)}" : "Chưa có kỷ lục thời gian";
+                    var mark = ui.Label(card.transform, "BestTime", detail, time.HasValue ? 22 : 19, 226, 0, -42);
+                    mark.resizeTextForBestFit = true;
+                    mark.resizeTextMinSize = 26;
+                    mark.resizeTextMaxSize = mark.fontSize;
                 }
                 else
                 {
-                    string hint = future ? "Sắp ra mắt" : open ? "Chơi" : $"Vượt màn {i}";
-                    ui.Label(card.transform, "Hint", hint, 26, 236, 0, -30, ink);
+                    string hint = future ? "Sắp ra mắt" : !open ? $"Vượt màn {i}" :
+                        catalog == null ? "Thử lại" : $"3 sao trong {GameHud.FormatTime(catalog.For(levels[i].Id).ThreeStarCs)}";
+                    ui.Label(card.transform, "Hint", hint, open ? 23 : 26, 236, 0, -26, ink);
                 }
             }
             resetScroll = true;
@@ -212,17 +234,28 @@ namespace CarMatch.UI
             page.localScale = Vector3.one * scale;
             page.sizeDelta = new Vector2(width, height);
             content.sizeDelta = new Vector2(width, ((cards.Count + count - 1) / count) * 154);
-            viewport.sizeDelta = new Vector2(width, Mathf.Min(content.sizeDelta.y, height - 284));
+            // Căn cả hàng trong khung cuộn. Khi đủ chỗ không để tiêu đề
+            // của hàng kế tiếp bị cắt ngay lúc mở sảnh.
+            const float stride = 154;
+            float rows = Mathf.Max(1, Mathf.FloorToInt((height - 270) / stride));
+            viewport.sizeDelta = new Vector2(width, Mathf.Min(content.sizeDelta.y, rows * stride));
             for (int i = 0; i < cards.Count; i++)
             {
                 var rect = (RectTransform)cards[i].transform;
                 rect.anchorMin = rect.anchorMax = new Vector2(.5f, 1);
                 rect.anchoredPosition = new Vector2((i % count + .5f) * 272 - width / 2, -(i / count * 154 + 77));
             }
-            scroll.StopMovement();
-            float desired = resetScroll ? suggested / count * 154 : content.anchoredPosition.y;
-            float limit = Mathf.Max(0, content.sizeDelta.y - viewport.sizeDelta.y);
-            content.anchoredPosition = Vector2.up * Mathf.Clamp(desired, 0, limit);
+            float desired = content.anchoredPosition.y;
+            float visible = viewport.sizeDelta.y;
+            if (resetScroll)
+            {
+                float top = suggested / count * stride;
+                if (top + 9 < desired)
+                    desired = top;
+                else if (top + stride - 9 > desired + visible)
+                    desired = top + stride - visible;
+            }
+            content.anchoredPosition = Vector2.up * Mathf.Clamp(desired, 0, content.sizeDelta.y - visible);
             columns = count;
             resetScroll = false;
         }

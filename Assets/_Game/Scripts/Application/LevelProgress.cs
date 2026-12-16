@@ -215,6 +215,8 @@ namespace CarMatch.Application
         }
 
         internal int Stars(string id) => wins.TryGetValue(id, out var record) ? record.Stars : 0;
+        internal bool KeepsLegacyStars(string id) =>
+            wins.TryGetValue(id, out var record) && record.Preserved > record.TimeStars;
         internal long? BestTimeCs(string id) => wins.TryGetValue(id, out var record) ? record.Best : null;
 
         internal bool Unlocked(IReadOnlyList<LevelDefinition> levels, int index) =>
