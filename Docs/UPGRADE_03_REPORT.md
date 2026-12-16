@@ -78,3 +78,12 @@ Trong mô phỏng Mono với 17 lệnh đầu cách nhau 1,40 giây, chọn xe c
 
 - On cảnh báo lúc 1 giây, xe ngang chạy 1,5–2,4 giây, đỗ xong 3,517142 giây. Off không có cảnh báo hoặc xe ngang và đỗ xong 2,928572 giây. Cả hai đều hồi phục 7/7 màn và 21/21 sao khi nạp lại.
 - Cả hai biến thể đạt 2 sao ở 11,96 giây và 1 sao ở 17,96 giây. Sáu lượt này cùng 31 lượt trên nằm trong ba lượt chạy probe, mỗi lượt có một test Unity. Không cộng số mẫu vào tổng test hồi quy. Bộ 07 nằm ngoài nhánh tích hợp.
+
+## Visual Replay trên Unity
+
+Xem [hướng dẫn thao tác](SOLVER_GUIDE.md). Mã chạy tại 7e3c8f1 ghép API riêng cho phiên demo ở 44d2650 với kiểm tra nguồn và cấu hình ở e1a69ff. Bản nháp độc lập không có bảng đi qua BeginDemo. Bản có bảng dùng BeginDemoWithRules. Đây là công cụ Editor.
+
+- `Solver/RVerify/EditMode.xml` đạt 106/106 ca Solver. Ở lượt Play đầu có 14 ngoại lệ UnityEditor.Search lúc khởi động lại và ảnh cửa sổ bị cắt. 05 điều chỉnh thời điểm đo và chụp trong probe, giữ nguyên mã game. Lượt Play thứ hai chạy lại 14/14 kịch bản, thoát 0, không thấy ngoại lệ trong Play2.log. Đây là các phiên do công cụ kiểm điều khiển, tách khỏi tổng Play Mode của Unity Test Runner.
+- Tại `Solver/RVerify/Run-f5e1ed48`, 00 so độc lập Solve-1.csv và Events-1 đến Events-6. Cả 87 lần nhận và 87 lần đỗ cùng thứ tự với lời giải. Ở màn 06, xe 8 chờ 1,175713 giây, xe 10 chờ 1,329999 giây. Xem Waits.csv. Hai fixture 07 cùng thắng theo thứ tự 7, 42, 81. Ở On, xe 81 chờ 0,472928 giây. Off không có lượt chờ. Thứ tự Solver khác chuỗi thử QA và cả hai đều hợp lệ.
+- Với đồng hồ mô phỏng, Pause ở 1× giữ xe đứng yên và xe ngang tại 30% hành trình trong bốn khung ở 7,42 giây. Next Step hoàn tất bước 2 rồi dừng ở 8,98 giây. 0,5× và 2× cũng dừng đúng bước. Kiểm riêng khởi động lại, Stop và tải lại mã trong lúc chờ. 14 cặp tệp trước và sau có hash tương ứng trùng nhau, kho RAM ghi nhận 0 lần đọc và 0 lần ghi. Xem trace.txt, Profiles.csv, Dashboard.png, ReplayWindow.png, Waiting06.png và Storage.png.
+- [Thư viện ảnh cục bộ](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Gallery.html) trỏ đến ảnh gốc ở từng thư mục bằng chứng. Nếu di chuyển thư mục, có thể mở từng ảnh theo đường dẫn trong báo cáo.
