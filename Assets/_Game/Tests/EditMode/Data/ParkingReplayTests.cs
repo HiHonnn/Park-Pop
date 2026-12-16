@@ -11,16 +11,16 @@ namespace CarMatch.Tests.EditMode.Data
     public class ParkingReplayTests
     {
         // Tám chuỗi trong Docs/LEVEL_RESULTS.md. Mỗi lần chạy bắt đầu từ JSON logic.
-        [TestCase(1, "0 1 2 3 4 5", 2, 0)]
-        [TestCase(2, "0 3 5 7 1 8 2 4 6", 3, 0)]
-        [TestCase(3, "0 1 2 3 4 5 8 7 11 9 6 10", 6, 0)]
-        [TestCase(3, "0 1 2 3 4 5 7", 7, 5)]
-        [TestCase(4, "0 1 2 3 4 5 8 6 7 10 9 12 11 14 13 15 16 17", 6, 0)]
-        [TestCase(4, "0 1 2 3 4 5 8 6 7 11", 7, 8)]
-        [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 11 14 13 16 12 22 23 21 18 15 17 19 20", 6, 0)]
-        [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 13 11", 7, 11)]
+        [TestCase(1, "0 1 2 3 4 5", 2, 0, 6)]
+        [TestCase(2, "0 3 5 7 1 8 2 4 6", 3, 0, 6)]
+        [TestCase(3, "0 1 2 3 4 5 8 7 11 9 6 10", 6, 0, 4)]
+        [TestCase(3, "0 1 2 3 4 5 7", 7, 5, 4)]
+        [TestCase(4, "0 1 2 3 4 5 8 6 7 10 9 12 11 14 13 15 16 17", 6, 0, 2)]
+        [TestCase(4, "0 1 2 3 4 5 8 6 7 11", 7, 8, 2)]
+        [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 11 14 13 16 12 22 23 21 18 15 17 19 20", 6, 0, 3)]
+        [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 13 11", 7, 11, 3)]
         public void K01_K02_K04_AllSlotsPreserveLegalMovesAndReplay(
-            int order, string sequence, int peak, int remaining)
+            int order, string sequence, int peak, int remaining, int initialLegalCount)
         {
             string name = $"level_{order:00}";
             string json = File.ReadAllText($"Assets/_Game/Resources/Levels/{name}.json");
@@ -32,8 +32,7 @@ namespace CarMatch.Tests.EditMode.Data
             Assert.That(level.Walls.All(w => w.Y > 0), Is.True);
             Assert.That(level.Cars.All(c => c.Position.Y > 0), Is.True);
             var state = PuzzleRules.CreateInitialState(level);
-            int[] initialCounts = { 6, 6, 4, 2, 3 };
-            Assert.That(Pathfinder.GetLegalMoves(level, state), Is.EqualTo(Enumerable.Range(0, initialCounts[order - 1])));
+            Assert.That(Pathfinder.GetLegalMoves(level, state), Is.EqualTo(Enumerable.Range(0, initialLegalCount)));
 
             int maxHeld = 0;
             int steps = 0;
