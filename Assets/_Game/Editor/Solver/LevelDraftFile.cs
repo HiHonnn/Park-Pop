@@ -8,17 +8,17 @@ namespace CarMatch.Editor.Solver
     {
         private static readonly Encoding Utf8 = new UTF8Encoding(false, true);
 
-        // Cả hai hộp thoại chỉ làm việc với bản nháp bên ngoài dữ liệu phát hành.
-        private static string CheckPath(string path)
+        // JSON nháp và CSV đều nằm ngoài thư mục dữ liệu phát hành.
+        internal static string CheckPath(string path, string extension = ".json")
         {
             if (string.IsNullOrWhiteSpace(path) || !Path.IsPathRooted(path) ||
                 (Path.DirectorySeparatorChar == '\\' && Path.GetPathRoot(path).Length < 3))
-                throw new ArgumentException("Hãy chọn đường dẫn đầy đủ đến tệp JSON.");
+                throw new ArgumentException($"Hãy chọn đường dẫn đầy đủ đến tệp {extension}.");
 
             string fullPath = Path.GetFullPath(path);
-            if (!string.Equals(Path.GetExtension(fullPath), ".json", StringComparison.OrdinalIgnoreCase) ||
+            if (!string.Equals(Path.GetExtension(fullPath), extension, StringComparison.OrdinalIgnoreCase) ||
                 Path.GetFileName(fullPath).IndexOf(':') >= 0)
-                throw new ArgumentException("Chỉ hỗ trợ tệp .json.");
+                throw new ArgumentException($"Chỉ hỗ trợ tệp {extension}.");
 
             for (var dir = new FileInfo(fullPath).Directory; dir != null; dir = dir.Parent)
             {
