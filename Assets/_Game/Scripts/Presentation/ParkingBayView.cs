@@ -15,6 +15,32 @@ namespace CarMatch.Presentation
         // Tọa độ X theo phần triệu ô, giữ chính xác khi đổi đích giữa hai frame.
         private readonly Dictionary<int, long> parkedX = new Dictionary<int, long>();
         private const int SlideSpeed = 6;
+        private readonly Dictionary<int, Slide> slides = new Dictionary<int, Slide>();
+
+        // parkedX giữ lịch dồn. Nối đường cong từ vị trí và vận tốc thực
+        // khi lệnh mới đổi đích, không bắt đầu lại từ tâm ô cũ.
+        private struct Slide
+        {
+            internal long End;
+            private long span;
+            private double start, tangent, velocity;
+
+            internal float Sample(long from, long to, long end, float currentX)
+            {
+                if (span == 0 || end != End)
+                {
+                    start = currentX * 1000000d;
+                    End = end;
+                    span = System.Math.Abs(end - from);
+                    tangent = velocity * span;
+                }
+                double t = 1d - System.Math.Abs(end - to) / (double)span;
+                double distance = End - start;
+                velocity = (1 - t) * (6 * t * distance + (1 - 3 * t) * tangent) / span;
+                return (float)((start + distance * t * t * (3 - 2 * t)
+                    + tangent * t * (1 - t) * (1 - t)) / 1000000d);
+            }
+        }
         private MaterialPropertyBlock tint;
         private Material surface;
         private Mesh outline, signal, lanePaint, stopPaint;
@@ -104,8 +130,7 @@ namespace CarMatch.Presentation
             source.gameObject.SetActive(false);
         }
 
-        // Mọi xe tiến cùng vận tốc tới các đích có thứ tự. Chèn tiếp khi đang
-        // dịch chỉ đổi đích, không nội suy lại từ ô cũ.
+        // Lịch dịch dùng đơn vị phần triệu ô, không cộng dồn sai số theo frame.
         internal long SlideTimeUs()
         {
             long farthest = 0;
@@ -128,13 +153,23 @@ namespace CarMatch.Presentation
                 if (x == end)
                     continue;
                 moving.Add(pair.Key);
+                long from = x;
                 long distance = deltaUs * SlideSpeed;
                 x += System.Math.Sign(end - x) * System.Math.Min(System.Math.Abs(end - x), distance);
                 parkedX[pair.Key] = x;
-                target.x = x / 1000000f;
-                board.GetCar(pair.Key).transform.position = target;
+                Transform car = board.GetCar(pair.Key).transform;
                 if (x == end)
+                {
                     parked[pair.Key] = pair.Value;
+                    slides.Remove(pair.Key);
+                }
+                else
+                {
+                    slides.TryGetValue(pair.Key, out Slide slide);
+                    target.x = slide.Sample(from, x, end, car.position.x);
+                    slides[pair.Key] = slide;
+                }
+                car.position = target;
             }
         }
 
@@ -144,6 +179,7 @@ namespace CarMatch.Presentation
             {
                 parked.Remove(id);
                 parkedX.Remove(id);
+                slides.Remove(id);
                 board.RemoveCar(id);
             }
         }

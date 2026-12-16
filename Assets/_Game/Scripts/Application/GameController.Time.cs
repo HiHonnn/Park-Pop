@@ -249,7 +249,7 @@ namespace CarMatch.Application
             {
                 var motion = pending[i];
                 string wait = motion.WaitReason;
-                delta = Math.Min(delta, motion.Prepare(pending, i, bay, slide == 0));
+                delta = Math.Min(delta, motion.Prepare(pending, i, bay, slide == 0, traffic, ActiveUs));
                 if (motion.WaitReason != null && motion.WaitReason != wait)
                     Trace("Waiting", motion.Plan);
             }

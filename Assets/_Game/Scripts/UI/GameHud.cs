@@ -41,6 +41,7 @@ namespace CarMatch.UI
                 sign.transform.SetSiblingIndex(header.transform.GetSiblingIndex());
                 ring = HudElements.Rect(sign.transform, "Ring", 64, 64).gameObject.AddComponent<Image>();
                 ring.sprite = warningRing;
+                ring.color = HudElements.Ink;
                 ring.raycastTarget = false;
                 ring.type = Image.Type.Filled;
                 ring.fillMethod = Image.FillMethod.Radial360;
@@ -174,7 +175,7 @@ namespace CarMatch.UI
             back = ui.ActionButton(bar, "BackToLobby", null, HudElements.Mint, 146, 62, 0, 0);
             HudElements.Icon(back.transform, HudIcon.Shape.Back, 26, -47, 0, HudElements.Ink);
             ui.Label(back.transform, "Label", "Sảnh", 27, 96, 14, 1);
-            notice = ui.Label(bar, "Notice", "", 24, 284, 0, 0, HudElements.Gold);
+            notice = ui.Label(bar, "Notice", "", 24, 284, 0, 0, HudElements.Ink);
             notice.resizeTextForBestFit = true;
             notice.resizeTextMinSize = 34;
             notice.resizeTextMaxSize = 48;

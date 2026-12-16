@@ -78,7 +78,7 @@ namespace CarMatch.Presentation
             const float cycle = 2f * Mathf.PI;
             engineAngle = (engineAngle + delta * 2.5f * cycle) % cycle;
             foreach (CarView car in ready)
-                car.Vibrate(engineAngle);
+                car.Vibrate(engineAngle, delta);
         }
 
         internal void SetPlayback(bool paused, float speed)
