@@ -28,6 +28,10 @@ namespace CarMatch.Presentation
         internal CarView GetCar(int id) => cars[id];
         internal ParkingBayView Bay { get; private set; }
 
+#if UNITY_EDITOR
+        internal bool IsReady(int id) => legal.Contains(id);
+#endif
+
         internal void RefreshReady(LevelDefinition level, PuzzleState state)
         {
             legal.Clear();
