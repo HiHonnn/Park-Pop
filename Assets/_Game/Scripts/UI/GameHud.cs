@@ -35,7 +35,12 @@ namespace CarMatch.UI
         internal void StartTraffic(Camera camera, string id)
         {
             roadCamera = camera;
+            // Trình diễn dùng chung biển nhưng không tiêu thụ hướng dẫn lần đầu.
+#if UNITY_EDITOR
+            teachTraffic = (!demoBar || !demoBar.gameObject.activeSelf) && introduced.Add(id);
+#else
             teachTraffic = introduced.Add(id);
+#endif
             if (!sign)
             {
                 sign = HudElements.Rect(transform, "TrafficSign", 60, 60).gameObject.AddComponent<Image>();

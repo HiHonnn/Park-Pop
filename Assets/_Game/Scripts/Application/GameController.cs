@@ -58,7 +58,14 @@ namespace CarMatch.Application
         public bool DemoReady => DemoSettled && !presentationPaused && phase == Phase.Playing &&
             pressFrame != Time.frameCount && ActiveUs >= nextPressUs;
 
-        public void BeginDemo(LevelDefinition level)
+        // Nháp cũ không kèm lịch. Dashboard truyền đúng cấu hình đã xác thực
+        // của lần giải, không tự đọc lại Resources hoặc hồ sơ người chơi.
+        public void BeginDemo(LevelDefinition level) => StartDemo(level, null);
+
+        public void BeginDemoWithRules(LevelDefinition level, LevelRules rules) =>
+            StartDemo(level, rules ?? throw new System.ArgumentNullException(nameof(rules)));
+
+        private void StartDemo(LevelDefinition level, LevelRules demoRules)
         {
             if (level == null)
                 throw new System.ArgumentNullException(nameof(level));
@@ -76,6 +83,8 @@ namespace CarMatch.Application
             state = presentedState = PuzzleRules.CreateInitialState(level);
             board.Build(level, state);
             hud.ShowDemo(level.Order, level.Cars.Count);
+            rules = demoRules;
+            StartTraffic();
             PresentState();
             SetPause(PauseReason.Replay, true);
         }
@@ -96,6 +105,11 @@ namespace CarMatch.Application
 
         public bool TryDemoMove(int id)
         {
+            if (!demoActive)
+                return false;
+            // Cửa sổ Editor có thể gửi lệnh giữa hai LateUpdate. Không tính
+            // thời gian trước lệnh đầu vào chuyển động hoặc lịch giao thông.
+            SyncTime();
             if (!DemoReady || (highlightedId != -1 && id != highlightedId) || !board.IsReady(id))
                 return false;
             if (highlightedId != -1)
@@ -449,18 +463,22 @@ namespace CarMatch.Application
             rules = catalog.For(Level.Id);
             hud.ShowRemaining(state.RemainingCarIds.Count);
             hud.ShowLevel(levelIndex + 1, levels.Count, rules);
-            traffic = new TrafficCycle(rules.Traffic);
-            if (traffic.Enabled)
-            {
-                board.BuildTraffic();
-                hud.StartTraffic(board.BoardCamera, Level.Id);
-            }
+            StartTraffic();
             if (rules.UsesDefault)
                 Debug.LogWarning($"Scoring/Stars.json · {Level.Id} dùng ngưỡng mặc định.");
             PresentState();
             SyncTime();
             SetPause(PauseReason.Focus, lostFocus);
             SetPause(PauseReason.Hidden, hidden);
+        }
+
+        private void StartTraffic()
+        {
+            traffic = new TrafficCycle(rules?.Traffic);
+            if (!traffic.Enabled)
+                return;
+            board.BuildTraffic();
+            hud.StartTraffic(board.BoardCamera, Level.Id);
         }
 
         private void Next()
