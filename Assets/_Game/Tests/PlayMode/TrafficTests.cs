@@ -215,13 +215,13 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(AtLine(1) && AtLine(2) && !AtLine(3), Is.True);
             ToUs(8200000);
             Assert.That(Pending, Is.EqualTo(7));
-            // Cùng yêu cầu đi qua (4,3). Xe 1 còn giữ hai đầu cạnh,
-            // xe 3 phải đợi ở (3,3) dù xe 1 đã rời tâm ô (4,3).
+            // Cùng yêu cầu đi qua (4,2). Xe 1 còn giữ hai đầu cạnh,
+            // xe 3 đi năm cạnh, dừng ở (4,3) trước ô (4,2).
             Assert.That(AtLine(1) && AtLine(2) && !AtLine(3), Is.True);
             Assert.That(Waiting(3), Is.True);
             Assert.That(Property<string>(Field<IList>(controller, "pending")[2], "WaitReason"),
                 Is.EqualTo("Shared cell"));
-            Assert.That(Car(3).position.x, Is.EqualTo(3f).Within(.001f));
+            Assert.That(Car(3).position.x, Is.EqualTo(4f).Within(.001f));
             Assert.That(Car(3).position.z, Is.EqualTo(3f).Within(.001f));
             Assert.That(Waiting(4) && Waiting(5), Is.True);
             Assert.That(Field<bool>(Cars[1], "emitting"), Is.False);
