@@ -23,6 +23,8 @@ namespace CarMatch.UI
         private Canvas canvas;
         private Text[] labels;
         private float layoutScale = 1f;
+        private string levelLabel;
+        private float busyUntil;
 
         private void Awake()
         {
@@ -89,10 +91,26 @@ namespace CarMatch.UI
 
         internal void ShowLevel(int number, int count)
         {
+            busyUntil = 0f;
             startPanel.SetActive(false);
             resultPanel.SetActive(false);
             header.SetActive(true);
-            level.text = $"Màn {number}/{count}";
+            level.text = levelLabel = $"Màn {number}/{count}";
+        }
+
+        internal void ShowBusy()
+        {
+            level.text = "Đang bận";
+            busyUntil = Time.unscaledTime + .55f;
+        }
+
+        private void Update()
+        {
+            if (busyUntil > 0f && Time.unscaledTime >= busyUntil)
+            {
+                busyUntil = 0f;
+                level.text = levelLabel;
+            }
         }
 
         internal void ShowRemaining(int count) => remaining.text = $"Còn {count} xe";
