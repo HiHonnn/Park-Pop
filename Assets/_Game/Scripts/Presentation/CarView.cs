@@ -15,7 +15,8 @@ namespace CarMatch.Presentation
         [SerializeField] private MeshRenderer body;
 
         private Action<int> onPressed;
-        private const float ParkScale = .82f;
+        internal const float ParkScale = .82f;
+        internal const double HalfLength = .41; // CarBody theo trục +Z, ô rộng 1.
         private bool shaking;
         private bool waiting;
         private float waitingTime;

@@ -34,9 +34,28 @@ namespace CarMatch.Application
         internal bool Entering => Current.Y == 1 && Next.Y == 0;
         internal bool Arrived => Current.Y == 0;
         private int landingSlot;
+        private long boundaryUs;
+        private readonly bool gated;
+        internal bool AtLine => gated && Current.Y == 2 && Next.Y == 1 &&
+            !PassedLine && edgeUs - remainingUs == boundaryUs;
+        internal bool PassedLine { get; private set; }
+        internal bool TailClear => Entering && edgeUs - remainingUs >= boundaryUs;
 
-        internal CarMotion(MovePlan plan, CarView car)
+        internal void HoldLine(string reason)
         {
+            WaitReason = reason;
+            car.ShowWaiting(reason != null, 0);
+        }
+
+        internal void EnterLane()
+        {
+            PassedLine = true;
+            HoldLine(null);
+        }
+
+        internal CarMotion(MovePlan plan, CarView car, bool gated)
+        {
+            this.gated = gated;
             Plan = plan;
             this.car = car;
             Current = Next = plan.Path[0];
@@ -61,7 +80,7 @@ namespace CarMatch.Application
             if (Current.Y >= 2)
             {
                 Cell destination = Plan.Path[waypoint + 1];
-                if (destination.Y == 1 && index != 0)
+                if (destination.Y == 1 && index != 0 && !gated)
                     return "Lane";
                 for (int i = 0; i < index; i++)
                     if (pending[i].Needs(destination))
@@ -94,6 +113,8 @@ namespace CarMatch.Application
         {
             if (Arrived)
                 return long.MaxValue;
+            if (AtLine)
+                return long.MaxValue;
             if (Current == Next)
             {
                 WaitReason = ChooseStep(pending, index, bay, aligned);
@@ -102,7 +123,19 @@ namespace CarMatch.Application
 
                 // 7 ô/giây. Lấy hiệu hai mốc tuyệt đối để giữ phần lẻ qua các cạnh.
                 edgeUs = remainingUs = ((waypoint + 1L) * 1000000 + 3) / 7 - (waypoint * 1000000L + 3) / 7;
+                // Vạch z=1,5. Mũi tới vạch sau 0,5 trừ nửa chiều dài xe.
+                // Khi rẽ vào bãi, z + nửa dài * scale(z) = 0,5 là lúc đuôi ra.
+                if (gated && Current.Y == 2 && Next.Y == 1)
+                    boundaryUs = (long)System.Math.Ceiling(edgeUs * (.5 - CarView.HalfLength));
+                if (gated && Entering)
+                {
+                    double clear = (.5 + CarView.HalfLength) /
+                        (1 + CarView.HalfLength * (1 - CarView.ParkScale));
+                    boundaryUs = (long)System.Math.Ceiling(edgeUs * clear);
+                }
             }
+            if (gated && ((Current.Y == 2 && Next.Y == 1 && !PassedLine) || (Entering && !TailClear)))
+                return boundaryUs - (edgeUs - remainingUs);
             return remainingUs;
         }
 
@@ -114,7 +147,8 @@ namespace CarMatch.Application
             if (WaitReason != null)
                 return false;
             remainingUs -= deltaUs;
-            car.Advance(Current, Next, (edgeUs - remainingUs) / (float)edgeUs);
+            float fraction = (edgeUs - remainingUs) / (float)edgeUs;
+            car.Advance(Current, Next, AtLine ? (float)(.5 - CarView.HalfLength) : fraction);
             if (remainingUs == 0)
             {
                 Current = Next;
