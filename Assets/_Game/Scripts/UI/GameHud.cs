@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using CarMatch.Application;
 using CarMatch.Domain;
 using UnityEngine;
 using UnityEngine.Events;
@@ -24,12 +26,74 @@ namespace CarMatch.UI
         private Text[] labels;
         private float layoutScale = 1f;
         private string levelLabel;
-        private float busyUntil;
+        private float busyTime;
+        private LobbyView lobby;
+        private System.Action<int> chooseLevel;
+        private Button back, resume, leave, resultLobby;
+        private GameObject confirmPanel;
+        private Text steps, goal;
+        private RectTransform background, shadow;
+        private bool? wide;
 
-        private void Awake()
+        private void EnsureControls()
         {
+            if (lobby != null)
+                return;
             canvas = GetComponent<Canvas>();
             labels = GetComponentsInChildren<Text>(true);
+            var ui = new HudElements(level.font, retry.image.sprite);
+            lobby = new LobbyView(transform, ui, Choose);
+
+            Transform bar = header.transform;
+            background = (RectTransform)bar.Find("Background");
+            shadow = (RectTransform)bar.Find("Shadow");
+            foreach (Transform child in bar)
+                if (child.name == "Stripe" || child.name == "Divider")
+                    child.gameObject.SetActive(false);
+
+            back = ui.ActionButton(bar, "BackToLobby", null, HudElements.Mint, 146, 62, 0, 0);
+            HudElements.Icon(back.transform, HudIcon.Shape.Back, 26, -47, 0, HudElements.Ink);
+            ui.Label(back.transform, "Label", "Sảnh", 27, 96, 14, 1);
+            steps = ui.Label(bar, "Steps", "", 26, 138, 0, 0);
+            goal = ui.Label(bar, "Goal", "Ghép 3 xe", 24, 146, 0, 0);
+
+            var card = (RectTransform)title.transform.parent;
+            card.sizeDelta = ((RectTransform)resultPanel.transform.Find("Shadow")).sizeDelta =
+                new Vector2(506, 370);
+            title.rectTransform.anchoredPosition = Vector2.up * 124;
+            message.rectTransform.anchoredPosition = Vector2.up * 50;
+            message.supportRichText = false;
+            ((RectTransform)next.transform).anchoredPosition = new Vector2(112, -41);
+            resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 422, 62, 0, -119);
+
+            confirmPanel = ui.Panel(transform, "ConfirmExit", new Color(0.1f, .14f, .24f, .66f), 0, 0).gameObject;
+            var dialog = ui.Panel(confirmPanel.transform, "Dialog", HudElements.Cream, 542, 260);
+            ui.Label(dialog.transform, "Question", "Về sảnh và bỏ lượt này?", 36, 515, 0, 55);
+            resume = ui.ActionButton(dialog.transform, "Resume", "Tiếp tục chơi", HudElements.Gold, 264, 84, -110, -52);
+            leave = ui.ActionButton(dialog.transform, "Leave", "Về sảnh", HudElements.Mint, 192, 84, 146, -52);
+            confirmPanel.SetActive(false);
+        }
+
+        private void Choose(int index) => chooseLevel?.Invoke(index);
+
+        private void FitHeader(float width, float scale)
+        {
+            bool singleRow = width >= 960;
+            float factor = singleRow ? Mathf.Min(scale, Mathf.Min(width / 960, 1.6f))
+                : Mathf.Min(scale, Mathf.Min(1.1f, width / 578));
+            header.transform.localScale = Vector3.one * factor;
+            if (singleRow == wide)
+                return;
+            wide = singleRow;
+            background.sizeDelta = shadow.sizeDelta = ((RectTransform)header.transform).sizeDelta =
+                singleRow ? new Vector2(934, 86) : new Vector2(552, 130);
+            ((RectTransform)back.transform).anchoredPosition = singleRow ? new Vector2(-381, 0) : new Vector2(-189, 25);
+            ((RectTransform)restart.transform).anchoredPosition = singleRow ? new Vector2(377, 0) : new Vector2(185, 25);
+            level.rectTransform.anchoredPosition = singleRow ? new Vector2(-227, 1) : new Vector2(0, 25);
+            remaining.rectTransform.anchoredPosition = singleRow ? new Vector2(-73, 1) : new Vector2(-130, -35);
+            steps.rectTransform.anchoredPosition = singleRow ? new Vector2(74, 1) : new Vector2(130, -35);
+            goal.gameObject.SetActive(singleRow);
+            goal.rectTransform.anchoredPosition = new Vector2(219, 1);
         }
 
         private void OnEnable() => Canvas.preWillRenderCanvases += FitLabels;
@@ -40,13 +104,17 @@ namespace CarMatch.UI
             // CanvasScaler thu cả bàn theo chiều cao. Dùng phần ngang còn trống
             // để chữ 24–27 đơn vị vẫn đạt khoảng 14 px trên màn hình thấp.
             const float targetScale = 0.57f;
-            const float maxHeaderScale = 1.5f; // Chừa khoảng cách tới BoardArea và mép trên.
-            float available = ((RectTransform)transform).rect.width / 600f;
+            if (lobby == null)
+                return;
+            Vector2 size = ((RectTransform)transform).rect.size;
+            float available = size.x / 600f;
             float scale = Mathf.Max(1f, Mathf.Min(targetScale / canvas.scaleFactor, available));
+            lobby.Fit(size, scale);
+            FitHeader(size.x, scale);
             if (Mathf.Approximately(scale, layoutScale))
                 return;
 
-            header.transform.localScale = Vector3.one * Mathf.Min(scale, maxHeaderScale);
+            confirmPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.8f);
             resultPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.8f);
 
             // UGUI Text raster hóa theo Canvas, không theo scale của cha.
@@ -66,16 +134,29 @@ namespace CarMatch.UI
             layoutScale = scale;
         }
 
-        internal void Bind(UnityAction onPlay, UnityAction onRestart, UnityAction onNext)
+        internal void Bind(UnityAction onPlay, UnityAction onRestart, UnityAction onNext,
+            UnityAction onBack, UnityAction onResume, UnityAction onLeave, System.Action<int> onChoose)
         {
+            EnsureControls();
+            chooseLevel = onChoose;
+            back.onClick.AddListener(onBack);
+            resume.onClick.AddListener(onResume);
+            leave.onClick.AddListener(onLeave);
+            resultLobby.onClick.AddListener(onLeave);
             play.onClick.AddListener(onPlay);
             restart.onClick.AddListener(onRestart);
             retry.onClick.AddListener(onRestart);
             next.onClick.AddListener(onNext);
         }
 
-        internal void Unbind(UnityAction onPlay, UnityAction onRestart, UnityAction onNext)
+        internal void Unbind(UnityAction onPlay, UnityAction onRestart, UnityAction onNext,
+            UnityAction onBack, UnityAction onResume, UnityAction onLeave)
         {
+            chooseLevel = null;
+            back.onClick.RemoveListener(onBack);
+            resume.onClick.RemoveListener(onResume);
+            leave.onClick.RemoveListener(onLeave);
+            resultLobby.onClick.RemoveListener(onLeave);
             play.onClick.RemoveListener(onPlay);
             restart.onClick.RemoveListener(onRestart);
             retry.onClick.RemoveListener(onRestart);
@@ -84,14 +165,39 @@ namespace CarMatch.UI
 
         internal void ShowStart()
         {
+            lobby.Root.SetActive(false);
+            confirmPanel.SetActive(false);
             header.SetActive(false);
             resultPanel.SetActive(false);
             startPanel.SetActive(true);
         }
 
+        internal void ShowLobby(IReadOnlyList<LevelDefinition> levels, LevelProgress progress)
+        {
+            header.SetActive(false);
+            confirmPanel.SetActive(false);
+            resultPanel.SetActive(false);
+            startPanel.SetActive(false);
+            lobby.Show(levels, progress);
+            FitLabels();
+        }
+
+        internal void ConfirmExit(bool show)
+        {
+            header.SetActive(!show);
+            confirmPanel.SetActive(show);
+        }
+
+        internal void LockExit() => back.interactable = false;
+        internal void ShowSteps(int count) => steps.text = $"Bước {count}";
+
         internal void ShowLevel(int number, int count)
         {
-            busyUntil = 0f;
+            lobby.Root.SetActive(false);
+            confirmPanel.SetActive(false);
+            back.interactable = true;
+            ShowSteps(0);
+            busyTime = 0f;
             startPanel.SetActive(false);
             resultPanel.SetActive(false);
             header.SetActive(true);
@@ -101,16 +207,16 @@ namespace CarMatch.UI
         internal void ShowBusy()
         {
             level.text = "Đang bận";
-            busyUntil = Time.unscaledTime + .55f;
+            busyTime = .55f;
         }
 
         private void Update()
         {
-            if (busyUntil > 0f && Time.unscaledTime >= busyUntil)
-            {
-                busyUntil = 0f;
+            if (busyTime <= 0f || !header.activeSelf)
+                return;
+            busyTime -= Time.unscaledDeltaTime;
+            if (busyTime <= 0f)
                 level.text = levelLabel;
-            }
         }
 
         internal void ShowRemaining(int count) => remaining.text = $"Còn {count} xe";
@@ -118,15 +224,17 @@ namespace CarMatch.UI
         internal void ShowLoadError(string reason)
         {
             string detail = reason.Length <= 90 ? reason : reason.Substring(0, 87) + "...";
-            ShowResult("Không thể tải màn", detail, false, "Thử lại");
+            ShowResult("Không thể tải màn", detail, false, "Thử lại", false);
         }
 
-        internal void ShowWin(int number, int count)
+        internal void ShowWin(int number, int count, int stars, int best, int stepsBest, string warning)
         {
-            if (number == count)
-                ShowResult("Hoàn thành!", $"Bạn đã vượt qua cả {count} màn.", false, "Chơi lại");
-            else
-                ShowResult($"Qua màn {number}!", "Bạn đã dọn hết xe.", true, "Chơi lại");
+            string detail = stars == 0 ? "Không ghi kỷ lục" : $"{stars} sao";
+            if (best > 0)
+                detail += $"   Kỷ lục {best} sao, {stepsBest} bước";
+            if (!string.IsNullOrEmpty(warning))
+                detail += "\n" + warning;
+            ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", detail, number < count, "Chơi lại");
         }
 
         internal void ShowLoss(LoseReason reason)
@@ -140,15 +248,18 @@ namespace CarMatch.UI
             ShowResult("Thua rồi!", detail, false, "Chơi lại");
         }
 
-        private void ShowResult(string heading, string detail, bool canAdvance, string action)
+        private void ShowResult(string heading, string detail, bool canAdvance, string action, bool canLeave = true)
         {
+            lobby.Root.SetActive(false);
+            confirmPanel.SetActive(false);
+            resultLobby.gameObject.SetActive(canLeave);
             startPanel.SetActive(false);
             title.text = heading;
             message.text = detail;
             header.SetActive(false);
             retryLabel.text = action;
             next.gameObject.SetActive(canAdvance);
-            ((RectTransform)retry.transform).anchoredPosition = new Vector2(canAdvance ? -112f : 0f, -78f);
+            ((RectTransform)retry.transform).anchoredPosition = new Vector2(canAdvance ? -112f : 0f, canLeave ? -41f : -82f);
             resultPanel.SetActive(true);
         }
     }

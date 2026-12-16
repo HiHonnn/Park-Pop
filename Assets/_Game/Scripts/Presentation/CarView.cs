@@ -18,6 +18,7 @@ namespace CarMatch.Presentation
         private const float ParkScale = .82f;
         private bool shaking;
         private bool waiting;
+        private float waitingTime;
         private MaterialPropertyBlock pulse;
         internal int Id { get; private set; }
 
@@ -61,7 +62,7 @@ namespace CarMatch.Presentation
             onPressed?.Invoke(Id);
         }
 
-        internal IEnumerator Shake()
+        internal IEnumerator Shake(Func<bool> paused)
         {
             if (shaking)
                 yield break;
@@ -74,6 +75,8 @@ namespace CarMatch.Presentation
                 float offset = 0.09f * (1f - t) * Mathf.Sin(4f * Mathf.PI * t);
                 visualRoot.localPosition = start + Vector3.right * offset;
                 yield return null;
+                while (paused())
+                    yield return null;
             }
             visualRoot.localPosition = start;
             shaking = false;
@@ -86,10 +89,12 @@ namespace CarMatch.Presentation
             waiting = value;
             if (!value)
             {
+                waitingTime = 0;
                 body.SetPropertyBlock(null);
                 return;
             }
-            Tint(.3f + .18f * Mathf.Sin(Time.time * 8f));
+            waitingTime += Time.deltaTime;
+            Tint(.3f + .18f * Mathf.Sin(waitingTime * 8f));
         }
 
         internal bool Advance(Cell destination, float distance)
