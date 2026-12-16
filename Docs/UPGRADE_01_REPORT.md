@@ -45,3 +45,11 @@ Commit QA `2d03afb` sửa hai tệp Play Mode, đồng bộ thời điểm gửi
 | K11 | PASS | EditMode 223/223 và Play Mode 21/21. Tên của 173 + 6 ca RC đều còn, thêm 50 + 15. Không bỏ qua ca nào. |
 
 Xem `CarMatch-QA/Builds/Upgrade01/Q2-6ae18a3/` gồm QA-Q2-verify.md, EditMode.xml, PlayMode.xml, K11.txt, Routes.csv, Trace.csv, K10-L5.csv và Images. Mô phỏng dùng chuột và cảm ứng ảo, camera RenderTexture và bước hoạt ảnh cố định. Số khung trên không đo tốc độ thực của thiết bị. Một số log thử Presentation có ngoại lệ UnityEditor.Search.SearchDatabase. Không gặp ngoại lệ đó trong hai lượt nghiệm thu Q2.
+
+## Web · lần 1, chưa đạt
+
+Release dùng git archive tại SHA `6ae18a3`. Cơ chế duyệt tự động từ chối chuyển nhánh checkout Release do nguy cơ ảnh hưởng R03. Giữ nguyên nhánh codex/release-r03 và tách riêng nguồn chạy trong `CarMatch-Release/Builds/Upgrade01/6ae18a310d1c154627cb9cb441e685b71dcc637a/`. Mã SHA-256 của source.tar ở QA và Release cùng là `18D86B2D5347F6F62F553B8842F6D45AA3C0D84CE90BEB98DB6E3BBC1086173A`.
+
+- Một lần BuildPlayer, 0 lỗi và 0 cảnh báo theo BuildReport. Chỉ có Gameplay, 5 JSON khớp, đủ xe, font, StartHero, PlayButton. Không có assembly Editor hay test. ZIP 15.515.475 byte, tăng 3,82% so với RC. SHA-256 `02EFA497B3E01C9CE0A1E760D4E6C474FBD2917C5693E0CBAC54C5BC0B499D9B`. Coordinator đối chiếu 5/5 tệp ZIP, Web và HTTP tại cổng 8393.
+- **FAIL khi đổi tab với chuột đang giữ.** Trên Chrome, nhấn vùng trống (8,8), đổi tab, quay lại, giữ và kéo qua xe 0. Chrome-trace/events.ndjson ghi pointerdown ở 10.317 ms rồi pointermove ở 12.224 ms với buttons=1, không có lần nhấn mới. Chrome-trace/before-release.png cho thấy chỉ còn 5 xe trước pointerup. Lặp lại ở Chrome-full. Người chơi có thể mất một lượt do thao tác ngoài ý muốn.
+- Đây là lỗi cần thay đổi nội dung bản build theo mục 4.1 và 7 của đề bài. Thử lại trên gói cũ không thể đưa thay đổi input vào Web. Bản sửa phải qua kiểm tra riêng và chạy lại Q2 trước khi cấp lượt build mới.
