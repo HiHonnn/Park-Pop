@@ -87,3 +87,20 @@ Xem [hướng dẫn thao tác](SOLVER_GUIDE.md). Mã chạy tại 7e3c8f1 ghép 
 - Tại `Solver/RVerify/Run-f5e1ed48`, 00 so độc lập Solve-1.csv và Events-1 đến Events-6. Cả 87 lần nhận và 87 lần đỗ cùng thứ tự với lời giải. Ở màn 06, xe 8 chờ 1,175713 giây, xe 10 chờ 1,329999 giây. Xem Waits.csv. Hai fixture 07 cùng thắng theo thứ tự 7, 42, 81. Ở On, xe 81 chờ 0,472928 giây. Off không có lượt chờ. Thứ tự Solver khác chuỗi thử QA và cả hai đều hợp lệ.
 - Với đồng hồ mô phỏng, Pause ở 1× giữ xe đứng yên và xe ngang tại 30% hành trình trong bốn khung ở 7,42 giây. Next Step hoàn tất bước 2 rồi dừng ở 8,98 giây. 0,5× và 2× cũng dừng đúng bước. Kiểm riêng khởi động lại, Stop và tải lại mã trong lúc chờ. 14 cặp tệp trước và sau có hash tương ứng trùng nhau, kho RAM ghi nhận 0 lần đọc và 0 lần ghi. Xem trace.txt, Profiles.csv, Dashboard.png, ReplayWindow.png, Waiting06.png và Storage.png.
 - [Thư viện ảnh cục bộ](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Gallery.html) trỏ đến ảnh gốc ở từng thư mục bằng chứng. Nếu di chuyển thư mục, có thể mở từng ảnh theo đường dẫn trong báo cáo.
+
+## Nghiệm thu Editor trước Web
+
+Trên Unity 6000.3.10f1, QA chạy từng bộ với `-batchmode -runTests -testPlatform EditMode` rồi `PlayMode`. Bản thử là `cd8e22c10653f4b914505b9b2e8bd48e92a61ca6`. 00 đã so độc lập 395 tệp Assets, Packages và ProjectSettings với nguồn Web `030010f42d5a6d8036e0461f804fa3229bd6d51a`. Cùng cây Git, 195 GUID duy nhất, giữ năm JSON 01–05. Hai thay đổi tự sinh của Unity chỉ ở bản thử. Dùng `QA/Q-010c072/Final/Candidate.txt` và `CandidateVerified.csv` cho lần cuối. Head.txt trong cùng thư mục ghi lần chuẩn bị trước.
+
+| Bộ kiểm | Kết quả cuối | Đối chiếu Upgrade 02 |
+|---|---|---|
+| EditMode | 425/425 | 290 mục tiêu cũ, thêm 135. Tám chuỗi giữ nguyên và thêm tham số. Ba tên đổi theo danh mục sáu màn và bản nháp. |
+| Play Mode | 49/49 | 34 mục tiêu cũ, thêm 15. U17 dùng màn 7 thử thay cho màn 6 đã thành màn thật. |
+| P04 | 87 lệnh thắng và 37 lệnh thua | Thử cả hai nhánh màn 6 và giữ kiểm tra deadlock. |
+| T04, T16, T17 | Chốt 18,917684 giây ở 30 Hz, 60 Hz và khung dài, chênh 0 µs | So với cùng dấu thời gian đầu vào. |
+
+Cả hai XML ở `QA/Q-010c072/Final/Run` không có ca bỏ qua. Lần đầu 9b81a57 đạt 46/49 Play Mode. Kiểm chuyển động cần lấy vị trí ngay sau khi nhận lệnh rồi đối chiếu lát kế. Nhãn mở khóa chuyển từ Chơi sang thời gian 3 sao. Lần hai b95c7f7 đạt 48/49. Với thứ tự 0,1,2,3, xe 3 phải đợi tại (4,3) trước ô chung (4,2). Đổi thứ tự 0,1,3,2 cho ba đầu xe cùng đến vạch. Đã tách hai trường hợp và kiểm cả hai. Chi tiết ở [ma trận QA](QA_REPORT.md) và `QA/Q-010c072/Paths/Mono.log`.
+
+**Hiệu năng trong Editor.** Probe riêng ghi 2.880 khoảng khung ở bốn cỡ với camera render vào texture. Xem `QA/Q-010c072/Final/G10/Comparison.csv`. Với màn 05 tĩnh, trung vị 2,664–3,223 ms và p95 3,572–4,734 ms. Cấp phát trung vị của cả phép đo tăng 8.626 → 9.578 byte mỗi khung. Màn 06 khi chờ và nhả hàng có p95 3,529–4,558 ms. Không khoảng nào vượt 16,67 ms. Chưa tách phần cấp phát riêng của game khỏi chi phí đo trong Editor.
+
+**Clip giao thông.** Mở `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Lane-06.apng` trong trình duyệt. 139 ảnh Unity từ 4,80 đến 11,70 giây, cách nhau 50 ms mô phỏng. 00 kiểm dữ liệu nén của từng khung trùng với ảnh gốc trong `Final/G10/Images`. Xem positions.csv cùng thư mục. Lệnh 2 đã giữ làn lúc 6,80 giây. Khi đường đóng lúc 7 giây, xe đang trong làn tiếp tục đi. Lúc 7,35 giây thấy xe ngang và các lệnh 5–7 được nhận trong lúc đóng. Lúc 8,75 giây đã thấy lệnh 3 vào làn. Mốc trong ảnh có độ phân giải 50 ms.
