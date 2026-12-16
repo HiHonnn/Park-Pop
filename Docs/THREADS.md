@@ -1,5 +1,7 @@
 # Phân công và prompt bàn giao
 
+> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · Chỉ dùng phân công tại mục 2 và 6 của đề bài. Tích hợp duy nhất vào upgrade/01-integration. Các prompt cũ và quyền Overnight đã hết hiệu lực. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+
 ## Cách bắt đầu
 
 Checkout chính dùng `develop` để phát triển, tích hợp các task đã duyệt và kiểm thử Unity. Chỉ tích hợp `develop` vào `main` khi hoàn tất toàn bộ bản nộp và được chủ dự án duyệt.

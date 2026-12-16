@@ -1,5 +1,7 @@
 # Thiết kế game — Car Match Prototype
 
+> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · R07 và dòng trình tự bên dưới mô tả MVP. Đợt này vào Start trước màn 1. Chấp nhận liên tiếp theo state dự kiến, giữ chỗ ngay trong bãi 3D. Ghép và trình diễn theo thứ tự đã chốt, cho phép nhiều xe di chuyển theo mục 4 của đề bài. R01–R06, R08–R09 không đổi. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+
 ## Phạm vi và căn cứ
 Chủ dự án xác nhận: xe bị chặn lắc nhẹ; xe đi được theo bốn hướng nếu có đường trống; khay 7 ô đầy mà không tạo bộ ba thì thua; Garage chỉ làm sau khi có 5 màn ổn định; hình ảnh 2.5D. Phân tích video trước đó cho thấy tự ghép bộ ba, tự nhóm màu và xe thứ 7 tạo bộ ba thì không thua do đầy khay. Đây là luật thống nhất cho prototype, không khẳng định giống hoàn toàn cách game gốc triển khai nội bộ.
 

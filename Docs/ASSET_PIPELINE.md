@@ -1,5 +1,7 @@
 # Quy trình Codex tự tạo asset
 
+> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · Cho phép hình nguyên bản tạo bằng AI ở ngoài Assets trước khi import Sprite. Giữ GUID, pivot, Body và material. Bảy vạch đỗ trong world thay UI HolderSlotVisual. Không tải tài nguyên ngoài. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+
 ## Phương án chính
 Codex viết C# Editor Tool để tạo tài nguyên thực sự trong Unity: mesh `.asset` hoặc primitive ghép, material `.mat`, visual prefab `.prefab`, texture/sprite PNG nếu cần. Không yêu cầu AI tạo ảnh trực tiếp, không phụ thuộc Text-to-3D, Blender, API trả phí hoặc model tải ngoài. Với hình ảnh 2D đơn giản, tạo PNG bằng Texture2D/EncodeToPNG hoặc code vẽ hình; import sprite bằng Editor. Tạo hình phức tạp bằng công cụ chuyên biệt chỉ khi chủ dự án duyệt và công cụ thực sự có sẵn. Không tuyên bố Codex đã tạo/render asset trước khi chạy công cụ và xem kết quả.
 

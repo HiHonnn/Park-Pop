@@ -1,5 +1,7 @@
 # Kế hoạch kiểm chứng
 
+> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · K01–K11 là điều kiện bắt buộc trước Web. P01 kiểm tra chống lặp, nhận nhiều xe hợp lệ và phân xử đường. P05 đo bảy anchor thay vì pixel UI. Test bắt đầu bằng Chơi. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+
 Các ca dưới đây bắt đầu ở trạng thái NOT RUN. Build rỗng F02 chỉ kiểm chứng hạ tầng. QA ghi bằng chứng, môi trường và build/commit vào `Docs/QA_REPORT.md`. Tách fixture khỏi màn phát hành. Ghi tiền tố theo ngữ cảnh khi trùng mã, ví dụ luật R01, task R01 và test R01.
 
 Core phụ trách U01–U17 và U23–U26. Solver phụ trách U18–U22. QA kiểm tra tích hợp và tổng hợp P/W, phối hợp Art và Presentation cho nhóm A, Release cho test clone. Trước V03 và L02, QA chỉ chuẩn bị biểu mẫu.

@@ -1,5 +1,7 @@
 # Định hướng hình ảnh — Casual 2.5D Toy Cars
 
+> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · Áp dụng mục 5 của đề bài cho Start, mẫu xe vát cạnh, nền sân, làn đường và bãi 3D. Bỏ khay màu Canvas trong bản nâng cấp. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+
 ## Mục tiêu
 Tạo phong cách riêng bằng Codex, không sử dụng model tải ngoài. Xe đồ chơi nhỏ, thân bo góc, màu sáng, kính xanh nhạt, bánh tối, đèn đơn giản. Không sao chép hình dáng/biểu cảm nhận diện riêng của game gốc. Ưu tiên đọc được puzzle và chạy Web ổn định hơn chi tiết model.
 

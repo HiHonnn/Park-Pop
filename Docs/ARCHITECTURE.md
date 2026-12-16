@@ -1,5 +1,7 @@
 # Kiến trúc kỹ thuật
 
+> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · GameController quản lý phiên, thứ tự lệnh, state dự kiến và phiên bản đã trình diễn. Presentation điều phối quyền chiếm ô, đường đi và đích. Domain cung cấp ParkingLayout và đường hiển thị, giữ nguyên luật. Bãi đỗ 3D thay HolderView Canvas. Mục Đồng thời bên dưới là lịch sử MVP. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+
 ## Các module
 - Domain: LevelDefinition, Cell, CarDefinition, PuzzleState, PuzzleRules, Pathfinder, HolderRules, MoveResolver, MoveResult. C# thuần, xác định (deterministic), không phụ thuộc UnityEngine. BFS kiểm tra đường đi; resolver là nguồn luật duy nhất.
 - Data: JSON DTO có thể serialize, LevelRepository, LevelValidator; chuyển DTO thành domain definition. Unity TextAsset trong Resources/Levels. Sắp xếp theo order tường minh; từ chối trùng order/ID. Không truy cập hệ thống file tại runtime.

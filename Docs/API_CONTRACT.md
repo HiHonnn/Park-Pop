@@ -1,4 +1,24 @@
-# API Contract v1.0 · Car Match
+# API Contract v1.1 · Car Match
+
+## 0. Hợp đồng UPGRADE 01 · v1.1
+
+Trong đợt [UPGRADE 01](CARMATCH_UPGRADE_01.md), phần này thay thế quy ước khóa input suốt Resolving, tự vào màn và khay Canvas ở mục 4 của MVP. Các phần dữ liệu, luật chuyển trạng thái, ưu tiên kết quả, ID, API cũ và Solver giữ nguyên.
+
+### Bố trí và đường đi · Core
+
+- Kiểu công khai thuần C# trong CarMatch.Domain. `new ParkingLayout(int width, int height)` nhận kích thước puzzle gốc. Thuộc tính int `Width`, `Height` là toàn bộ sân đã bù kể cả hai hàng mới. `OffsetX` là số cột bù trái. `Cell ToDisplay(Cell logical)` cộng (OffsetX, 2). `Cell Slot(int index)` lấy chỉ số 0–6, trả tâm đỗ ở y=0. Làn y=1. Preview Editor, runtime và test dùng chung kiểu này. Chỉ puzzle gốc được ghi JSON.
+- `Pathfinder.FindParkingPath(LevelDefinition level, PuzzleState state, int carId, int slotIndex)` trả `PathResult`. Đầu vào là trạng thái **trước** nước đi. Đường thành công gồm các Cell **hiển thị** từ xe qua puzzle tới làn và kết thúc tại Slot. Hàm phục vụ hình ảnh, không thay thế FindExitPath, GetLegalMoves hoặc TryApplyMove. Giữ BFS và điều kiện hợp lệ cũ. Chỉ dùng đoạn liên tục trống từ đầu trên biên dưới nối với exit. Tối thiểu tổng chiều dài đến slot, phá hòa theo thứ tự BFS v1. Trường hợp cửa không thể nối tới làn phải báo rõ, không tự mở đường. Khi đang chạy đổi đích từ waypoint an toàn, không sửa trạng thái cũ.
+- W lẻ nhỏ nhất ≥ max(7, width), H puzzle lẻ nhỏ nhất ≥ height. Cột bù lẻ dư đặt bên phải, hàng bù đặt trên. Sân cuối cao H + 2. W/H lẻ là quy ước tạo màn mới trong Editor. Không thay validator v1 hoặc từ chối fixture cũ.
+
+### Lệnh, hiển thị và test · Presentation và QA
+
+- Một Gameplay scene. OnEnable ở Start, chặn thao tác dưới màn phủ cho tới khi nhấn Chơi và thả. Giữ luồng LoadError. Mỗi lần Restart, Retry, Next hoặc unload tăng phiên trước khi hủy toàn bộ hiệu ứng và hàng đợi. Giữ GameController và các điểm vào Restart, Next, LoadLevels cho kiểm thử.
+- Giới hạn một lần nhấn mới mỗi frame, 120 ms giữa lệnh hợp lệ và tối đa bảy lệnh chưa trình diễn. Click bị chặn chỉ lắc, không giữ chỗ. Không tự nhận lại click bị loại. State dự kiến bước đúng một lần qua MoveResolver cho mỗi lệnh. Lưu seq, phiên, ID, đường, HolderAfterInsert, MatchedCarIds và ResultingState. HUD đọc RemainingCarIds của state dự kiến.
+- Chốt nhóm ở lệnh ghép hoặc kết thúc. Trong nhóm hiện hành, vị trí theo thứ tự ID trước ghép. Đổi mọi đích bị ảnh hưởng ngay, kể cả xe đang chạy hoặc đã đỗ. Nhóm sau dùng state sau ghép và chờ bên ngoài bãi cho tới khi dồn xong. Nhận lệnh khi các xe trước đang chạy nếu còn hợp lệ. Hai xe độc lập cùng tiến, giữ ô và cạnh tới khi đã rời, không vượt tại đoạn hẹp, vào bãi theo seq. Dịch phải giải phóng từ phải sang trái, dồn theo chiều ngược hoặc thành khối. Không teleport.
+- Logic kết thúc thì chặn ngay. UI kết quả đợi trình diễn đúng thứ tự, đủ ba xe tại bãi mới xóa đồng thời rồi dồn trái. Hủy callback cũ theo phiên. Chỉ đổi phép chiếu khi resize. Dùng quan sát chỉ đọc nội bộ hoặc reflection trong test, không đưa fixture, phím tắt test hoặc assembly Editor vào runtime. 03 ghi lại tên điểm quan sát thực tế cho 06 khi bàn giao P/F.
+- Bảy anchor thật, xe dùng CarVisual/Body, tắt chọn xe đã nhận. 07 giữ pivot, hướng +Z, chân trên XZ và năm shared material cũ. 03 sở hữu scene, collider, UGUI và vạch đỗ dạng mesh. 07 cung cấp Sprite `Art/Generated/Sprites/StartHero.png` 1024×512 RGBA nền trong và `PlayButton.png` 512×160 RGBA viền 40/32, không chữ. 03 gắn trong V, dùng hình tạm ở M. Không sử dụng HolderSlotVisual UI cũ cho bãi. Xem mục 3–5 và K01–K11 của đề bài cho chi tiết.
+
+## Đặc tả nền v1.0
 
 Mốc giao việc F01. Đây là đặc tả để các thread triển khai. Mọi thay đổi luật, chữ ký công khai, schema hoặc prefab cần chủ dự án duyệt và cập nhật tài liệu trước khi tích hợp. Mỗi task chỉ tạo phần API được giao.
 
