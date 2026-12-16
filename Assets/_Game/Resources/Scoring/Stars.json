@@ -1,10 +1,13 @@
 {
-  "version": 1,
+  "version": 2,
+  "defaultThreeStarCs": 3000,
+  "defaultTwoStarCs": 5000,
   "levels": [
-    {"id": "level_01", "a": 0, "b": 1},
-    {"id": "level_02", "a": 0, "b": 1},
-    {"id": "level_03", "a": 0, "b": 2},
-    {"id": "level_04", "a": 1, "b": 3},
-    {"id": "level_05", "a": 2, "b": 4}
+    {"levelId": "level_01", "threeStarCs": 800, "twoStarCs": 1400},
+    {"levelId": "level_02", "threeStarCs": 1200, "twoStarCs": 2000},
+    {"levelId": "level_03", "threeStarCs": 1600, "twoStarCs": 2600},
+    {"levelId": "level_04", "threeStarCs": 2300, "twoStarCs": 3600},
+    {"levelId": "level_05", "threeStarCs": 3200, "twoStarCs": 4800},
+    {"levelId": "level_06", "threeStarCs": 2800, "twoStarCs": 4200}
   ]
 }

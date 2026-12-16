@@ -1,10 +1,96 @@
-# Kết quả thiết kế, replay và chấm sao năm màn
+# Kết quả thiết kế, replay và chấm sao sáu màn
 
-## U2-L · Ngưỡng sao theo ID · 16/12/2026
+## U3-L · Nhường đường và sao theo thời gian · 16/12/2026
 
-**Với luật hiện hành, mọi lần thắng đều đạt 3 sao.** Gọi N là số xe ban đầu, S là số lệnh chọn xe hợp lệ được nhận trong riêng lần chơi này và M là số lệnh tối thiểu để thắng. Sau k lệnh còn N − k xe trên sân. Mỗi lệnh lấy đúng một xe, không sinh thêm xe. Muốn thắng phải dọn hết cả sân lẫn bãi. Replay thắng chứng minh mỗi màn dưới đây có lời giải, do đó **S = M = N**. Đỉnh bãi, thời gian, xe bị chặn và các lần chơi trước không tham gia tính điểm.
+**PROVISIONAL · 0 lượt thắng của người chơi ở từng màn 01–06.** Số liệu dưới đây đến từ cấu hình và replay logic trên Core U3-C tại `67c5f8710768a2f4074771d34225af9a38f1347d`. Chưa đo thời gian chơi, số đợt gặp hoặc thời gian chờ. Các mục từ U2-L trở xuống lưu kết quả của các phiên bản trước.
 
-[Stars.json](../Assets/_Game/Resources/Scoring/Stars.json) dùng `version = 1` theo [API v1.2](API_CONTRACT.md) và [mục II.D2](CARMATCH_UPGRADE_02.md). Tra theo `id` của màn, độc lập với `order`. Hai số nguyên `a` và `b` là mức dư so với M, thỏa `0 ≤ a < b`. Với lần thắng, `S − M` từ 0 đến a được 3 sao, trên a đến b được 2 sao, trên b được 1 sao. Thua hoặc bỏ lượt nhận 0 sao. Nếu thắng mà S khác N, cần báo lỗi đếm và không ghi kỷ lục.
+### Thời gian và giao thông
+
+[Stars.json](../Assets/_Game/Resources/Scoring/Stars.json) v2 tra đúng `levelId` theo [API v1.3](API_CONTRACT.md) và [§3.4](CARMATCH_UPGRADE_03.md). Mỗi ngưỡng tính bằng phần trăm giây (cs), gồm cả giá trị biên. Khi thắng, lấy mức cao nhất thỏa điều kiện, trên T2 được 1 sao. Đang chơi hoặc thua được 0 sao.
+
+| ID | Xe | T3 (cs) | T2 (cs) | T3 / T2 (giây) | Giao thông |
+|---|---:|---:|---:|---:|---|
+| `level_01` | 6 | 800 | 1400 | 8 / 14 | Tắt |
+| `level_02` | 9 | 1200 | 2000 | 12 / 20 | Tắt |
+| `level_03` | 12 | 1600 | 2600 | 16 / 26 | Tắt |
+| `level_04` | 18 | 2300 | 3600 | 23 / 36 | Tắt |
+| `level_05` | 24 | 3200 | 4800 | 32 / 48 | Tắt |
+| `level_06` | 18 | 2800 | 4200 | 28 / 42 | Bật |
+
+Mỗi ID có dòng riêng. ID hợp lệ mới chưa có dòng dùng mặc định 3000 / 5000 cs và tắt giao thông. Với 06, các mốc thắng giả lập 28,00 / 28,01 / 42,00 / 42,01 giây lần lượt được 3 / 2 / 2 / 1 sao.
+
+[Traffic.json](../Assets/_Game/Resources/Scoring/Traffic.json) v1 chỉ có `level_06`, xe `Compact` đi `LeftToRight`. Lịch sau tính từ lệnh hợp lệ đầu tiên theo §4.2, chưa đo trong game.
+
+| Trường | ms | Hành vi dự kiến |
+|---|---:|---|
+| `firstWarningMs` | 5000 | Bắt đầu báo ở giây 5. |
+| `warningMs` | 2000 | Vẫn cho qua khi cảnh báo. Chạm vạch đúng giây 7 phải đợi, xe đã vào được đi nốt. |
+| `crossingMs` | 1400 | Xe ngang chỉ vào khi làn trống. Người chơi vẫn có thể chọn xe hợp lệ lúc chờ. |
+| `openAfterCrossingMs` | 6000 | Mở lại khi đuôi xe ngang ra hết. Từ lúc này tính 6 giây đến lần báo tiếp. |
+
+Nếu làn trống ở giây 7 thì mở lại ở 8,4 và báo tiếp ở 14,4. Nếu làn trống lúc 7,3 thì hai mốc thành 8,7 và 14,7. Đồng hồ chạy đến khi xe thắng cuối cùng tới ô, không cộng phạt cố định theo số đợt.
+
+### Màn 06 · Bố cục và lựa chọn
+
+[level_06.json](../Assets/_Game/Resources/Levels/level_06.json) theo schema v1, order 6, bãi 7 ô. Sân logic 9×9 có 81 ô gồm 26 tường, 18 xe, 3 cửa và 34 ô trống khác. Hai hàng dưới cùng thông suốt. Ba cửa ở `(1,0) (4,0) (7,0)`. Khi hiển thị 9×11, sân dịch lên 2 hàng, đường ngang ở y = 1 và bảy ô đỗ ở y = 0.
+
+Theo §4.1, đổi cột và hàng đếm từ 1 ở góc trái trên thành `x = cột − 1`, `y = 9 − hàng`. Mỗi ô xe ghi ID và màu theo ký hiệu A = Red (6), B = Blue (6), C = Green (3), D = Yellow (3).
+
+| Hàng bản phác | y | x = 1 | x = 4 | x = 7 | x có tường |
+|---|---:|---|---|---|---|
+| 1 | 8 | 15A | 16A | 17B | — |
+| 2 | 7 | 12A | 13B | 14B | 2, 3, 5, 6 |
+| 3 | 6 | 9B | 10C | 11D | 2, 3, 5, 6 |
+| 4 | 5 | — | — | — | — |
+| 5 | 4 | 6C | 7D | 8A | 0, 2, 3, 5, 6, 8 |
+| 6 | 3 | 3D | 4A | 5B | 0, 2, 3, 5, 6, 8 |
+| 7 | 2 | 0A | 1B | 2C | 0, 2, 3, 5, 6, 8 |
+| 8–9 | 1–0 | — | — | — | — |
+
+Ban đầu đi được 3 xe `0 1 2`, còn 15 xe bị chặn. Giữ ba lối đều để người mới dễ đọc đường khi học tín hiệu, giảm 6 xe so với 05. Đi lặp trái → giữa → phải hai hàng rồi chọn tiếp bên trái sẽ thua. Cần nhìn cặp đỏ và đổi thứ tự. Sau khi lấy xe 8, hàng ngang y = 5 thông ra cửa phải, số lựa chọn tăng từ 3 lên 9 (`6 7 9 10 11 12 14 15 17`). Cả hai chuỗi có đường thẳng tới cửa logic ở mỗi lượt, dài 2–8 bước trên chuỗi thắng. Đường đến ô đỗ còn phụ thuộc vị trí chèn.
+
+### Hai nhánh đã replay bằng Core
+
+- **Thắng** với `0 1 2 3 4 5 8 6 7 9 10 11 12 13 14 15 16 17`. Đỉnh sau ghép 6/7, kết thúc sân và bãi đều rỗng.
+- **Thua** với `0 1 2 3 4 5 6`. Đỉnh sau ghép 7/7, còn 11 xe trên sân. Xe 6 chỉ tạo cặp xanh lá, bãi đầy với phân bố 2A, 2B, 2C, 1D.
+
+Sau lượt 6, cả `6 7 8` đều đi được. Thử hai lệnh trên cùng trạng thái gốc không làm đổi trạng thái đó. Lượt 7A chèn đủ 7 ô rồi ghép ba xe đỏ trước khi xét đầy, còn 4 ô đã dùng. Lượt 7B kết thúc do `HolderFull`, lệnh tiếp trả `GameOver`. Các lượt 8–18 nối từ 7A. Ô chèn đếm từ 1 bên trái, các dãy ID ghi theo thứ tự trong bãi.
+
+| Lượt | Xe | Ô chèn | ID sau chèn | ID ghép | ID sau ghép | Ô dùng | Xe trên sân | Kết quả |
+|---|---:|---:|---|---|---|---:|---:|---|
+| 1 | 0 | 1 | `0` | — | `0` | 1 | 17 | Playing |
+| 2 | 1 | 2 | `0 1` | — | `0 1` | 2 | 16 | Playing |
+| 3 | 2 | 3 | `0 1 2` | — | `0 1 2` | 3 | 15 | Playing |
+| 4 | 3 | 4 | `0 1 2 3` | — | `0 1 2 3` | 4 | 14 | Playing |
+| 5 | 4 | 2 | `0 4 1 2 3` | — | `0 4 1 2 3` | 5 | 13 | Playing |
+| 6 | 5 | 4 | `0 4 1 5 2 3` | — | `0 4 1 5 2 3` | 6 | 12 | Playing |
+| 7A | 8 | 3 | `0 4 8 1 5 2 3` | `0 4 8` | `1 5 2 3` | 4 | 11 | Playing |
+| 7B | 6 | 6 | `0 4 1 5 2 6 3` | — | `0 4 1 5 2 6 3` | 7 | 11 | Lose / HolderFull |
+| 8 | 6 | 4 | `1 5 2 6 3` | — | `1 5 2 6 3` | 5 | 10 | Playing |
+| 9 | 7 | 6 | `1 5 2 6 3 7` | — | `1 5 2 6 3 7` | 6 | 9 | Playing |
+| 10 | 9 | 3 | `1 5 9 2 6 3 7` | `1 5 9` | `2 6 3 7` | 4 | 8 | Playing |
+| 11 | 10 | 3 | `2 6 10 3 7` | `2 6 10` | `3 7` | 2 | 7 | Playing |
+| 12 | 11 | 3 | `3 7 11` | `3 7 11` | ∅ | 0 | 6 | Playing |
+| 13 | 12 | 1 | `12` | — | `12` | 1 | 5 | Playing |
+| 14 | 13 | 2 | `12 13` | — | `12 13` | 2 | 4 | Playing |
+| 15 | 14 | 3 | `12 13 14` | — | `12 13 14` | 3 | 3 | Playing |
+| 16 | 15 | 2 | `12 15 13 14` | — | `12 15 13 14` | 4 | 2 | Playing |
+| 17 | 16 | 3 | `12 15 16 13 14` | `12 15 16` | `13 14` | 2 | 1 | Playing |
+| 18 | 17 | 3 | `13 14 17` | `13 14 17` | ∅ | 0 | 0 | Win |
+
+### Kiểm chứng U3-L và bàn giao
+
+- Chạy `pwsh -NoProfile -File ../U3-L/Verify.ps1` từ clone `Builds/Upgrade03/Source` của Level Design. Mono 6.13 và Roslyn đi kèm Unity 6000.3.10f1 biên dịch Domain, Data và chương trình kiểm riêng. Có cảnh báo CS1701 giữa Newtonsoft.Json và tham chiếu netstandard 2.0/2.1.
+- `LevelRepository.LoadFromJson` nạp 6/6 tệp theo đầu vào đảo thứ tự. Đúng ID, order, số xe và sức chứa. Năm JSON 01–05 khớp cả Git blob và từng byte checkout của SHA gốc theo bộ lọc Git của clone. Giữ nguyên `Stars.json.meta`. Ba GUID của màn 06, Stars và Traffic đều duy nhất trong Assets.
+- `LevelRulesCatalog.Parse` và `For` đọc đúng sáu dòng và lịch. ID mới chỉ thử trong bộ nhớ. Từ chối đúng 9 cấu hình thiếu hoặc sai. `TimeStarPolicy` đạt 24 ca biên thắng, 12 ca chưa thắng hoặc thua và 2 ca làm tròn.
+- Mỗi chuỗi bắt đầu bằng `PuzzleRules.CreateInitialState`. `MoveResolver.TryApplyMove` và `Pathfinder` xác nhận 8 chuỗi cũ từ `ParkingReplayTests` (99 lượt) và 2 chuỗi 06 (25 lượt). Tổng 124 lượt, trong đó 87 lượt thuộc 6 chuỗi thắng. Trên 06, 1.932 lần đối chiếu từng xe còn lại với từng ô đỗ trước mỗi lượt đều khớp khả năng đi và đích đến.
+- Bằng chứng cục bộ cho 05 và 06 nằm trong `Builds/Upgrade03/U3-L/`, gồm `Routes.txt`, `Replay.csv`, `Hashes.csv`, `checks.log` và `compile.log`. Đây là replay chuỗi chọn tay, chưa chạy DFS, Unity, hoạt ảnh hoặc Web. Chờ 05 kiểm độc lập và 06 kiểm tích hợp. U3-B cần đo lượt chơi thật, tách lượt cố tình chờ, kiểm khả năng thấy cảnh báo và đạt 3 sao sau một lần chờ.
+
+## Lịch sử U2-L · Ngưỡng sao theo ID · 16/12/2026
+
+**Với cách chấm theo bước của UPGRADE 02, mọi lần thắng đều đạt 3 sao.** Gọi N là số xe ban đầu, S là số lệnh chọn xe hợp lệ được nhận trong riêng lần chơi này và M là số lệnh tối thiểu để thắng. Sau k lệnh còn N − k xe trên sân. Mỗi lệnh lấy đúng một xe, không sinh thêm xe. Muốn thắng phải dọn hết cả sân lẫn bãi. Replay thắng chứng minh mỗi màn dưới đây có lời giải, do đó **S = M = N**. Đỉnh bãi, thời gian, xe bị chặn và các lần chơi trước không tham gia tính điểm.
+
+Ở U2-L, `Stars.json` dùng `version = 1` theo [API v1.2](API_CONTRACT.md) và [mục II.D2](CARMATCH_UPGRADE_02.md). Tra theo `id` của màn, độc lập với `order`. Hai số nguyên `a` và `b` là mức dư so với M, thỏa `0 ≤ a < b`. Với lần thắng, `S − M` từ 0 đến a được 3 sao, trên a đến b được 2 sao, trên b được 1 sao. Thua hoặc bỏ lượt nhận 0 sao. Nếu thắng mà S khác N, cần báo lỗi đếm và không ghi kỷ lục.
 
 | ID | Thử thách thiết kế | M | (a, b) | S cho 3 sao | S cho 2 sao | S cho 1 sao | Replay thắng đã kiểm |
 |---|---|---:|---|---:|---:|---:|---|
