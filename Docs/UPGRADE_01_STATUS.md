@@ -15,7 +15,7 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | UPG-F | 03 | P | INTEGRATED | 952f09a | 6399196 | F/Probe3 và Probe4, 114 + 13 kiểm tra, 213 EditMode · merge caf1f82 |
 | UPG-Q1 | 06 | P, Q0 | INTEGRATED | 952f09a | fdd99dc | 10 ca Integration và 15 ca Play Mode mới, chờ Q2 · merge bcba608 |
 | UPG-V | 03 | F, A | INTEGRATED | caf1f82 | ddaa1ff | V/After/Checks.txt 36 kiểm tra, 4 tỉ lệ · merge b49df14 |
-| UPG-Q2 | 06 | V, Q1, S | RUNNING | b49df14 | — | Đối chiếu K01–K11 và bộ cũ 173 + 6 |
+| UPG-Q2 | 06 | V, Q1, S | RUNNING | b49df14 | — | b49df14 · EditMode 223/223, Play Mode 8/21. QA đang sửa thời điểm phát input ảo, chưa mở Web. |
 | UPG-W | 01 và 06 | Q2 | TODO | — | — | Chưa chạy |
 | UPG-END | 00 | W | TODO | — | — | Chưa chạy |
 
