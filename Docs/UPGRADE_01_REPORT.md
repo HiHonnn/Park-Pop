@@ -30,3 +30,18 @@ Các thư mục dưới đây tính từ `Builds/Upgrade01/` trong checkout tư�
 ## Kiểm tra tích hợp
 
 Lượt đầu ở `b49df146433bbb91b1f35078265b0d57e505ed30` trong QA/Q2-b49df14/Run đạt 223/223 EditMode và 8/21 Play Mode. Sau khi xử lý lỗi kết nối dịch vụ cấp phép ở bản sao đầu, Unity đã chạy cả hai bộ trên bản sao mới. Các bài thử dùng bước hoạt ảnh cố định 1/30 giây nhưng so thời điểm nhấn theo đồng hồ không chia tỉ lệ. Sáu ca ghi hai lần nhấn chỉ cách nhau khoảng 134–140 ms. Những ca khác bị bỏ lệnh hoặc không tạo được bảy lệnh cùng chờ. Giữ lại XML đầu và kiểm tra lại điều kiện 150–200 ms.
+
+### Kết quả sau sửa test
+
+Commit QA `2d03afb` sửa hai tệp Play Mode, đồng bộ thời điểm gửi thao tác ảo với đồng hồ input. Vẫn kiểm tra ngưỡng và không can thiệp controller. Lượt chẩn đoán đạt 18/18. Sau tích hợp, chạy lại đầy đủ hai bộ trên **`6ae18a310d1c154627cb9cb441e685b71dcc637a`** bằng Unity 6000.3.10f1. Đây là SHA nguồn duy nhất giao Release.
+
+| Nhóm | Kết quả | Bằng chứng |
+|---|---|---|
+| K01–K03 | PASS | Bố trí lẻ, bảy ô, hai hàng, BFS, lưu/nạp, Solver năm màn 69 lượt. Tám replay 99 lượt khớp cả ID, đỉnh bãi và lý do kết thúc. Màn 6 chỉ trong bộ nhớ. |
+| K04–K05 | PASS | Màn 3 chọn 8 sau 0–5 ghép [0,5,8], còn [1,4,2,3]. Chọn 7 thay 8 thì đầy bãi và còn 5 xe. Start, Thử lại, Qua màn, deadlock và hoàn thành một lần. |
+| K06–K08 | PASS | A–B cách 171,37 ms, cùng tiến trong 140 khung. Xe B đang chạy đổi ô 2 → 3 → 4 rồi dồn về 1. Nhánh nhanh và chậm cùng kết thúc theo thứ tự B, G, D, F. Kiểm tra input trùng, chờ đường hẹp, xe vừa mở đường và trần bảy lệnh. |
+| K09 | PASS | Đổi phiên khi chạy, chờ, đổi đích, dịch, ghép, dồn, ngay trước kết quả và khi tải lại scene. |
+| K10 | PASS tự động | 640×308, 640×360, 1280×720, 360×640 và đổi cỡ giữa lượt. P05 nạp riêng JSON màn 5 nên HUD ghi 1/1. Khi chơi qua 5 màn, HUD ghi 5/5. |
+| K11 | PASS | EditMode 223/223 và Play Mode 21/21. Tên của 173 + 6 ca RC đều còn, thêm 50 + 15. Không bỏ qua ca nào. |
+
+Xem `CarMatch-QA/Builds/Upgrade01/Q2-6ae18a3/` gồm QA-Q2-verify.md, EditMode.xml, PlayMode.xml, K11.txt, Routes.csv, Trace.csv, K10-L5.csv và Images. Mô phỏng dùng chuột và cảm ứng ảo, camera RenderTexture và bước hoạt ảnh cố định. Số khung trên không đo tốc độ thực của thiết bị. Một số log thử Presentation có ngoại lệ UnityEditor.Search.SearchDatabase. Không gặp ngoại lệ đó trong hai lượt nghiệm thu Q2.

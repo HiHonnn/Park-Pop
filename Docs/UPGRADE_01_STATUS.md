@@ -5,18 +5,18 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | Task | Nhóm | Cần | Trạng thái | SHA gốc | Kết quả | Kiểm tra, bằng chứng và giới hạn |
 |---|---|---|---|---|---|---|
 | UPG-00 | 00 | — | VERIFIED | 8d79e9c | 805ea93 | HEAD, 8 worktree gốc, SHA-256 RC khớp, hợp đồng v1.1 |
-| UPG-L | 04 | 00 | INTEGRATED | 805ea93 | 2931a7f | 35/35 ô đáy trống, 693 đối chiếu đường. UPG-L/Routes.csv · merge 8cb01ef |
-| UPG-C | 02 | 00 | INTEGRATED | 805ea93 | 03335a7 | 168/168 NUnit, 107 trạng thái và 99 lượt. UPG-C/comparison.log · merge a2f0d02 |
-| UPG-A | 07 | 00 | INTEGRATED | 805ea93 | 6331662 | UPG-A/UnitySummary.txt, 2 lần sinh giữ 53 file và 28 GUID · merge 3aab9bc |
-| UPG-M | 03 | 00 | INTEGRATED | 805ea93 | 65974ab | M/StartFinal.log 38/38, hình tạm chờ V · merge 0081784 |
-| UPG-Q0 | 06 | 00 | INTEGRATED | 805ea93 | 24b6426 | Ma trận 173+6, A–G và K01–11. Kiểm tra tĩnh, chưa chạy test · merge 9719b07 |
-| UPG-P | 03 | M, L, C | INTEGRATED | a2f0d02 | 84e6392 | P/Probe2 238 kiểm tra trong 3.413 khung, nhánh 7 và 8 · merge 952f09a |
-| UPG-S | 05 | C, L | INTEGRATED | a2f0d02 | ee364fd | Preview và Solver, Mono 206/206. Xem Solver/Builds/Upgrade01/Checks · merge fa8a7ff |
-| UPG-F | 03 | P | INTEGRATED | 952f09a | 6399196 | F/Probe3 và Probe4, 114 + 13 kiểm tra, 213 EditMode · merge caf1f82 |
-| UPG-Q1 | 06 | P, Q0 | INTEGRATED | 952f09a | fdd99dc | 10 ca Integration và 15 ca Play Mode mới, chờ Q2 · merge bcba608 |
-| UPG-V | 03 | F, A | INTEGRATED | caf1f82 | ddaa1ff | V/After/Checks.txt 36 kiểm tra, 4 tỉ lệ · merge b49df14 |
-| UPG-Q2 | 06 | V, Q1, S | RUNNING | b49df14 | — | b49df14 · EditMode 223/223, Play Mode 8/21. QA đang sửa thời điểm phát input ảo, chưa mở Web. |
-| UPG-W | 01 và 06 | Q2 | TODO | — | — | Chưa chạy |
+| UPG-L | 04 | 00 | VERIFIED | 805ea93 | 2931a7f | 35/35 ô đáy trống, 693 đối chiếu đường. UPG-L/Routes.csv · merge 8cb01ef |
+| UPG-C | 02 | 00 | VERIFIED | 805ea93 | 03335a7 | 168/168 NUnit, 107 trạng thái và 99 lượt. UPG-C/comparison.log · merge a2f0d02 |
+| UPG-A | 07 | 00 | VERIFIED | 805ea93 | 6331662 | UPG-A/UnitySummary.txt, 2 lần sinh giữ 53 file và 28 GUID · merge 3aab9bc |
+| UPG-M | 03 | 00 | VERIFIED | 805ea93 | 65974ab | M/StartFinal.log 38/38, V đã thay hình tạm · merge 0081784 |
+| UPG-Q0 | 06 | 00 | VERIFIED | 805ea93 | 24b6426 | Ma trận 173+6, A–G và K01–11, kiểm chứng tại Q2 · merge 9719b07 |
+| UPG-P | 03 | M, L, C | VERIFIED | a2f0d02 | 84e6392 | P/Probe2 238 kiểm tra trong 3.413 khung, nhánh 7 và 8 · merge 952f09a |
+| UPG-S | 05 | C, L | VERIFIED | a2f0d02 | ee364fd | Preview và Solver, Mono 206/206. Xem Solver/Builds/Upgrade01/Checks · merge fa8a7ff |
+| UPG-F | 03 | P | VERIFIED | 952f09a | 6399196 | F/Probe3 và Probe4, 114 + 13 kiểm tra, 213 EditMode · merge caf1f82 |
+| UPG-Q1 | 06 | P, Q0 | VERIFIED | 952f09a | fdd99dc | 10 ca Integration và 15 ca Play Mode mới, đạt sau sửa test tại Q2 · merge bcba608 |
+| UPG-V | 03 | F, A | VERIFIED | caf1f82 | ddaa1ff | V/After/Checks.txt 36 kiểm tra, 4 tỉ lệ · merge b49df14 |
+| UPG-Q2 | 06 | V, Q1, S | VERIFIED | b49df14 | 2d03afb → 6ae18a3 | QA/Q2-6ae18a3/QA-Q2-verify.md · 223/223 + 21/21, K01–K11 đạt, xem UPGRADE_01_REPORT.md |
+| UPG-W | 01 và 06 | Q2 | RUNNING | 6ae18a3 | — | Giao Release một lượt Web, QA dùng lại cùng gói |
 | UPG-END | 00 | W | TODO | — | — | Chưa chạy |
 
 Chỉ mở UPG-W khi K01–K11 đều đạt trên một SHA và không có lỗi nghiêm trọng. Một gói Web cho cả Chrome và Edge. Chỉ build lại khi đã ghi rõ lỗi nội dung và kiểm tra bản sửa. Giữ nguyên Web RC aadf1fc.
