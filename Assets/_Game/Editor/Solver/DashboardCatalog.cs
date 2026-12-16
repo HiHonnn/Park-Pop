@@ -24,7 +24,7 @@ namespace CarMatch.Editor.Solver
         internal DashboardCatalog(string directory)
         {
             this.directory = Path.GetFullPath(directory);
-            rows = Files().Select(path => new DashboardRow(path))
+            rows = Files().Select(path => new DashboardRow(path, this.directory))
                 .OrderBy(row => row.Level?.Order ?? int.MaxValue)
                 .ThenBy(row => row.Source, StringComparer.Ordinal).ToList();
             if (rows.Count == 0)
@@ -67,6 +67,8 @@ namespace CarMatch.Editor.Solver
                 File.ReadAllText(Path.Combine(scoring, "Traffic.json")));
         }
 
+        internal bool TablesCurrent() => ReadTables() == tables;
+
         private static void RejectDuplicates<T>(IEnumerable<DashboardRow> sources,
             Func<DashboardRow, T> key, string field)
         {
@@ -87,7 +89,7 @@ namespace CarMatch.Editor.Solver
             try
             {
                 if (new HashSet<string>(Files(), StringComparer.Ordinal).SetEquals(rows.Select(r => r.Source))
-                    && rows.All(r => r.IsCurrent()) && ReadTables() == tables)
+                    && rows.All(r => r.IsCurrent()) && TablesCurrent())
                     return true;
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
