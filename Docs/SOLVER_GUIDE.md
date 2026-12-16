@@ -1,6 +1,6 @@
 # Solver Dashboard và Visual Replay
 
-Dùng Unity **6000.3.10f1** với checkout `upgrade/02-integration`. Chờ Unity biên dịch xong và để Editor ở Edit Mode. Công cụ chạy cục bộ trong Unity. Người chơi trên Web chỉ thấy game.
+Dùng Unity **6000.3.10f1** với checkout `upgrade/03-integration`. Chờ Unity biên dịch xong và để Editor ở Edit Mode. Công cụ chạy cục bộ trong Unity. Người chơi trên Web chỉ thấy game.
 
 ## Giải và kiểm tra
 
@@ -17,6 +17,17 @@ Dùng Unity **6000.3.10f1** với checkout `upgrade/02-integration`. Chờ Unity
 | Hủy, lỗi dữ liệu hoặc lỗi replay | Mở dòng để xem chi tiết. Sửa trên bản nháp và xác minh lại trước khi trình diễn. |
 
 Mỗi lệnh hợp lệ đưa đúng một xe khỏi sân và xe không quay lại. Để thắng phải đưa hết N xe đi nên mọi lời giải thắng có đúng N lệnh. Cột tối thiểu được chứng minh theo luật này. **Đỉnh bãi** đo số xe sau ghép trong chuỗi tìm được. DFS dừng ở lời giải đầu và không tối ưu đỉnh bãi.
+
+## Nhường đường ở màn 6
+
+1. Từ **Màn dự án**, chạy **Solve All**. Sáu dòng thật có 6, 9, 12, 18, 24 và 18 xe, tổng 87. Chọn `level_06`. Lời giải đã kiểm là `0 1 2 3 4 5 8 6 7 9 10 11 12 13 14 15 16 17`. ID 8 ở lượt thứ bảy ghép với 0 và 4.
+2. Ghi lại hồ sơ trước khi chạy. Thoát Play Mode tự mở rồi chọn **Replay Solution**. Nhấn **Play** ở 1×. Từ lệnh đầu, biển báo xuất hiện sau 5 giây mô phỏng, đóng đường ở giây thứ 7. Xe ngang đi trong 1,4 giây sau khi làn đã trống. Mỗi lần mở đường, còn 6 giây tới cảnh báo kế. Với nhịp tự động, có đợt xe của bạn đã qua vạch hoặc chưa tới vạch.
+3. **Pause** khi có xe đợi. Kiểm tra xe và lịch cùng dừng. Nhấn **Next Step** một lần để hoàn tất lệnh dở dang, kể cả phần chờ đường mở. Khi đã ở ranh giới bước, nút này chạy thêm đúng một lệnh. So ba tốc độ 0.5×, 1× và 2×. **Restart Replay** đưa cả lịch và xe về đầu. **Stop** trước và sau khi thắng để kiểm tra hồ sơ vẫn giữ nguyên.
+4. Dùng **Export CSV** để lưu `SolutionCarIds`, `Sha256` và `ConfigSha256`. Khi JSON màn, bảng giờ hoặc lịch đổi, hãy giải lại. Solver chứng minh số lệnh tối thiểu. Muốn đánh giá sao theo giờ, cần chơi có bấm dồn và đo thời điểm xe cuối tới ô.
+
+### Thử dữ liệu tách biệt
+
+Qua **Đổi thư mục JSON**, chọn thư mục `Levels` có thư mục `Scoring` ngang cấp. Đặt từng JSON màn trong `Levels` và hai bảng `Stars.json`, `Traffic.json` trong `Scoring`. Với bộ thử của 00, chọn lần lượt `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Fixture07-81b7d12/On/Levels` và `Off/Levels` cùng thư mục cha của On. Giải lại mỗi lần và chọn `qa_seven`. Cả hai biến thể có 3 xe và ngưỡng 11, 17 giây. Bản On cảnh báo từ giây 1, đóng sau 0,5 giây, chạy ngang trong 0,9 giây rồi mở ít nhất 2 giây. Bản Off không có lịch. Trở lại **Màn dự án** và giải lại sáu màn. Giữ bộ thử ngoài Assets.
 
 ## Demo một phút ở màn 3
 
