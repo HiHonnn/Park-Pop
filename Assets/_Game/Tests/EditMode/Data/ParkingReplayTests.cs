@@ -36,11 +36,20 @@ namespace CarMatch.Tests.EditMode.Data
             Assert.That(Pathfinder.GetLegalMoves(level, state), Is.EqualTo(Enumerable.Range(0, initialCounts[order - 1])));
 
             int maxHeld = 0;
+            int steps = 0;
+            var remainingIds = new HashSet<int>(level.Cars.Select(car => car.Id));
             foreach (int id in sequence.Split(' ').Select(int.Parse))
             {
                 CheckAllSlots(level, layout, state);
+                Assert.That(Pathfinder.GetLegalMoves(level, state), Does.Contain(id));
                 var move = MoveResolver.TryApplyMove(level, state, id);
                 Assert.That(move.Valid, Is.True, $"{name}, xe {id}");
+                Assert.That(move.SelectedCarId, Is.EqualTo(id));
+                Assert.That(remainingIds.Remove(id), Is.True);
+                steps++;
+                Assert.That(move.ResultingState.RemainingCarIds, Is.EquivalentTo(remainingIds));
+                Assert.That(move.ResultingState.RemainingCarIds.Count, Is.EqualTo(level.Cars.Count - steps));
+                Assert.That(state.RemainingCarIds, Does.Contain(id));
                 if (order == 3 && state.RemainingCarIds.Count == 6)
                 {
                     Assert.That(state.HolderCarIds, Is.EqualTo(new[] { 0, 5, 1, 4, 2, 3 }));
@@ -56,6 +65,9 @@ namespace CarMatch.Tests.EditMode.Data
             Assert.That(state.Status, Is.EqualTo(remaining == 0 ? GameStatus.Win : GameStatus.Lose));
             Assert.That(state.LoseReason, Is.EqualTo(remaining == 0 ? LoseReason.None : LoseReason.HolderFull));
             Assert.That(Pathfinder.GetLegalMoves(level, state), Is.Empty);
+            // G19. Khi thắng, S = N cho mọi ngưỡng hợp lệ, kể cả cặp mặc định.
+            Assert.That(StarScoring.Calculate(state.Status, steps, level.Cars.Count, 0, 1),
+                Is.EqualTo(remaining == 0 ? 3 : 0));
         }
 
         private static void CheckTurnSeven(LevelDefinition level, MoveResult move)
