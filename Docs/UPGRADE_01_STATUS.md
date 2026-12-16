@@ -15,8 +15,8 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | UPG-F | 03 | P | VERIFIED | 952f09a | 6399196 | F/Probe3 và Probe4, 114 + 13 kiểm tra, 213 EditMode · merge caf1f82 |
 | UPG-Q1 | 06 | P, Q0 | VERIFIED | 952f09a | fdd99dc | 10 ca Integration và 15 ca Play Mode mới, đạt sau sửa test tại Q2 · merge bcba608 |
 | UPG-V | 03 | F, A | VERIFIED | caf1f82 | ddaa1ff | V/After/Checks.txt 36 kiểm tra, 4 tỉ lệ · merge b49df14 |
-| UPG-Q2 | 06 | V, Q1, S | VERIFIED | b49df14 | 2d03afb → 6ae18a3 | QA/Q2-6ae18a3/QA-Q2-verify.md · 223/223 + 21/21, K01–K11 đạt, xem UPGRADE_01_REPORT.md |
-| UPG-W | 01 và 06 | Q2 | BLOCKED | 6ae18a3 | 6ae18a3 | Lần 1, nhấn ngoài sân rồi đổi tab và kéo qua xe làm mất lượt. Chrome-trace/events.ndjson · giao Presentation sửa. |
+| UPG-Q2 | 06 | V, Q1, S | RUNNING | b49df14 | 6ae18a3 → 225c19b | K01–K11 đạt lần 1. Chạy lại sau sửa Web trên 225c19b. |
+| UPG-W | 01 và 06 | Q2 | BLOCKED | 6ae18a3 | 4dfe974 → 225c19b | Gói 6ae18a3 lỗi giữ chuột qua đổi tab. Bản sửa đạt Chrome DOM 8/8 và Play Mode 7/7, chờ Q2 và Web. |
 | UPG-END | 00 | W | TODO | — | — | Chưa chạy |
 
 Chỉ mở UPG-W khi K01–K11 đều đạt trên một SHA và không có lỗi nghiêm trọng. Một gói Web cho cả Chrome và Edge. Chỉ build lại khi đã ghi rõ lỗi nội dung và kiểm tra bản sửa. Giữ nguyên Web RC aadf1fc.

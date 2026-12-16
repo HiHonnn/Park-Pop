@@ -33,7 +33,7 @@ Lượt đầu ở `b49df146433bbb91b1f35078265b0d57e505ed30` trong QA/Q2-b49df1
 
 ### Kết quả sau sửa test
 
-Commit QA `2d03afb` sửa hai tệp Play Mode, đồng bộ thời điểm gửi thao tác ảo với đồng hồ input. Vẫn kiểm tra ngưỡng và không can thiệp controller. Lượt chẩn đoán đạt 18/18. Sau tích hợp, chạy lại đầy đủ hai bộ trên **`6ae18a310d1c154627cb9cb441e685b71dcc637a`** bằng Unity 6000.3.10f1. Đây là SHA nguồn duy nhất giao Release.
+Commit QA `2d03afb` sửa hai tệp Play Mode, đồng bộ thời điểm gửi thao tác ảo với đồng hồ input. Vẫn kiểm tra ngưỡng và không can thiệp controller. Lượt chẩn đoán đạt 18/18. Sau tích hợp, chạy lại đầy đủ hai bộ trên **`6ae18a310d1c154627cb9cb441e685b71dcc637a`** bằng Unity 6000.3.10f1. Đây là SHA nguồn giao Release ở lần đầu.
 
 | Nhóm | Kết quả | Bằng chứng |
 |---|---|---|
@@ -53,3 +53,7 @@ Release dùng git archive tại SHA `6ae18a3`. Cơ chế duyệt tự động t�
 - Một lần BuildPlayer, 0 lỗi và 0 cảnh báo theo BuildReport. Chỉ có Gameplay, 5 JSON khớp, đủ xe, font, StartHero, PlayButton. Không có assembly Editor hay test. ZIP 15.515.475 byte, tăng 3,82% so với RC. SHA-256 `02EFA497B3E01C9CE0A1E760D4E6C474FBD2917C5693E0CBAC54C5BC0B499D9B`. Coordinator đối chiếu 5/5 tệp ZIP, Web và HTTP tại cổng 8393.
 - **FAIL khi đổi tab với chuột đang giữ.** Trên Chrome, nhấn vùng trống (8,8), đổi tab, quay lại, giữ và kéo qua xe 0. Chrome-trace/events.ndjson ghi pointerdown ở 10.317 ms rồi pointermove ở 12.224 ms với buttons=1, không có lần nhấn mới. Chrome-trace/before-release.png cho thấy chỉ còn 5 xe trước pointerup. Lặp lại ở Chrome-full. Người chơi có thể mất một lượt do thao tác ngoài ý muốn.
 - Đây là lỗi cần thay đổi nội dung bản build theo mục 4.1 và 7 của đề bài. Thử lại trên gói cũ không thể đưa thay đổi input vào Web. Bản sửa phải qua kiểm tra riêng và chạy lại Q2 trước khi cấp lượt build mới.
+
+### Bản sửa khi đổi tab
+
+Presentation bàn giao `4dfe974`, tích hợp ở `225c19b1d5443c938ec8c3510235d61e5c53ce7f`. MouseFocusGuard.jslib chỉ áp dụng cho WebGL. Sau blur hoặc ẩn tab, bộ lọc chặn thao tác kéo trái cũ trên canvas cho tới lần nhấn mới. Không thay luật hay cấu hình dự án. Tại `CarMatch-Presentation/Builds/Upgrade01/W-focus/`, replay.txt tái hiện được lỗi đối chứng rồi lọc hai sự kiện kéo. dom-check.txt ghi 8/8 ca Chrome DOM, Play/Play.xml ghi 7/7 ca Unity. Đây là kiểm tra riêng trước khi thử lại sản phẩm.
