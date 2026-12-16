@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "levels": [
+    {
+      "levelId": "level_06",
+      "firstWarningMs": 5000,
+      "warningMs": 2000,
+      "crossingMs": 1400,
+      "openAfterCrossingMs": 6000,
+      "vehicle": "Compact",
+      "direction": "LeftToRight"
+    }
+  ]
+}
