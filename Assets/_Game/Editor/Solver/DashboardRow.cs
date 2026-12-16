@@ -19,6 +19,8 @@ namespace CarMatch.Editor.Solver
     {
         internal const string CurrentRules = "carmatch-v1";
         internal string RulesVersion { get; } = CurrentRules;
+        internal LevelRules Rules { get; }
+        internal string ConfigSha256 { get; }
         internal string Source { get; }
         internal string Sha256 { get; }
         internal LevelDefinition Level { get; }
@@ -31,6 +33,8 @@ namespace CarMatch.Editor.Solver
             Source = row.Source;
             Sha256 = row.Sha256;
             Level = row.Level;
+            Rules = row.Rules;
+            ConfigSha256 = row.ConfigSha256;
             Ids = row.Result.SolutionCarIds;
             Peak = row.Result.PeakHolderUsage;
             MinimumMoves = minimum;
@@ -46,6 +50,8 @@ namespace CarMatch.Editor.Solver
         internal string Sha256 { get; }
         internal LevelDefinition Level { get; }
         internal DashboardStatus Status { get; private set; }
+        internal LevelRules Rules { get; private set; }
+        internal string ConfigSha256 { get; private set; }
         internal SolverResult Result { get; private set; }
         internal DashboardSolution Solution { get; private set; }
         internal SearchOptions Budget { get; private set; }
@@ -98,6 +104,16 @@ namespace CarMatch.Editor.Solver
             {
                 Reject(error.Message);
             }
+        }
+
+        internal void BindRules(LevelRules rules)
+        {
+            Rules = rules;
+            // Dấu riêng theo ID, độc lập với thứ tự các dòng và cấu hình của màn khác.
+            var t = rules.Traffic;
+            string key = FormattableString.Invariant(
+                $"{Level.Id}|{rules.ThreeStarCs}|{rules.TwoStarCs}|{rules.UsesDefault}|{t?.FirstWarningMs}|{t?.WarningMs}|{t?.CrossingMs}|{t?.OpenAfterCrossingMs}|{t?.Vehicle}|{t?.Direction}");
+            ConfigSha256 = Hash(Encoding.UTF8.GetBytes(key));
         }
 
         internal static string Hash(byte[] bytes)

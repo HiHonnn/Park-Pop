@@ -28,7 +28,7 @@ namespace CarMatch.Editor.Solver
             csv.WriteLine(Line("Source", "LevelId", "DisplayName", "Order", "Cars", "Status",
                 "AcceptedMoves", "MinimumMoves", "MinimumVerified", "PeakHolderUsageAfterMatch",
                 "Replay", "VisitedStates", "CacheHits", "ElapsedMs", "MaxStates", "TimeLimitMs",
-                "SolutionCarIds", "Sha256", "RulesVersion", "Detail"));
+                "SolutionCarIds", "Sha256", "RulesVersion", "Detail", "ConfigSha256"));
             foreach (var row in rows)
             {
                 var level = row.Level;
@@ -40,7 +40,7 @@ namespace CarMatch.Editor.Solver
                         row.Status == DashboardStatus.ReplayError ? "Error" : "",
                     result?.VisitedStates, result?.CacheHits, result?.ElapsedMs,
                     row.Budget?.MaxStates, row.Budget?.TimeLimitMs, row.Sequence, row.Sha256,
-                    DashboardSolution.CurrentRules, row.Detail));
+                    DashboardSolution.CurrentRules, row.Detail, row.ConfigSha256));
             }
         }
     }
