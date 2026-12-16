@@ -54,13 +54,13 @@ namespace CarMatch.Tests.EditMode.Solver
         }
 
         [Test]
-        public void G13_ReleaseAndExternalSixthSolveCopyAndExportWithoutModifyingSources()
+        public void G13_ReleaseAndExternalDraftSolveCopyAndExportWithoutModifyingSources()
         {
             foreach (string path in Directory.GetFiles(Release, "*.json"))
                 File.Copy(path, Path.Combine(directory, Path.GetFileName(path)));
             Write("00_qa", Sixth);
             var catalog = new DashboardCatalog(directory);
-            Assert.That(catalog.Rows.Select(r => r.Level.Order), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 10 }));
+            Assert.That(catalog.Rows.Select(r => r.Level.Order), Is.EqualTo(new[] { 1, 2, 3, 4, 5, 6, 10 }));
             Assert.That(catalog.Rows.All(r => r.Status == DashboardStatus.Valid && r.Result == null), Is.True);
             var sixth = catalog.Rows.Last();
             catalog.Start(Budget, sixth);
@@ -74,8 +74,8 @@ namespace CarMatch.Tests.EditMode.Solver
             Assert.That(sixth.Solution, Is.Null);
             Assert.Throws<InvalidOperationException>(() => catalog.CopySolution(sixth));
             Finish(catalog);
-            Assert.That(catalog.Rows.Select(r => r.Solution.MinimumMoves), Is.EqualTo(new[] { 6, 9, 12, 18, 24, 3 }));
-            Assert.That(catalog.Rows.Select(r => r.Solution.Peak), Is.EqualTo(new[] { 2, 6, 6, 6, 6, 2 }));
+            Assert.That(catalog.Rows.Select(r => r.Solution.MinimumMoves), Is.EqualTo(new[] { 6, 9, 12, 18, 24, 18, 3 }));
+            Assert.That(catalog.Rows.Select(r => r.Solution.Peak), Is.EqualTo(new[] { 2, 6, 6, 6, 6, 6, 2 }));
             var first = catalog.Rows[0];
             Assert.That(first.Solution.Ids[0], Is.Zero);
             var result = first.Result;
@@ -86,10 +86,10 @@ namespace CarMatch.Tests.EditMode.Solver
             catalog.Export(csv);
             Assert.That(File.ReadAllBytes(csv).Take(3), Is.EqualTo(Encoding.UTF8.GetPreamble()));
             string[] lines = File.ReadAllLines(csv);
-            Assert.That(lines.Length, Is.EqualTo(7));
+            Assert.That(lines.Length, Is.EqualTo(8));
             Assert.That(lines[0], Does.Contain("ElapsedMs").And.Contain("TimeLimitMs").And.Contain("MinimumMoves"));
-            Assert.That(lines[6], Does.Contain("\"Sáu, \"\"mới\"\"\"").And.Contain($"\"{sequence}\"").And.Contain(sixth.Sha256));
-            Assert.That(lines[6], Does.Contain("\"Solvable\",\"3\",\"3\",\"True\",\"2\",\"Win\""));
+            Assert.That(lines.Last(), Does.Contain("\"Sáu, \"\"mới\"\"\"").And.Contain($"\"{sequence}\"").And.Contain(sixth.Sha256));
+            Assert.That(lines.Last(), Does.Contain("\"Solvable\",\"3\",\"3\",\"True\",\"2\",\"Win\""));
             Assert.That(catalog.CheckCurrent(), Is.True);
             Assert.That(first.Result, Is.SameAs(result));
         }

@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using CarMatch.Data;
 using CarMatch.Solver;
 
 namespace CarMatch.Editor.Solver
@@ -11,7 +12,9 @@ namespace CarMatch.Editor.Solver
         private readonly string directory;
         private readonly List<DashboardRow> rows;
         private readonly Queue<DashboardRow> pending = new Queue<DashboardRow>();
+        private readonly (string stars, string traffic) tables;
 
+        internal string RulesError { get; }
         internal IReadOnlyList<DashboardRow> Rows => rows;
         internal int Total { get; private set; }
         internal int Completed { get; private set; }
@@ -32,6 +35,36 @@ namespace CarMatch.Editor.Solver
             RejectDuplicates(valid, row => row.Level.Id, "ID");
             RejectDuplicates(valid, row => row.Level.Order, "thứ tự");
             RejectDuplicates(rows, row => Path.GetFileNameWithoutExtension(row.Source), "tên nguồn");
+
+            tables = ReadTables();
+            if (tables == default)
+                return;
+            try
+            {
+                var rules = LevelRulesCatalog.Parse(tables.stars, tables.traffic,
+                    valid.Select(row => row.Level.Id).Distinct(StringComparer.Ordinal));
+                foreach (var row in valid)
+                    row.BindRules(rules.For(row.Level.Id));
+            }
+            catch (FormatException error)
+            {
+                // Vẫn cho kiểm tra puzzle độc lập, nhưng không trình diễn sai cấu hình.
+                RulesError = error.Message;
+            }
+        }
+
+        private (string stars, string traffic) ReadTables()
+        {
+            var levels = new DirectoryInfo(directory);
+            if (levels.Parent == null || !levels.Name.Equals("Levels", StringComparison.OrdinalIgnoreCase))
+                return default;
+            string scoring = Path.Combine(levels.Parent.FullName, "Scoring");
+            // Bản nháp độc lập có thể chỉ gồm JSON màn. Resources bắt buộc đủ hai bảng.
+            if (!levels.Parent.Name.Equals("Resources", StringComparison.OrdinalIgnoreCase) &&
+                !Directory.Exists(scoring))
+                return default;
+            return (File.ReadAllText(Path.Combine(scoring, "Stars.json")),
+                File.ReadAllText(Path.Combine(scoring, "Traffic.json")));
         }
 
         private static void RejectDuplicates<T>(IEnumerable<DashboardRow> sources,
@@ -54,7 +87,7 @@ namespace CarMatch.Editor.Solver
             try
             {
                 if (new HashSet<string>(Files(), StringComparer.Ordinal).SetEquals(rows.Select(r => r.Source))
-                    && rows.All(r => r.IsCurrent()))
+                    && rows.All(r => r.IsCurrent()) && ReadTables() == tables)
                     return true;
             }
             catch (Exception error) when (error is IOException || error is UnauthorizedAccessException)
@@ -134,6 +167,8 @@ namespace CarMatch.Editor.Solver
         internal DashboardSolution PrepareReplay(DashboardRow selected)
         {
             GetSolution(selected);
+            if (RulesError != null)
+                throw new InvalidDataException(RulesError);
             selected.ApplyResult(selected.Result);
             if (selected.Solution == null)
                 throw new InvalidDataException(selected.Detail);

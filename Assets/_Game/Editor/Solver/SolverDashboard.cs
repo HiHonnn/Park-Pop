@@ -160,8 +160,9 @@ namespace CarMatch.Editor.Solver
                                 Run(() => StartBatch(true));
                         using (new EditorGUI.DisabledScope(selected?.Solution == null))
                         {
-                            if (GUILayout.Button("Replay Solution", EditorStyles.toolbarButton))
-                                Run(Replay);
+                            using (new EditorGUI.DisabledScope(catalog?.RulesError != null))
+                                if (GUILayout.Button("Replay Solution", EditorStyles.toolbarButton))
+                                    Run(Replay);
                             if (GUILayout.Button("Copy Solution", EditorStyles.toolbarButton))
                                 Run(() =>
                                 {
@@ -187,6 +188,8 @@ namespace CarMatch.Editor.Solver
                 EditorGUILayout.HelpBox(notice, severity);
             if (catalog == null)
                 return;
+            if (catalog.RulesError != null)
+                EditorGUILayout.HelpBox("Chỉ kiểm tra logic. " + catalog.RulesError, MessageType.Error);
 
             var rows = catalog.Rows;
             int Count(DashboardStatus status) => rows.Count(r => r.Status == status);
@@ -258,10 +261,12 @@ namespace CarMatch.Editor.Solver
             EditorGUILayout.LabelField($"{row.Level?.Id}   {row.Level?.DisplayName}   ·   {row.Label}   ·   {row.Status}", EditorStyles.boldLabel);
             if (!string.IsNullOrEmpty(row.Detail))
                 EditorGUILayout.HelpBox(row.Detail, row.IsError ? MessageType.Error : MessageType.Info);
+            if (row.Rules?.UsesDefault == true)
+                EditorGUILayout.HelpBox("Thiếu ngưỡng riêng. Màn này dùng ngưỡng mặc định trong Stars.json.", MessageType.Warning);
             if (row.Solution != null)
             {
                 EditorGUILayout.LabelField("Chuỗi ID   " + row.Sequence, EditorStyles.wordWrappedLabel);
-                EditorGUILayout.LabelField("Mỗi lệnh đưa một xe khỏi sân. Replay thắng sau N lệnh nên tối thiểu là N. Đỉnh bãi đo sau ghép.", EditorStyles.wordWrappedMiniLabel);
+                EditorGUILayout.LabelField("Mỗi lệnh đưa một xe khỏi sân. Thắng sau N lệnh chứng minh số lệnh tối thiểu, không xác định thời gian tối ưu. Đỉnh bãi đo sau ghép.", EditorStyles.wordWrappedMiniLabel);
             }
             if (row.Result != null)
                 EditorGUILayout.LabelField($"Đã xét {row.Result.VisitedStates}/{row.Budget.MaxStates} trạng thái    Cache {row.Result.CacheHits}    {row.Result.ElapsedMs}/{row.Budget.TimeLimitMs} ms");

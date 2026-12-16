@@ -76,9 +76,10 @@ namespace CarMatch.Tests.EditMode.Solver
         [TestCase(4)]
         [TestCase(5)]
         [TestCase(6)]
+        [TestCase(0)] // Bản nháp rộng, độc lập với các màn thật.
         public void K01_K03_TwoSaveCyclesPreserveLogicalBoardAndWinningReplay(int order)
         {
-            var draft = order == 6 ? WideDraft() : LevelDraft.Parse($"level_{order:00}",
+            var draft = order == 0 ? WideDraft() : LevelDraft.Parse($"level_{order:00}",
                 File.ReadAllText($"{Levels}/level_{order:00}.json"));
             string original = draft.Export();
             var level = draft.Validate();
@@ -137,11 +138,11 @@ namespace CarMatch.Tests.EditMode.Solver
         }
 
         [Test]
-        public void K03_SixthLevelInMemoryKeepsSparseIdsAfterPreviewEdits()
+        public void K03_ExternalLevelInMemoryKeepsSparseIdsAfterPreviewEdits()
         {
-            var sources = Enumerable.Range(1, 5).Select(order => $"level_{order:00}")
+            var sources = Enumerable.Range(1, 6).Select(order => $"level_{order:00}")
                 .ToDictionary(id => id, id => File.ReadAllText($"{Levels}/{id}.json"));
-            const string json = @"{""schemaVersion"":1,""id"":""qa_six"",""order"":6,
+            const string json = @"{""schemaVersion"":1,""id"":""qa_six"",""order"":7,
                 ""displayName"":""Six"",""width"":3,""height"":3,""holderCapacity"":7,
                 ""walls"":[],""exits"":[{""x"":1,""y"":0}],""cars"":[
                 {""id"":42,""color"":""Green"",""x"":0,""y"":2},
@@ -156,7 +157,7 @@ namespace CarMatch.Tests.EditMode.Solver
             var loaded = LevelRepository.LoadFromJson(sources);
             Assert.That(loaded.Success, Is.True, string.Join("\n", loaded.Errors));
             Assert.That(loaded.Levels.Select(l => l.Id), Is.EqualTo(new[]
-                { "level_01", "level_02", "level_03", "level_04", "level_05", "qa_six" }));
+                { "level_01", "level_02", "level_03", "level_04", "level_05", "level_06", "qa_six" }));
             var sixth = loaded.Levels.Last();
             Assert.That(SolverMenu.CheckReplay(sixth, new[] { 42, 7, 81 }, 2, issue => Assert.Fail(issue)), Is.Null);
             var result = draft.Solve(Budget, issue => Assert.Fail(issue));
