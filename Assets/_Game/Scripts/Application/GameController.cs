@@ -53,6 +53,92 @@ namespace CarMatch.Application
         private bool presentationPaused;
         private float presentationSpeed = 1f;
 
+#if UNITY_EDITOR
+        private bool demoActive;
+        private int highlightedId = -1;
+
+        public int DemoSession => generation;
+        public int DemoStep => demoActive ? seq : 0;
+        public PuzzleState DemoState => demoActive ? state : null;
+        public bool DemoSettled => demoActive && state != null && state == presentedState &&
+            PendingCount == 0 && presentedSeq == seq && stage == Stage.Idle;
+        public bool DemoReady => DemoSettled && !presentationPaused && phase == Phase.Playing &&
+            pressFrame != Time.frameCount && Time.unscaledTimeAsDouble >= nextPress;
+
+        public void BeginDemo(LevelDefinition level)
+        {
+            if (level == null)
+                throw new System.ArgumentNullException(nameof(level));
+            if (!isActiveAndEnabled || (!demoActive && phase != Phase.Start))
+                throw new System.InvalidOperationException("Cần phiên trình diễn riêng từ màn hình Chơi.");
+
+            if (!demoActive)
+                UnbindPlayer();
+            demoActive = true;
+            CancelPresentation();
+            highlightedId = -1;
+            levels = new[] { level };
+            levelIndex = 0;
+            trackProgress = false;
+            state = presentedState = PuzzleRules.CreateInitialState(level);
+            board.Build(level, state);
+            hud.ShowDemo(level.Order, level.Cars.Count);
+            PresentState();
+            SetPresentationPlayback(true, 1f);
+        }
+
+        public void HighlightDemo(int id)
+        {
+            if (!demoActive)
+                return;
+            if (id != -1 && (!DemoSettled || !board.IsReady(id)))
+                throw new System.InvalidOperationException($"Xe {id} chưa sẵn sàng.");
+            if (highlightedId != -1)
+                board.GetCar(highlightedId).Highlight(false);
+            highlightedId = id;
+            if (id != -1)
+                board.GetCar(id).Highlight(true);
+            hud.ShowDemoTarget(id);
+        }
+
+        public bool TryDemoMove(int id)
+        {
+            if (!DemoReady || (highlightedId != -1 && id != highlightedId) || !board.IsReady(id))
+                return false;
+            if (highlightedId != -1)
+                HighlightDemo(-1);
+            int before = seq;
+            AcceptSelection(id);
+            return seq == before + 1;
+        }
+
+        public void SetDemoPlayback(bool paused, float speed)
+        {
+            if (!demoActive)
+                return;
+            if (speed != .5f && speed != 1f && speed != 2f)
+                throw new System.ArgumentOutOfRangeException(nameof(speed));
+            SetPresentationPlayback(paused, speed);
+        }
+
+        public void EndDemo()
+        {
+            if (!demoActive)
+                return;
+            demoActive = false;
+            highlightedId = -1;
+            CancelPresentation();
+            levels = null;
+            phase = Phase.Start;
+            hud.HideDemo();
+            if (isActiveAndEnabled)
+            {
+                hud.ShowStart();
+                BindPlayer();
+            }
+        }
+#endif
+
         internal int PendingCount => pending.Count;
         internal int MatchCount { get; private set; }
         internal string MotionStage => stage == Stage.Blocked ? "Idle" : stage.ToString();
@@ -120,8 +206,7 @@ namespace CarMatch.Application
 #if UNITY_WEBGL && !UNITY_EDITOR
             CarMatch_InstallMouseFocusGuard();
 #endif
-            board.CarPressed += SelectCar;
-            hud.Bind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby, ChooseLevel);
+            BindPlayer();
             phase = Phase.Start;
             levels = null;
             state = null;
@@ -131,9 +216,27 @@ namespace CarMatch.Application
 
         private void OnDisable()
         {
+#if UNITY_EDITOR
+            if (demoActive)
+            {
+                EndDemo();
+                return;
+            }
+#endif
+            UnbindPlayer();
+            CancelPresentation();
+        }
+
+        private void BindPlayer()
+        {
+            board.CarPressed += SelectCar;
+            hud.Bind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby, ChooseLevel);
+        }
+
+        private void UnbindPlayer()
+        {
             board.CarPressed -= SelectCar;
             hud.Unbind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby);
-            CancelPresentation();
         }
 
         private void CancelPresentation()
@@ -176,6 +279,10 @@ namespace CarMatch.Application
 
         private void Restart()
         {
+#if UNITY_EDITOR
+            if (demoActive)
+                return;
+#endif
             if (phase == Phase.Start || phase == Phase.Loading || phase == Phase.Lobby)
                 return;
 
@@ -255,6 +362,10 @@ namespace CarMatch.Application
 
         private void RequestExit()
         {
+#if UNITY_EDITOR
+            if (demoActive)
+                return;
+#endif
             if (phase != Phase.Playing)
                 return;
             pausedAt = Time.unscaledTimeAsDouble;
@@ -302,6 +413,10 @@ namespace CarMatch.Application
 
         private void RecordWin(int session)
         {
+#if UNITY_EDITOR
+            if (demoActive)
+                return;
+#endif
             if (session != generation || scoredSession == session || state.Status != GameStatus.Win)
                 return;
 
@@ -331,7 +446,19 @@ namespace CarMatch.Application
 
         private void SelectCar(int id)
         {
-            if (phase != Phase.Playing || lostFocus || waitForRelease || pressFrame == Time.frameCount)
+#if UNITY_EDITOR
+            if (demoActive)
+                return;
+#endif
+            // Focus và trạng thái nhả nút thuộc input người chơi, không áp dụng
+            // cho lệnh theo ID khi cửa sổ Editor đang giữ focus.
+            if (!lostFocus && !waitForRelease)
+                AcceptSelection(id);
+        }
+
+        private void AcceptSelection(int id)
+        {
+            if (phase != Phase.Playing || pressFrame == Time.frameCount)
                 return;
             pressFrame = Time.frameCount;
             if (PendingCount >= MaxPending)
@@ -416,6 +543,10 @@ namespace CarMatch.Application
 
         private void ParkingError(string detail)
         {
+#if UNITY_EDITOR
+            if (demoActive)
+                throw new System.InvalidOperationException(detail);
+#endif
             if (PendingCount > 0)
                 CancelPresentation();
             phase = Phase.LoadError;
@@ -550,6 +681,14 @@ namespace CarMatch.Application
 
         private void PresentState()
         {
+#if UNITY_EDITOR
+            if (demoActive)
+            {
+                // Cửa sổ Replay xác minh cả chuỗi trước khi công bố Win.
+                phase = presentedState.Status == GameStatus.Playing ? Phase.Playing : Phase.Resolving;
+                return;
+            }
+#endif
             switch (presentedState.Status)
             {
                 case GameStatus.Playing:

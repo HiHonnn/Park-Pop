@@ -39,6 +39,46 @@ namespace CarMatch.UI
         private Text record;
         private bool? wide;
 
+#if UNITY_EDITOR
+        private RectTransform demoBar;
+        private Text demoLevel, demoSteps, demoTarget;
+        private int demoCount;
+
+        internal void ShowDemo(int order, int count)
+        {
+            if (!demoBar)
+            {
+                var ui = new HudElements(level.font, retry.image.sprite);
+                demoBar = ui.Panel(transform, "DemoHUD", HudElements.Ink, 552, 82).rectTransform;
+                demoBar.anchorMin = demoBar.anchorMax = new Vector2(.5f, 1f);
+                demoLevel = ui.Label(demoBar, "Level", "", 26, 142, -190, 0, HudElements.Mint);
+                demoSteps = ui.Label(demoBar, "Steps", "", 29, 210, -12, 0, Color.white);
+                var target = ui.Panel(demoBar, "Highlight", HudElements.Gold, 162, 56, 180, 0);
+                demoTarget = ui.Label(target.transform, "Target", "", 26, 154, 0, 0);
+                demoTarget.resizeTextForBestFit = true;
+                demoTarget.resizeTextMinSize = 24;
+                demoTarget.resizeTextMaxSize = 52;
+            }
+            ShowStart();
+            startPanel.SetActive(false);
+            busyTime = 0f;
+            demoCount = count;
+            demoLevel.text = $"Màn {order}";
+            demoBar.gameObject.SetActive(true);
+            ShowSteps(0);
+            ShowDemoTarget(-1);
+            FitLabels();
+        }
+
+        internal void ShowDemoTarget(int id) => demoTarget.text = id < 0 ? "Trình diễn" : $"Xe {id}";
+
+        internal void HideDemo()
+        {
+            if (demoBar)
+                demoBar.gameObject.SetActive(false);
+        }
+#endif
+
         private void EnsureControls()
         {
             if (lobby != null)
@@ -116,6 +156,13 @@ namespace CarMatch.UI
             float scale = Mathf.Max(1f, Mathf.Min(targetScale / canvas.scaleFactor, available));
             lobby.Fit(size, scale);
             FitHeader(size.x, scale);
+#if UNITY_EDITOR
+            if (demoBar && demoBar.gameObject.activeSelf)
+            {
+                demoBar.localScale = Vector3.one * Mathf.Min(scale, 1.6f);
+                demoBar.anchoredPosition = ((RectTransform)header.transform).anchoredPosition;
+            }
+#endif
             if (Mathf.Approximately(scale, layoutScale))
                 return;
 
@@ -194,7 +241,17 @@ namespace CarMatch.UI
         }
 
         internal void LockExit() => back.interactable = false;
-        internal void ShowSteps(int count) => steps.text = $"Bước {count}";
+        internal void ShowSteps(int count)
+        {
+#if UNITY_EDITOR
+            if (demoBar && demoBar.gameObject.activeSelf)
+            {
+                demoSteps.text = $"Bước {count}/{demoCount}";
+                return;
+            }
+#endif
+            steps.text = $"Bước {count}";
+        }
 
         internal void ShowLevel(int number, int count)
         {

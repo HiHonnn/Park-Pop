@@ -185,6 +185,16 @@ namespace CarMatch.Presentation
             return reached;
         }
 
+#if UNITY_EDITOR
+        internal void Highlight(bool value)
+        {
+            if (value)
+                Tint(.48f);
+            else
+                body.SetPropertyBlock(null);
+        }
+#endif
+
         private void Tint(float amount)
         {
             pulse ??= new MaterialPropertyBlock();
