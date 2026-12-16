@@ -44,3 +44,20 @@ Dữ liệu nằm trong [Stars.json](../Assets/_Game/Resources/Scoring/Stars.jso
 Chọn **Tools → Car Match → Solver → Dashboard → Solve All**, chọn `level_03`, bấm **Replay Solution** và **Play**. Dùng **Pause** ở bước 6. Nếu xe còn chạy, nhấn **Next Step** để hoàn tất bước đang dở. Tại ranh giới bước 6, bấm **Next Step** một lần để xe 8 ghép với 0 và 5. Bãi còn `[1,4,2,3]`. Thử **2×**, phát đến Win, **Restart Replay** rồi **Stop**. Kiểm tra tiến độ vẫn như trước. Xem ảnh `Solver → RVerify/Run1/L03-before7.png` và `L03-after7.png`.
 
 Đã thử ba tốc độ, tạm dừng giữa bước, khởi động lại, đóng cửa sổ, thoát Play Mode, tải lại mã và từ chối chiếm Play Mode khác. ID 999 và phiên cũ gây lỗi có chủ đích. Log của hai lượt có 12 ngoại lệ ở UnityEditor.Search.SearchDatabase và hai cảnh báo TLS của Unity. Hai tiến trình đều trả mã 0. Chưa thao tác chuột vật lý trong cửa sổ Editor hoặc thử riêng tùy chọn Disable Domain Reload.
+
+## Nghiệm thu trên fabff29
+
+06 QA chạy Unity 6000.3.10f1 bằng bản sao thử độc lập. Trong thư mục QA, xem `Q-fabff29/Run/EditMode.xml` (290/290), `Q-fabff29/PlayRetry/PlayMode.xml` (34/34) và log cùng tên. Lượt Play Mode đầu dừng giữa G06 và chưa có XML, đã loại khỏi kết quả. Bộ đầy đủ giữ 223 + 21 ca cũ. Xem các bảng `EditMode-cases.csv`, `PlayMode-cases.csv`, `Routes.csv`, `Replay.csv`, `Clicks.csv`, `Motion.csv` cùng thư mục Q-fabff29. Tám chuỗi P04 có 99 lượt. Năm chuỗi Solver có 69 lượt. Không cộng hai nhóm thành số lệnh độc lập.
+
+### G10 · Thời gian khung hình màn 5
+
+So sánh `QA → G10-d908345/Run1/Summary.csv` với `QA → Q-fabff29/G10/Summary.csv`. Mỗi ô là trung vị / phân vị 95 tính bằng ms. Mỗi cỡ có 360 khoảng khung trên mỗi bản. Đo riêng với camera kết xuất vào RenderTexture trong Unity batch, 24 xe khi chưa chọn. Probe mới khởi tạo sảnh và cô lập tiến độ. Phần đo giữ nguyên.
+
+| Kích thước | develop | Upgrade 02 |
+|---|---:|---:|
+| 640×308 | 4,086 / 7,898 | 3,563 / 7,388 |
+| 640×360 | 3,630 / 6,173 | 3,374 / 7,158 |
+| 1280×720 | 4,120 / 8,068 | 3,222 / 6,697 |
+| 360×640 | 4,679 / 7,571 | 2,665 / 5,616 |
+
+Ở 640×360, phân vị 95 tăng khoảng 0,99 ms. Không mẫu nào vượt 16,67 ms trên hai lượt đo. Các số này chỉ mô tả máy kiểm thử và điều kiện nêu trên, chưa thể dùng để suy ra tốc độ trên điện thoại hoặc Web.

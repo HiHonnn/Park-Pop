@@ -19,7 +19,7 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-V | 03 | H, C, A | Trạng thái xe | INTEGRATED | 046efb2 | 61d2b05 | Merge 599fc02. T/Run2 có 17.342 mẫu, không phát khói khi chờ hoặc đỗ. |
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | INTEGRATED | 599fc02 | 8ebe523 | Merge 19bb9a0. T/Run2 Unity 213 kiểm tra trong 3.080 khung, 69 lệnh, 15/15 sao. |
 | U2-R | 03 + 05 | D, H, V, T | Visual Replay | VERIFIED | f8abe06 | 376e661 + 6f00841 | Unity fabff29 đạt 69 lệnh, 5 Win, G15–16, Run1 và Reload mã 0, không ghi tiến độ. |
-| U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | RUNNING | fabff29 | — | 06 chạy trọn bộ Unity và đo lại G10. Chưa cấp lượt build Web. |
+| U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | RUNNING | fabff29 | fabff29 | 290/290 EditMode, 34/34 Play Mode. Đã đối chiếu XML. Chờ kết luận ma trận QA. |
 | U2-W | 01 + 06 | Q và 00 duyệt | Web chung | TODO | — | — | NOT RUN |
 | U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
 
