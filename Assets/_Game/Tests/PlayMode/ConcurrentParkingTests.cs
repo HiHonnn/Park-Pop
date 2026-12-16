@@ -65,6 +65,9 @@ namespace CarMatch.Tests.PlayMode
         // Chờ trong cùng frame để không chạy hết đường trước khi phát lệnh kế.
         IEnumerator PaceBurst()
         {
+            // Đảm bảo thêm cooldown theo đồng hồ mô phỏng. Vẫn đo khoảng nhấn thật bên dưới.
+            while (Seq > 0 && TestTimeUs() - lastAcceptedUs < 120000 - Time.captureDeltaTime * 1000000)
+                yield return null;
             double remaining = .155 - (Time.unscaledTimeAsDouble - accepted);
             if (remaining > 0)
             {
@@ -89,6 +92,7 @@ namespace CarMatch.Tests.PlayMode
             double now = Time.unscaledTimeAsDouble;
             double delta = (now - accepted) * 1000;
             accepted = now;
+            lastAcceptedUs = TestTimeUs();
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             Debug.Log($"Q1 click f={Time.frameCount} t={now:F5} dtMs={delta:F2} id={id} session={Session} seq={Seq}/{Presented} target={Reserved(id)}");
             if (rapid) Assert.That(delta, Is.InRange(150d, 200d));
@@ -122,7 +126,7 @@ namespace CarMatch.Tests.PlayMode
             var broken = LevelValidator.Parse("qa_broken", "{}");
             Assert.That(broken.Success, Is.False);
             LogAssert.Expect(LogType.Warning, string.Join("\n", broken.Errors));
-            controller.GetType().GetMethod("LoadLevels", Private).Invoke(controller, new object[] { broken });
+            InvokeController("LoadLobby", broken);
             yield return null;
             Assert.That(Phase, Is.EqualTo("LoadError"));
             Assert.That(Label("message"), Does.Contain("qa_broken"));
@@ -131,9 +135,9 @@ namespace CarMatch.Tests.PlayMode
             yield return Click(new Vector2(10, 10));
             Assert.That(Seq, Is.Zero);
             yield return Press("retry");
-            CheckLobby(0, 5);
+            CheckLobby(0, 6);
             yield return Choose(1);
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
         }
 
         [UnityTest]
@@ -454,9 +458,9 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(results.Count, Is.Zero);
             yield return Click(ButtonCenter("play"));
             yield return Until(() => Phase == "Lobby", "return from Start");
-            CheckLobby(0, 5);
+            CheckLobby(0, 6);
             yield return Choose(1);
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
             yield return Click(Center(2));
             Assert.That(Pending, Is.Positive);
             yield return EditorSceneManager.LoadSceneAsyncInPlayMode(Scene, new LoadSceneParameters(LoadSceneMode.Single));

@@ -19,7 +19,7 @@ namespace CarMatch.Tests.EditMode.Integration
             Assert.That(load.Success, Is.True, string.Join("\n", load.Errors));
             levels = load.Levels;
             Assert.That(levels.Select(l => l.Id), Is.EqualTo(
-                new[] { "level_01", "level_02", "level_03", "level_04", "level_05" }));
+                new[] { "level_01", "level_02", "level_03", "level_04", "level_05", "level_06" }));
         }
 
         // Mỗi số hex là tập ID hợp lệ ngay TRƯỚC lệnh, bit i cho xe i.
@@ -82,13 +82,13 @@ namespace CarMatch.Tests.EditMode.Integration
         public void K03_SolverReplaysWithParkingPaths()
         {
             int count = 0;
-            int[] lengths = { 6, 9, 12, 18, 24 };
-            int[] a = { 0, 0, 0, 1, 2 };
-            int[] b = { 1, 1, 2, 3, 4 };
+            int[] lengths = { 6, 9, 12, 18, 24, 18 };
+            var catalog = LevelRulesCatalog.Load(levels.Select(level => level.Id));
             for (int i = 0; i < levels.Count; i++)
             {
                 var level = levels[i];
                 Assert.That(level.Cars.Count, Is.EqualTo(lengths[i]));
+                var rules = catalog.For(level.Id);
                 var solved = PuzzleSolver.Solve(level, PuzzleRules.CreateInitialState(level),
                     new SearchOptions(100000, 5000));
                 Assert.That(solved.Status, Is.EqualTo(SolverStatus.Solvable));
@@ -104,15 +104,17 @@ namespace CarMatch.Tests.EditMode.Integration
                     steps++;
                     Assert.That(state.RemainingCarIds.Count, Is.EqualTo(level.Cars.Count - steps),
                         $"G19 {level.Id} after {steps} accepted commands");
-                    Assert.That(StarScoring.Calculate(state.Status, steps, lengths[i], a[i], b[i]),
+                    Assert.That(TimeStarPolicy.Calculate(state.Status, rules.ThreeStarCs,
+                        rules.ThreeStarCs, rules.TwoStarCs),
                         Is.EqualTo(steps == lengths[i] ? 3 : 0));
                     count++;
                 }
                 Assert.That(state.Status, Is.EqualTo(GameStatus.Win));
                 Assert.That(steps, Is.EqualTo(level.Cars.Count));
+                if (i == 4) Assert.That(count, Is.EqualTo(69));
                 Console.WriteLine($"G19 {level.Id} N={level.Cars.Count} S={steps} replay=Win");
             }
-            Assert.That(count, Is.EqualTo(69));
+            Assert.That(count, Is.EqualTo(87));
         }
 
         // Hai kết quả minh họa theo II.D, không phải hai đường đi của DFS.
@@ -124,10 +126,11 @@ namespace CarMatch.Tests.EditMode.Integration
             Assert.That(minimum, Is.EqualTo(12));
             foreach (var sample in samples)
             {
-                int stars = StarScoring.Calculate(GameStatus.Win, sample.steps, minimum, 0, 2);
+                Assert.That(sample.steps, Is.EqualTo(minimum));
+                int stars = TimeStarPolicy.Calculate(GameStatus.Win, 1600, 1600, 2600);
                 Assert.That(stars, Is.EqualTo(3), $"simulated peak={sample.peak}");
             }
-            Assert.That(StarScoring.Calculate(GameStatus.Lose, 7, minimum, 0, 2), Is.Zero);
+            Assert.That(TimeStarPolicy.Calculate(GameStatus.Lose, 0, 1600, 2600), Is.Zero);
         }
 
         [Test]
@@ -150,6 +153,147 @@ namespace CarMatch.Tests.EditMode.Integration
             Assert.That(loss.LoseReason, Is.EqualTo(LoseReason.HolderFull));
             Assert.That(MoveResolver.TryApplyMove(level, loss.ResultingState, 8).Failure,
                 Is.EqualTo(MoveFailure.GameOver));
+        }
+
+        static readonly int[] SixWin = { 0, 1, 2, 3, 4, 5, 8, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17 };
+
+        [Test]
+        public void T15_T21_SixthLevelSeventhChoiceDoesNotMutateParent()
+        {
+            var level = levels[5];
+            var parent = PuzzleRules.CreateInitialState(level);
+            Assert.That(Pathfinder.GetLegalMoves(level, parent), Is.EqualTo(new[] { 0, 1, 2 }));
+            for (int id = 0; id < 6; id++)
+            {
+                var move = MoveResolver.TryApplyMove(level, parent, id);
+                Assert.That(move.Valid, Is.True);
+                parent = move.ResultingState;
+            }
+            Assert.That(Pathfinder.GetLegalMoves(level, parent), Is.EqualTo(new[] { 6, 7, 8 }));
+            var winPath = MoveResolver.TryApplyMove(level, parent, 8);
+            var loss = MoveResolver.TryApplyMove(level, parent, 6);
+            Assert.That(parent.HolderCarIds, Is.EqualTo(new[] { 0, 4, 1, 5, 2, 3 }));
+            Assert.That(parent.RemainingCarIds, Is.EquivalentTo(Enumerable.Range(6, 12)));
+            Assert.That(winPath.Status, Is.EqualTo(GameStatus.Playing));
+            Assert.That(winPath.HolderAfterInsert, Is.EqualTo(new[] { 0, 4, 8, 1, 5, 2, 3 }));
+            Assert.That(winPath.MatchedCarIds, Is.EqualTo(new[] { 0, 4, 8 }));
+            Assert.That(winPath.ResultingState.HolderCarIds, Is.EqualTo(new[] { 1, 5, 2, 3 }));
+            Assert.That(loss.Status, Is.EqualTo(GameStatus.Lose));
+            Assert.That(loss.LoseReason, Is.EqualTo(LoseReason.HolderFull));
+            Assert.That(loss.MatchedCarIds, Is.Empty);
+            Assert.That(loss.ResultingState.HolderCarIds, Is.EqualTo(new[] { 0, 4, 1, 5, 2, 6, 3 }));
+            Assert.That(loss.ResultingState.RemainingCarIds.Count, Is.EqualTo(11));
+            Assert.That(MoveResolver.TryApplyMove(level, loss.ResultingState, 8).Failure,
+                Is.EqualTo(MoveFailure.GameOver));
+        }
+
+        static void ReplayWin(LevelDefinition level, int[] ids)
+        {
+            var state = PuzzleRules.CreateInitialState(level);
+            foreach (int id in ids)
+            {
+                var move = MoveResolver.TryApplyMove(level, state, id);
+                Assert.That(move.Valid, Is.True, $"car {id}");
+                int slot = move.HolderAfterInsert.ToList().IndexOf(id);
+                Assert.That(Pathfinder.FindParkingPath(level, state, id, slot).Found, Is.True);
+                state = move.ResultingState;
+            }
+            Assert.That(state.Status, Is.EqualTo(GameStatus.Win));
+            Assert.That(state.RemainingCarIds, Is.Empty);
+            Assert.That(state.HolderCarIds, Is.Empty);
+        }
+
+        [TestCase(28000000L, 2800, 3)]
+        [TestCase(28004000L, 2800, 3)]
+        [TestCase(28005000L, 2801, 2)]
+        [TestCase(28010000L, 2801, 2)]
+        [TestCase(42000000L, 4200, 2)]
+        [TestCase(42010000L, 4201, 1)]
+        public void T02_T03_SameSixthWinDifferentActiveTimes(long us, int cs, int stars)
+        {
+            ReplayWin(levels[5], SixWin);
+            var rules = LevelRulesCatalog.Load(levels.Select(l => l.Id)).For("level_06");
+            long actual = TimeStarPolicy.ToCentiseconds(us);
+            Assert.That(actual, Is.EqualTo(cs));
+            Assert.That(TimeStarPolicy.Calculate(GameStatus.Win, actual, rules.ThreeStarCs, rules.TwoStarCs),
+                Is.EqualTo(stars));
+        }
+
+        static string Asset(string path) => UnityEngine.Resources.Load<UnityEngine.TextAsset>(path).text;
+
+        static string AppendRow(string json, string row) => json.Insert(json.LastIndexOf(']'), "," + row);
+
+        [TestCase(false, false)]
+        [TestCase(true, false)]
+        [TestCase(false, true)]
+        public void T21_T23_SeventhJsonAndRulesStayInMemory(bool traffic, bool defaults)
+        {
+            var sources = levels.ToDictionary(l => l.Id, l => Asset("Levels/" + l.Id));
+            sources.Add("00_qa", @"{""schemaVersion"":1,""id"":""qa_seven"",""order"":7,
+                ""displayName"":""Seven"",""width"":3,""height"":3,""holderCapacity"":7,
+                ""walls"":[],""exits"":[{""x"":1,""y"":0}],""cars"":[
+                {""id"":42,""color"":""Green"",""x"":0,""y"":2},
+                {""id"":7,""color"":""Green"",""x"":1,""y"":2},
+                {""id"":81,""color"":""Green"",""x"":2,""y"":2}]}");
+            var result = LevelRepository.LoadFromJson(sources);
+            Assert.That(result.Success, Is.True, string.Join(", ", result.Errors));
+            Assert.That(result.Levels.Count, Is.EqualTo(7));
+            var seven = result.Levels.Last();
+            Assert.That(seven.Id, Is.EqualTo("qa_seven"));
+            string stars = Asset("Scoring/Stars"), road = Asset("Scoring/Traffic");
+            if (!defaults) stars = AppendRow(stars,
+                @"{""levelId"":""qa_seven"",""threeStarCs"":1100,""twoStarCs"":1700}");
+            if (traffic) road = AppendRow(road,
+                @"{""levelId"":""qa_seven"",""firstWarningMs"":1000,""warningMs"":500,""crossingMs"":900,
+                   ""openAfterCrossingMs"":2000,""vehicle"":""Compact"",""direction"":""LeftToRight""}");
+            var catalog = LevelRulesCatalog.Parse(stars, road, result.Levels.Select(l => l.Id));
+            var rule = catalog.For(seven.Id);
+            Assert.That(rule.UsesDefault, Is.EqualTo(defaults));
+            Assert.That(rule.ThreeStarCs, Is.EqualTo(defaults ? 3000 : 1100));
+            Assert.That(rule.TwoStarCs, Is.EqualTo(defaults ? 5000 : 1700));
+            int a = rule.ThreeStarCs, b = rule.TwoStarCs;
+            Assert.That(new[] { a, a + 1, b, b + 1 }.Select(cs => TimeStarPolicy.Calculate(GameStatus.Win, cs, a, b)),
+                Is.EqualTo(new[] { 3, 2, 2, 1 }));
+            if (traffic)
+            {
+                var cfg = rule.Traffic;
+                Assert.That(cfg, Is.Not.Null);
+                Assert.That(new[] { cfg.FirstWarningMs, cfg.WarningMs, cfg.CrossingMs, cfg.OpenAfterCrossingMs },
+                    Is.EqualTo(new[] { 1000, 500, 900, 2000 }));
+            }
+            else Assert.That(rule.Traffic, Is.Null);
+            Assert.That(catalog.For("level_06").Traffic.FirstWarningMs, Is.EqualTo(5000));
+            ReplayWin(seven, new[] { 42, 7, 81 });
+            var solved = PuzzleSolver.Solve(seven, PuzzleRules.CreateInitialState(seven), new SearchOptions(1000, 5000));
+            Assert.That(solved.Status, Is.EqualTo(SolverStatus.Solvable));
+            ReplayWin(seven, solved.SolutionCarIds.ToArray());
+            Assert.That(LevelRepository.LoadAll().Levels.Select(l => l.Id), Is.EqualTo(levels.Select(l => l.Id)));
+            Assert.Throws<FormatException>(() => LevelRulesCatalog.Load(levels.Select(l => l.Id)).For(seven.Id));
+        }
+
+        [Test]
+        public void T23_ReleaseTablesRequireFullCatalogueAndRejectCorruption()
+        {
+            var ids = levels.Select(l => l.Id).ToArray();
+            var catalog = LevelRulesCatalog.Load(ids);
+            Assert.That(ids.Select(id => catalog.For(id).ThreeStarCs), Is.EqualTo(new[] { 800, 1200, 1600, 2300, 3200, 2800 }));
+            Assert.That(ids.Select(id => catalog.For(id).TwoStarCs), Is.EqualTo(new[] { 1400, 2000, 2600, 3600, 4800, 4200 }));
+            Assert.That(ids.All(id => !catalog.For(id).UsesDefault), Is.True);
+            Assert.That(ids.Where(id => catalog.For(id).Traffic != null), Is.EqualTo(new[] { "level_06" }));
+            var cfg = catalog.For("level_06").Traffic;
+            Assert.That(new[] { cfg.FirstWarningMs, cfg.WarningMs, cfg.CrossingMs, cfg.OpenAfterCrossingMs },
+                Is.EqualTo(new[] { 5000, 2000, 1400, 6000 }));
+            Assert.That(cfg.Vehicle, Is.EqualTo("Compact"));
+            Assert.That(cfg.Direction, Is.EqualTo("LeftToRight"));
+            string stars = Asset("Scoring/Stars"), road = Asset("Scoring/Traffic");
+            Assert.Throws<FormatException>(() => LevelRulesCatalog.Parse(stars, road, ids.Take(5)));
+            Assert.Throws<FormatException>(() => LevelRulesCatalog.Parse(stars, null, ids));
+            var duplicate = AppendRow(stars, @"{""levelId"":""level_06"",""threeStarCs"":1,""twoStarCs"":2}");
+            Assert.That(Assert.Throws<FormatException>(() => LevelRulesCatalog.Parse(duplicate, road, ids)).Message,
+                Does.Contain("level_06").And.Contain("Stars"));
+            Assert.That(Assert.Throws<FormatException>(() =>
+                LevelRulesCatalog.Parse(stars, road.Replace("LeftToRight", "Unknown"), ids)).Message,
+                Does.Contain("direction").And.Contain("Traffic"));
         }
     }
 }

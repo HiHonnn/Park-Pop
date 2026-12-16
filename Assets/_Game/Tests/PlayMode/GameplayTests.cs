@@ -30,13 +30,15 @@ namespace CarMatch.Tests.PlayMode
             new[] { 0, 3, 5, 7, 1, 8, 2, 4, 6 },
             new[] { 0, 1, 2, 3, 4, 5, 8, 7, 11, 9, 6, 10 },
             new[] { 0, 1, 2, 3, 4, 5, 8, 6, 7, 10, 9, 12, 11, 14, 13, 15, 16, 17 },
-            new[] { 0, 1, 2, 3, 4, 5, 7, 6, 8, 10, 9, 11, 14, 13, 16, 12, 22, 23, 21, 18, 15, 17, 19, 20 }
+            new[] { 0, 1, 2, 3, 4, 5, 7, 6, 8, 10, 9, 11, 14, 13, 16, 12, 22, 23, 21, 18, 15, 17, 19, 20 },
+            new[] { 0, 1, 2, 3, 4, 5, 8, 6, 7, 9, 10, 11, 12, 13, 14, 15, 16, 17 }
         };
         static readonly int[][] Losses =
         {
             new[] { 0, 1, 2, 3, 4, 5, 7 },
             new[] { 0, 1, 2, 3, 4, 5, 8, 6, 7, 11 },
-            new[] { 0, 1, 2, 3, 4, 5, 7, 6, 8, 10, 9, 13, 11 }
+            new[] { 0, 1, 2, 3, 4, 5, 7, 6, 8, 10, 9, 13, 11 },
+            new[] { 0, 1, 2, 3, 4, 5, 6 }
         };
 
         Component controller, hud;
@@ -110,6 +112,7 @@ namespace CarMatch.Tests.PlayMode
         public IEnumerator OpenGameplay()
         {
             accepted = double.NegativeInfinity;
+            lastAcceptedUs = 0;
             oldDelta = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 30;
             // Editor batch không có Game View được focus. Dùng bản sao trong RAM.
@@ -129,8 +132,22 @@ namespace CarMatch.Tests.PlayMode
             hud = Field<Component>(controller, "hud");
             panel = Field<GameObject>(hud, "resultPanel");
             results = panel.AddComponent<ResultCounter>();
-            Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(5));
+            Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(6));
             StartRecording();
+            runTrace.Clear();
+            InvokeController("SetRunTrace", (Action<string>)runTrace.Add);
+            // Nguồn thời gian mô phỏng cùng nhịp capture, độc lập timestamp input.
+            manualUs = 0;
+            manualTime = TestContext.CurrentContext.Test.MethodName switch
+            {
+                nameof(T01_SixthStartsOnFirstAcceptedInputOnly) or
+                nameof(T02_T03_T04_FirstWinScoresAtArrivalBeforeMatching) or
+                nameof(T05_CancelFinishingBeforeLastArrival) or
+                nameof(T06_ModalFocusAndHiddenShareOnePause) or
+                nameof(T07_ImportOncePreserveStarsAndImproveTimeSeparately) => true,
+                _ => false
+            };
+            InvokeController("SetTimeSource", (Func<long>)TestTimeUs);
             yield return SetTarget(500, 800);
             var start = Field<GameObject>(hud, "startPanel");
             Assert.That(Phase, Is.EqualTo("Start"));
@@ -166,11 +183,11 @@ namespace CarMatch.Tests.PlayMode
             yield return null;
             Assert.That(Session, Is.EqualTo(generation + 1));
             Assert.That(start.activeSelf, Is.False);
-            CheckLobby(0, 5);
-            Assert.That(storage.Reads, Is.EqualTo(1));
+            CheckLobby(0, 6);
+            Assert.That(storage.ReadKeys, Is.EqualTo(new[] { V2, V1 }));
             yield return Choose(1);
             Assert.That(Field<GameObject>(hud, "header").activeInHierarchy, Is.True);
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
         }
 
         [UnityTearDown]
@@ -186,6 +203,7 @@ namespace CarMatch.Tests.PlayMode
             if (target) UnityEngine.Object.Destroy(target);
             if (results) UnityEngine.Object.Destroy(results);
             yield return null;
+            storage?.CheckIsolation();
             Assert.That(violation, Is.Null);
         }
 
@@ -199,12 +217,13 @@ namespace CarMatch.Tests.PlayMode
             Assert.Fail($"Timeout {step} session={Session} seq={Seq}/{Presented} phase={Phase} stage={Stage}");
         }
 
-        // captureDeltaTime chỉ cố định bước animation. Input dùng đồng hồ unscaled.
+        // Giữ cả khoảng nhấn unscaled lẫn ngưỡng 120 ms của RunClock.
         double accepted;
 
         IEnumerator WaitForInputWindow()
         {
-            while (Time.unscaledTimeAsDouble - accepted < .125) yield return null;
+            while (Time.unscaledTimeAsDouble - accepted < .125 ||
+                (Seq > 0 && TestTimeUs() - lastAcceptedUs < 120000)) yield return null;
         }
 
         IEnumerator Click(Vector2 point, bool paced = false)
@@ -216,7 +235,11 @@ namespace CarMatch.Tests.PlayMode
             int before = Seq;
             InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left));
             yield return null;
-            if (Seq > before) accepted = Time.unscaledTimeAsDouble;
+            if (Seq > before)
+            {
+                accepted = Time.unscaledTimeAsDouble;
+                lastAcceptedUs = TestTimeUs();
+            }
             Assert.That(mouse.leftButton.isPressed, Is.True, $"Mouse down {point}, read {mouse.position.ReadValue()}");
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             yield return null;
@@ -286,7 +309,7 @@ namespace CarMatch.Tests.PlayMode
         {
             var move = MoveResolver.TryApplyMove(Level, State, id);
             Assert.That(move.Valid, Is.True, $"{Level.Id} car={id}");
-            bool seventh = Level.Id == "level_03" && State.HolderCarIds.Count == 6;
+            bool seventh = (Level.Id == "level_03" || Level.Id == "level_06") && Seq == 6;
             int seq = Seq;
             int matches = Matches;
             var instance = Car(id);
@@ -325,6 +348,7 @@ namespace CarMatch.Tests.PlayMode
         {
             int count = results.Count;
             int writes = storage.Writes;
+            var old = storage.Json == null ? null : storage.Record(Level.Id);
             int high = 0;
             for (int i = 0; i < ids.Length; i++)
             {
@@ -333,6 +357,12 @@ namespace CarMatch.Tests.PlayMode
                 Assert.That(State.RemainingCarIds.Count, Is.EqualTo(Level.Cars.Count - i - 1));
                 Assert.That(storage.Writes, Is.EqualTo(writes + (win && i == ids.Length - 1 ? 1 : 0)));
                 high = Math.Max(high, State.HolderCarIds.Count);
+                if (Level.Id == "level_06" && i == 6)
+                {
+                    Assert.That(State.HolderCarIds, Is.EqualTo(win
+                        ? new[] { 1, 5, 2, 3 } : new[] { 0, 4, 1, 5, 2, 6, 3 }));
+                    Assert.That(State.Status, Is.EqualTo(win ? GameStatus.Playing : GameStatus.Lose));
+                }
                 if (Level.Id == "level_03" && i == 6)
                 {
                     Assert.That(State.HolderCarIds, Is.EqualTo(win
@@ -352,13 +382,21 @@ namespace CarMatch.Tests.PlayMode
                 Assert.That(Field<GameObject>(hud, "starRow").activeInHierarchy, Is.False);
                 Assert.That(Field<Text>(hud, "record").gameObject.activeInHierarchy, Is.False);
             }
-            Assert.That(Field<int>(controller, "stars"), Is.EqualTo(win ? 3 : 0));
+            if (!win)
+            {
+                Assert.That(Field<int>(controller, "stars"), Is.Zero);
+                Assert.That(ScoreCs, Is.EqualTo(-1));
+            }
             Assert.That(Button("resultLobby").gameObject.activeInHierarchy, Is.True);
             if (win)
             {
                 Assert.That(Seq, Is.EqualTo(Level.Cars.Count));
-                CheckWinDetails($"Kỷ lục 3 sao · {Seq} bước");
-                CheckRecord(Level.Id, Seq);
+                int earned = CheckScore();
+                long best = old != null && old.hasTime ? Math.Min(old.bestTimeCs, ScoreCs) : ScoreCs;
+                int timed = Math.Max(old?.bestTimeStars ?? 0, earned);
+                CheckWinDetails(Math.Max(old?.preservedStars ?? 0, timed) > earned
+                    ? "Đã giữ thành tích trước đây" : $"Kỷ lục {Timer(best)}");
+                CheckRecord(Level.Id, best, timed);
             }
             if (last && win)
             {
@@ -377,33 +415,34 @@ namespace CarMatch.Tests.PlayMode
         [UnityTest]
         public IEnumerator P04_AllEightRoutesRetryNextAndCompleteOnce()
         {
-            int[] peaks = { 2, 3, 6, 6, 6 };
+            int[] peaks = { 2, 3, 6, 6, 6, 6 };
             for (int i = 0; i < Wins.Length; i++)
             {
-                CheckFresh(i + 1, 5);
+                CheckFresh(i + 1, 6);
                 Assert.That(Level.Id, Is.EqualTo($"level_{i + 1:00}"));
                 if (i >= 2)
                 {
-                    yield return Replay(Losses[i - 2], false, 7, 5);
+                    yield return Replay(Losses[i - 2], false, 7, 6);
                     yield return Press("retry");
-                    CheckFresh(i + 1, 5);
+                    CheckFresh(i + 1, 6);
                 }
-                yield return Replay(Wins[i], true, peaks[i], 5);
-                if (i < 4) yield return Press("next");
+                yield return Replay(Wins[i], true, peaks[i], 6);
+                if (i == 4) Assert.That(results.Count, Is.EqualTo(8));
+                if (i + 1 < Wins.Length) yield return Press("next");
             }
-            Assert.That(results.Count, Is.EqualTo(8));
-            Assert.That(storage.Writes, Is.EqualTo(5));
-            Assert.That(storage.Records().Sum(r => r.bestSteps), Is.EqualTo(69));
-            Assert.That(storage.Records().Sum(r => r.bestStars), Is.EqualTo(15));
+            Assert.That(results.Count, Is.EqualTo(10));
+            Assert.That(storage.Writes, Is.EqualTo(6));
+            Assert.That(storage.Records().Length, Is.EqualTo(6));
+            Assert.That(storage.Records().All(r => r.won && r.hasTime), Is.True);
             yield return Press("retry");
-            CheckFresh(5, 5);
+            CheckFresh(6, 6);
             yield return Click(ButtonCenter("back"));
             yield return Press("leave");
-            CheckLobby(5, 5);
+            CheckLobby(6, 6);
             yield return ReloadProgress();
-            CheckLobby(5, 5);
-            yield return ContinueFromLobby(5);
-            Debug.Log("U2 G07/G19 complete once, Retry and persisted Continue on level 5");
+            CheckLobby(6, 6);
+            yield return ContinueFromLobby(6);
+            Debug.Log("T21 87 win + 37 loss commands, Retry and persisted Continue on level 6");
         }
 
         [UnityTest]
@@ -420,7 +459,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Pending, Is.Positive);
             yield return Press("restart");
             yield return new WaitForSeconds(2f);
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
             Assert.That(Car(2).position, Is.EqualTo(start));
             yield return Move(0);
             yield return Move(3);
@@ -429,21 +468,26 @@ namespace CarMatch.Tests.PlayMode
                 "blue shifts right");
             yield return Press("restart");
             yield return new WaitForSeconds(2f);
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
             foreach (int id in Wins[0].Take(5)) yield return Move(id);
             yield return Click(Center(5), paced: true);
             Assert.That(Phase, Is.EqualTo("Resolving"));
-            Assert.That(Button("back").interactable, Is.False);
-            CheckRecord("level_01", 6);
-            Assert.That(storage.Writes, Is.EqualTo(1));
+            Assert.That(RunStage, Is.EqualTo("Finishing"));
+            Assert.That(Button("back").interactable, Is.True);
+            Assert.That(storage.Writes, Is.Zero);
             yield return Until(() => Stage == "Matching", "last triple");
+            Assert.That(Button("back").interactable, Is.False);
+            int earned = CheckScore();
+            long score = ScoreCs;
+            CheckRecord("level_01", score, earned);
+            Assert.That(storage.Writes, Is.EqualTo(1));
             Assert.That(State.Status, Is.EqualTo(GameStatus.Win));
             Assert.That(panel.activeSelf, Is.False);
             yield return Press("restart");
             yield return new WaitForSeconds(2f);
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
             Assert.That(results.Count, Is.Zero);
-            CheckRecord("level_01", 6);
+            CheckRecord("level_01", score, earned);
             Assert.That(storage.Writes, Is.EqualTo(1));
             yield return Move(0);
         }
@@ -451,7 +495,7 @@ namespace CarMatch.Tests.PlayMode
         [UnityTest]
         public IEnumerator P02_BlockedTouchShakeAndUnlock()
         {
-            yield return Replay(Wins[0], true, 2, 5);
+            yield return Replay(Wins[0], true, 2, 6);
             yield return Press("next");
             yield return Move(0);
             yield return Move(3);
@@ -561,7 +605,7 @@ namespace CarMatch.Tests.PlayMode
             yield return Resize(800, 450);
             yield return Move(5);
             yield return Press("restart");
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
             // Một lớp UI tạm ngay trên xe kiểm tra raycast, không lưu scene.
             var cover = new GameObject("TestOverlay", typeof(RectTransform), typeof(Image));
             cover.transform.SetParent(hud.transform, false);
@@ -570,7 +614,7 @@ namespace CarMatch.Tests.PlayMode
             rect.localPosition = new Vector3(rect.localPosition.x, rect.localPosition.y, 0);
             yield return null;
             yield return Click(Center(0));
-            CheckFresh(1, 5);
+            CheckFresh(1, 6);
             UnityEngine.Object.Destroy(cover);
             yield return null;
             yield return Move(0);
@@ -623,50 +667,50 @@ namespace CarMatch.Tests.PlayMode
         }
 
         [UnityTest]
-        public IEnumerator U17_P04_SixthLevelInMemoryOnly()
+        public IEnumerator U17_P04_SeventhLevelInMemoryOnly()
         {
             var sources = Resources.LoadAll<TextAsset>("Levels").ToDictionary(x => x.name, x => x.text);
-            sources.Add("00_qa", @"{""schemaVersion"":1,""id"":""qa_six"",""order"":6,
-                ""displayName"":""Six"",""width"":3,""height"":3,""holderCapacity"":7,
+            sources.Add("00_qa", @"{""schemaVersion"":1,""id"":""qa_seven"",""order"":7,
+                ""displayName"":""Seven"",""width"":3,""height"":3,""holderCapacity"":7,
                 ""walls"":[],""exits"":[{""x"":1,""y"":0}],""cars"":[
                 {""id"":42,""color"":""Green"",""x"":0,""y"":2},
                 {""id"":7,""color"":""Green"",""x"":1,""y"":2},
                 {""id"":81,""color"":""Green"",""x"":2,""y"":2}]}");
-            var six = LevelRepository.LoadFromJson(sources);
-            Assert.That(six.Success, Is.True);
-            Assert.That(six.Levels.Count, Is.EqualTo(6));
-            yield return ReloadProgress(six);
-            CheckLobby(0, 6);
-            Assert.That(Hint(6), Is.EqualTo("Vượt màn 5"));
-            Assert.That(Hint(7), Is.EqualTo("Sắp ra mắt"));
+            var seven = LevelRepository.LoadFromJson(sources);
+            Assert.That(seven.Success, Is.True);
+            Assert.That(seven.Levels.Count, Is.EqualTo(7));
+            yield return ReloadProgress(seven);
+            CheckLobby(0, 7);
+            Assert.That(Hint(7), Is.EqualTo("Vượt màn 6"));
+            Assert.That(Hint(8), Is.EqualTo("Sắp ra mắt"));
             yield return Choose(1);
             yield return null;
-            for (int i = 0; i < 5; i++)
+            for (int i = 0; i < Wins.Length; i++)
             {
-                CheckFresh(i + 1, 6);
-                yield return Replay(Wins[i], true, i == 0 ? 2 : i == 1 ? 3 : 6, 6);
+                CheckFresh(i + 1, 7);
+                yield return Replay(Wins[i], true, i == 0 ? 2 : i == 1 ? 3 : 6, 7);
                 yield return Press("next");
             }
-            CheckFresh(6, 6);
-            Assert.That(Level.Id, Is.EqualTo("qa_six"));
+            CheckFresh(7, 7);
+            Assert.That(Level.Id, Is.EqualTo("qa_seven"));
             yield return Click(ButtonCenter("back"));
             yield return Press("leave");
-            CheckLobby(5, 6);
-            Assert.That(Hint(6), Is.EqualTo("Chơi"));
-            yield return Choose(6);
-            CheckFresh(6, 6);
-            Assert.That(Level.Id, Is.EqualTo("qa_six"));
+            CheckLobby(6, 7);
+            Assert.That(Hint(7), Is.EqualTo("Chơi"));
+            yield return Choose(7);
+            CheckFresh(7, 7);
+            Assert.That(Level.Id, Is.EqualTo("qa_seven"));
             yield return Move(42);
             yield return Press("restart");
-            CheckFresh(6, 6);
-            yield return Replay(new[] { 42, 7, 81 }, true, 2, 6);
+            CheckFresh(7, 7);
+            yield return Replay(new[] { 42, 7, 81 }, true, 2, 7);
             yield return Press("resultLobby");
-            CheckLobby(6, 6);
-            Assert.That(storage.Writes, Is.EqualTo(6));
-            Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(5));
+            CheckLobby(7, 7);
+            Assert.That(storage.Writes, Is.EqualTo(7));
+            Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(6));
             yield return ReloadProgress();
-            CheckLobby(5, 5);
-            Assert.That(Hint(6), Is.EqualTo("Sắp ra mắt"));
+            CheckLobby(6, 6);
+            Assert.That(Hint(7), Is.EqualTo("Sắp ra mắt"));
         }
     }
 }

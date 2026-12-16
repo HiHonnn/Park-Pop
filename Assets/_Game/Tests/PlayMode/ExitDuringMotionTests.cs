@@ -1,7 +1,6 @@
 #if UNITY_EDITOR
 using System.Collections;
 using System.Linq;
-using CarMatch.Data;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.TestTools;
@@ -14,7 +13,7 @@ namespace CarMatch.Tests.PlayMode
         public IEnumerator G06_ShakeIsPausedAndCancelledOnLeave()
         {
             var text = Resources.Load<TextAsset>("Levels/level_02").text;
-            var data = LevelValidator.Parse("level_02", text);
+            var data = WithFirstBoard(text);
             Assert.That(data.Success, Is.True);
             yield return ReloadProgress(data);
             yield return Choose(1);
@@ -42,13 +41,13 @@ namespace CarMatch.Tests.PlayMode
                 }
             }
             yield return Press("leave");
-            CheckLobby(0, 1);
+            CheckLobby(0, 6);
             yield return Choose(1);
             yield return new WaitForSeconds(.5f);
             Assert.That(Field<int>(controller, "shakes"), Is.Zero);
             Assert.That(visual == null, Is.True);
             Assert.That(storage.Writes, Is.Zero);
-            CheckFresh(1, 1);
+            CheckFresh(1, 6);
         }
 
         [UnityTest] public IEnumerator G06_Driving() => ExitDuring("Driving");
@@ -107,7 +106,8 @@ namespace CarMatch.Tests.PlayMode
             var positions = ids.Select(id => Car(id).position).ToArray();
             var slots = ids.Select(Reserved).ToArray();
             int presented = Presented, pending = Pending, matches = Matches;
-            float time = Field<float>(controller, "stageTime");
+            long active = ActiveUs;
+            long time = Field<long>(controller, "stageUs");
             Capture("G06-paused-" + moment);
             // F vẫn ở đầu sân, ngoài hai nút trong hộp xác nhận.
             yield return Click(Center(F));
@@ -119,7 +119,8 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Presented, Is.EqualTo(presented));
             Assert.That(Pending, Is.EqualTo(pending));
             Assert.That(Matches, Is.EqualTo(matches));
-            Assert.That(Field<float>(controller, "stageTime"), Is.EqualTo(time));
+            Assert.That(ActiveUs, Is.EqualTo(active));
+            Assert.That(Field<long>(controller, "stageUs"), Is.EqualTo(time));
             Assert.That(Cars.Keys, Is.EquivalentTo(ids));
             Assert.That(ids.Select(id => Car(id).position), Is.EqualTo(positions));
             Assert.That(ids.Select(Reserved), Is.EqualTo(slots));
@@ -129,7 +130,7 @@ namespace CarMatch.Tests.PlayMode
         {
             // Lấy mẫu dày hơn cho pha dịch một ô. Vẫn đo nhấn theo thời gian unscaled.
             if (moment == "Shifting") Time.captureDeltaTime = 1f / 60;
-            var data = LevelValidator.Parse("qa_exit", moment == "Waiting" ? NarrowBoard() : LongBoard);
+            var data = WithFirstBoard(moment == "Waiting" ? NarrowBoard() : LongBoard);
             Assert.That(data.Success, Is.True, string.Join(", ", data.Errors));
             yield return ReloadProgress(data);
             yield return Choose(1);
@@ -151,13 +152,13 @@ namespace CarMatch.Tests.PlayMode
             yield return FreezeAndCheck(moment);
             var oldCars = Cars.Keys.Cast<int>().Select(Car).ToArray();
             yield return Press("leave");
-            CheckLobby(0, 1);
+            CheckLobby(0, 6);
             Assert.That(oldCars.All(t => !t), Is.True);
             Assert.That(Bay == null, Is.True);
             yield return Choose(1);
-            CheckFresh(1, 1);
+            CheckFresh(1, 6);
             yield return new WaitForSeconds(12f);
-            CheckFresh(1, 1);
+            CheckFresh(1, 6);
             Assert.That(storage.Writes, Is.Zero);
             Assert.That(results.Count, Is.Zero);
             yield return Move(A);
