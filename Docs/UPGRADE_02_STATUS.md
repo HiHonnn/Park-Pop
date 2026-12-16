@@ -10,11 +10,11 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-F | 03 | 00 | P1 đổi tab | INTEGRATED | 989c10d | f6e1a16 | Merge 3d129a2. Node 24/24, Chrome và Edge 9/9 DOM mỗi bên, chờ kiểm P1 Web. |
 | U2-C | 02 | 00 | Lệnh và điểm sao | INTEGRATED | 989c10d | be20e3b | Merge 8f79710. Mono 96/96 Domain, 98/98 Data. U2-C/*.xml |
 | U2-S | 05 | 00 | Bằng chứng Solver | VERIFIED | 989c10d | 989c10d | Solver/Checks/U2-S.json. Mono xác minh chuỗi 5/5 Win, 69 lượt. Chưa thử cửa sổ Unity. |
-| U2-A | 07 | 00 | Đèn, neo, khói | RUNNING | 989c10d | — | Đã nhận qua Codex, chưa nghiệm thu |
+| U2-A | 07 | 00 | Đèn, neo, khói | INTEGRATED | 989c10d | da694d8 | Merge 810aaff. Art/Ready-640x308.png, Drive48-640x308.png. Hai lượt sinh giữ 64 tệp và 34 GUID, chờ V. |
 | U2-Q0 | 06 | 00 | Ma trận kiểm thử | INTEGRATED | 989c10d | 3c37ec3 | Merge 8a35998. Ma trận G01–19, K01–11, 223 + 21 cũ, fixture RAM cho G05. |
 | U2-M | 05 | S | Chứng minh số lượt | INTEGRATED | 989c10d | 115c0b3 | Merge 27b4fac. 69 lần chuyển đúng N−k, 5/5 Win, SolverMenu.VerifySolution. |
 | U2-D | 05 | S, M | Dashboard | RUNNING | 27b4fac | — | Editor và test Solver |
-| U2-L | 04 | C, M | Cấu hình sao | RUNNING | 27b4fac | — | Cấu hình ngưỡng riêng theo ID |
+| U2-L | 04 | C, M | Cấu hình sao | INTEGRATED | 27b4fac | 6b07292 | Merge 18863de. Đủ 5 ID và ngưỡng D2. Xem LEVEL_RESULTS.md. |
 | U2-H | 03 | F | Sảnh và tiến độ | RUNNING | 3d129a2 | — | Sảnh, lưu tiến độ và điều hướng |
 | U2-V | 03 | H, C, A | Trạng thái xe | TODO | — | — | NOT RUN |
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | TODO | — | — | NOT RUN |
