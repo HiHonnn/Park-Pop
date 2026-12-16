@@ -18,8 +18,8 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-H | 03 | F | Sảnh và tiến độ | INTEGRATED | 3d129a2 | 223ceb6 | Merge 046efb2. Mono 30/30. T đã sửa lỗi CanvasRenderer của khóa và xác nhận cuộn. |
 | U2-V | 03 | H, C, A | Trạng thái xe | INTEGRATED | 046efb2 | 61d2b05 | Merge 599fc02. T/Run2 có 17.342 mẫu, không phát khói khi chờ hoặc đỗ. |
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | INTEGRATED | 599fc02 | 8ebe523 | Merge 19bb9a0. T/Run2 Unity 213 kiểm tra trong 3.080 khung, 69 lệnh, 15/15 sao. |
-| U2-R | 03 + 05 | D, H, V, T | Visual Replay | INTEGRATED | f8abe06 | 376e661 + 6f00841 | Merge a01982e và fabff29. Mono 69 lệnh, chờ G15–16 trong Unity. |
-| U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | TODO | — | — | NOT RUN |
+| U2-R | 03 + 05 | D, H, V, T | Visual Replay | VERIFIED | f8abe06 | 376e661 + 6f00841 | Unity fabff29 đạt 69 lệnh, 5 Win, G15–16, Run1 và Reload mã 0, không ghi tiến độ. |
+| U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | RUNNING | fabff29 | — | 06 chạy trọn bộ Unity và đo lại G10. Chưa cấp lượt build Web. |
 | U2-W | 01 + 06 | Q và 00 duyệt | Web chung | TODO | — | — | NOT RUN |
 | U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
 
