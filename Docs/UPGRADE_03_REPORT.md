@@ -130,3 +130,22 @@ Cổng 8693 là origin thử riêng. Hồ sơ lưu ở nguồn Web khác không 
 **Bấm dồn màn 5.** Lượt Chrome đầu gửi 24 lần bấm liên tiếp nhưng còn hai xe, xem `Chrome-web/win5.png`. 00 phát lại đúng thời điểm tương đối của 24 lần bấm từ moves.ndjson trên GameController trong Mono. Ở cả 30 và 60 Hz, hàng đợi đủ bảy lệnh lúc 11,169 giây với xe 18 và 12,941 giây với xe 19. Hai lần bấm bị từ chối. Bấm lại hai xe khi còn chỗ thì thắng và chỉ ghi một lần. Xem `Builds/Coordination/Upgrade03/Burst05/Run.log` tại checkout chính. Đây là đối chiếu bằng mô phỏng. Gói Web không ghi biến nội bộ này. Các lượt hoàn chỉnh cho bãi thêm thời gian nhận xe và dùng nguyên gói cũ.
 
 **Điểm cần phân biệt khi thử T01.** Mục 1 và 4.3 yêu cầu chỉ dẫn trước giờ chơi. T01 ghi “không có biển”. 00 giữ biển hướng dẫn tĩnh trước giờ. Không có vòng đếm ngược hay xe cắt ngang vào lúc này. Sau lệnh được nhận đầu tiên, biển tắt. Tới giây thứ 5 mới có cảnh báo động. Nếu hiểu “không có biển” là không được vẽ cả hình hướng dẫn, giao diện khác câu chữ đó. Xem `Chrome-campaign-focus/idle10.png`, `warningA.png` và `crossing.png`.
+
+### Kết quả nhóm 01 và kiểm tra chéo của 00
+
+[Xem báo cáo Release](file:///E:/VNGGAME/CarMatch-Release/Builds/Upgrade03/030010f42d5a6d8036e0461f804fa3229bd6d51a/U3-W.md) và [ảnh và video](file:///E:/VNGGAME/CarMatch-Release/Builds/Upgrade03/030010f42d5a6d8036e0461f804fa3229bd6d51a/gallery.html). Các đường dẫn dưới đây tính từ thư mục Web dùng chung cấp SHA, cùng cấp với report.txt. 00 chạy lại verify.mjs với từng trình duyệt và tính lại các phân vị từ perf.ndjson.
+
+| Kiểm tra trên máy Windows | Chrome 159.0.8154.59 | Edge 159.0.4402.55 |
+|---|---|---|
+| Kiểm tra trạng thái của 7 lượt nghiệm thu | 93/93 | 93/93 |
+| Đổi tab khi chưa tính giờ, lúc có xe ngang và khi mở xác nhận | 5/5 trực tiếp, 5/5 iframe | 5/5 trực tiếp, 5/5 iframe |
+| Nhập hồ sơ cũ 5 màn và tải lại | 5/6, 15/18, mở 06 | 5/6, 15/18, mở 06 |
+| Thắng lại màn 1 chậm rồi nhanh hơn | 16,58 s → 10,39 s | 16,61 s → 10,38 s |
+| Lưu 1 rồi 2 sao mới, giữ kỷ lục cũ | 3 sao cũ còn nguyên | 3 sao cũ còn nguyên |
+| Toàn màn hình từ 05, 06, sảnh iframe và 06 trong iframe | Vào và thoát, 1920×1028 | Vào và thoát, 1920×1028 |
+
+- Dùng `Chrome-campaign` và `Edge-campaign` cho lượt chính. Các thư mục có đuôi `-focus` và `-embed` chứa events.ndjson, outside.ndjson cùng ảnh. Giữ chuột trên nền, đổi tab rồi nhả ở tab khác. Quay lại và rê qua xe không tự chọn. Qua nền rồi bấm thực một lần chọn đúng một xe. Với modal còn mở, quay lại vẫn dừng. Hai trạng thái trước lượt đầu và lúc xe cắt ngang đều có bằng chứng. Bộ ghi có đăng ký trùng, kiểm số lần bấm theo thời điểm và tọa độ, đồng thời so ảnh và sự kiện tin cậy trên cả hai tab.
+- Thư mục `-iframe` có bằng chứng cuộn tay, chọn lại 01, chơi lại và mở 06. Iframe cùng nguồn 390×700 chứa canvas 390×648. Video lấy từ canvas trong `Chrome-campaign-clip/traffic.webm` và `Edge-campaign-clip/traffic.webm`. Có cả ảnh trước cảnh báo, khi chờ và khi nhả xe.
+- Hồ sơ thử ở cổng 8694 riêng. Nhóm 01 chạy Upgrade 02 qua 69 lệnh thắng trên mỗi trình duyệt rồi đổi sang gói 03 tại cùng origin. Đọc progress.ndjson trong `Chrome-v1`, `Edge-v1b` và hai thư mục `-migrate`. Lượt Edge-v1 đầu không hoàn tất, giữ riêng log. Trước lần chơi mới, năm bản ghi v2 có hasTime=false. V1 còn nguyên sau cả hai lượt chơi mới và tải lại.
+- T26 ghi 3.840 khoảng requestAnimationFrame trong 16 mẫu có focus. Mỗi trình duyệt ở 640×308, 640×360, 1280×720, 360×640 có 120 khoảng cho màn 05 tĩnh và 360 cho màn 06 có giao thông. Trung vị 6,9 ms, p95 7,0 ms và không có khoảng trên 16,67 ms trong cả 16 mẫu. Bảng so với 02 ở U3-W.md, số đo gốc ở perf.ndjson của lượt chính và `-frames`. Đây là nhịp callback của trình duyệt. Chưa đo riêng FPS nội bộ hoặc cấp phát C# trên Web.
+- Trong lượt nghiệm thu của 01 không có ngoại lệ JavaScript hay tải mạng thất bại. Mỗi lần tải còn 3 thông báo ERROR Shader cho CoreCopy, StencilDitherMaskSeed, HDRDebugView và 6 INVALID_ENUM như mốc 02. Mỗi lượt chính hoặc iframe có hai chu kỳ fullscreen ghi 8 INVALID_OPERATION và 4 cảnh báo framebuffer. Còn thông báo AudioContext và JS_FileSystem_Sync. Lượt chính hai trình duyệt báo lưu Web.data.br vào cache thành công. Chưa thấy lỗi hiển thị hoặc hỏng tiến độ do các thông báo trên. Xem summary.csv, console.ndjson và ảnh. Không suy rộng sang GPU khác, điện thoại thật, iframe khác nguồn hoặc host công khai.
