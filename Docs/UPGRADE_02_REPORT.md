@@ -61,3 +61,19 @@ So sánh `QA → G10-d908345/Run1/Summary.csv` với `QA → Q-fabff29/G10/Summa
 | 360×640 | 4,679 / 7,571 | 2,665 / 5,616 |
 
 Ở 640×360, phân vị 95 tăng khoảng 0,99 ms. Không mẫu nào vượt 16,67 ms trên hai lượt đo. Các số này chỉ mô tả máy kiểm thử và điều kiện nêu trên, chưa thể dùng để suy ra tốc độ trên điện thoại hoặc Web.
+
+## Gói Web dùng chung
+
+01 Release đóng gói đúng một lần từ `fabff2972ce8a3165bae25e278b90b01e81fde70`. Unity 6000.3.10f1 trả mã 0, BuildReport có 0 lỗi và 0 cảnh báo. Các thông báo Console trên trình duyệt được đánh giá riêng. Chỉ bật Gameplay, đủ năm JSON và Stars.json. Kiểm tra runtime không thấy dấu hiệu bộ thử, Solver, Dashboard hoặc bộ điều khiển demo. Không thay bản RC.
+
+- [Chơi trực tiếp](http://127.0.0.1:8593/) · [Thử trong iframe](http://127.0.0.1:8593/embed.html). Hai URL chỉ hoạt động trên máy chạy máy chủ thử.
+- Thư mục của Release là `E:/VNGGAME/CarMatch-Release/Builds/Upgrade02/fabff2972ce8a3165bae25e278b90b01e81fde70/`. Xem `one-call.txt`, `Web.log`, `report.txt`, `runtime-final.txt`, `zip.csv`, `hashes.txt`, `server.txt`. Có thể khởi động lại bằng `node .\host.mjs` từ thư mục đó nếu cổng 8593 đã dừng. Cần máy chủ xử lý Brotli và MIME của WebAssembly.
+- Gói `CarMatch-Upgrade02-fabff29.zip` có 15.773.495 byte. Năm tệp trong ZIP khớp bản Web. SHA-256 của ZIP là `327AAF2E48D2F808FB5CD7742F3965A346AFE2A2E4F6E6A381CD7ED5D1A3734F`.
+
+### Những thao tác chủ dự án nên chơi thử
+
+1. Dùng hồ sơ thử mới để giữ dữ liệu cũ. Nhấn **Chơi**, kiểm tra 0/5 và 0/15. Bấm thẻ khóa, sau đó chọn màn 1. Thử cuộn đến màn 10 ở cửa sổ thấp.
+2. Chọn đỏ, xanh, đỏ cách nhau khoảng 0,17 giây. Kiểm tra ba bước, bãi xếp đỏ, đỏ, xanh và khói ở đuôi. Khi xe chạy, nhấn **Sảnh** và **Tiếp tục chơi**. Thử lại, xác nhận rời rồi vào lại và kiểm tra bộ đếm về 0.
+3. Trên màn 1 mới, giữ chuột trên nền, đổi tab, nhả ở tab kia và quay lại. Lần A chỉ rê thẳng lên xe đỏ dưới cùng bên trái. Phải còn 6 xe, bãi trống, 0 bước. Lần B đi qua nền rồi bấm xe đó một lần. Phải còn 5 xe, giữ một chỗ, 1 bước. Thử **Chơi lại** và **Sảnh** ngay lần bấm đầu.
+4. Thử hai nhánh lượt bảy màn 3 theo [hướng dẫn Solver](SOLVER_GUIDE.md). Khi đủ năm màn, kiểm tra 5/5 và 15/15 rồi tải lại **cùng địa chỉ, cổng và hồ sơ trình duyệt**. Chơi lại rồi thua và kiểm tra kỷ lục còn nguyên.
+5. Xem chữ, đèn xe, khói và vạch bãi trên màn 5 ở cửa sổ thấp và dọc. Đánh giá cảm giác khi bấm nhanh và mức rõ của xe được tô sáng trong Visual Replay.
