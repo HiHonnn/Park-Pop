@@ -20,6 +20,14 @@ namespace CarMatch.Presentation
         private bool waiting;
         private float waitingTime;
         private MaterialPropertyBlock pulse;
+        private Transform chassis;
+        private Vector3 restPosition;
+        private GameObject readyLights;
+        private ParticleSystem exhaust;
+        private bool emitting;
+        private bool paused;
+        private float speed = 1f;
+        private float phaseOffset;
         internal int Id { get; private set; }
 
         internal void Bind(int id, Cell start, Material color, Action<int> pressed)
@@ -28,10 +36,73 @@ namespace CarMatch.Presentation
             body.sharedMaterial = color;
             onPressed = pressed;
             transform.position = BoardView.World(start);
+            chassis = body.transform;
+            restPosition = chassis.localPosition;
+            readyLights = chassis.Find("ReadyLights").gameObject;
+            exhaust = visualRoot.Find("CarVisual/Exhaust").GetComponent<ParticleSystem>();
+            phaseOffset = (id % 997) * 2.399963f;
+        }
+
+        internal void SetReady(bool ready)
+        {
+            if (readyLights.activeSelf == ready)
+                return;
+            readyLights.SetActive(ready);
+            if (ready && shaking)
+                visualRoot.localPosition = Vector3.zero;
+            if (!ready)
+                chassis.localPosition = restPosition;
+        }
+
+        internal void Vibrate(float angle)
+        {
+            chassis.localPosition = restPosition + Vector3.right * (.005f * Mathf.Sin(angle + phaseOffset));
+        }
+
+        private void Emit(bool value)
+        {
+            if (emitting == value)
+                return;
+            emitting = value;
+            if (value)
+                exhaust.Play(false);
+            else
+                exhaust.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        internal void SetPlayback(bool pause, float rate)
+        {
+            speed = rate;
+            var main = exhaust.main;
+            main.simulationSpeed = rate;
+            if (paused == pause)
+                return;
+            paused = pause;
+            if (pause)
+            {
+                if (emitting || exhaust.particleCount > 0)
+                    exhaust.Pause(false);
+            }
+            else if (exhaust.isPaused)
+            {
+                exhaust.Play(false);
+                // Khi chỉ còn hạt cũ, tiếp tục tuổi thọ nhưng không phát thêm.
+                if (!emitting)
+                    exhaust.Stop(false, ParticleSystemStopBehavior.StopEmitting);
+            }
+        }
+
+        internal void ClearEffects()
+        {
+            onPressed = null;
+            SetReady(false);
+            emitting = false;
+            exhaust.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
 
         internal void DisableSelection()
         {
+            SetReady(false);
             onPressed = null;
             visualRoot.localPosition = Vector3.zero;
             GetComponent<BoxCollider>().enabled = false;
@@ -62,20 +133,21 @@ namespace CarMatch.Presentation
             onPressed?.Invoke(Id);
         }
 
-        internal IEnumerator Shake(Func<bool> paused)
+        internal IEnumerator Shake()
         {
             if (shaking)
                 yield break;
             shaking = true;
             const float duration = 0.26f;
             Vector3 start = visualRoot.localPosition;
-            for (float elapsed = 0; elapsed < duration && onPressed != null; elapsed += Time.deltaTime)
+            for (float elapsed = 0; elapsed < duration && onPressed != null && !readyLights.activeSelf;
+                elapsed += Time.deltaTime * speed)
             {
                 float t = elapsed / duration;
                 float offset = 0.09f * (1f - t) * Mathf.Sin(4f * Mathf.PI * t);
                 visualRoot.localPosition = start + Vector3.right * offset;
                 yield return null;
-                while (paused())
+                while (paused)
                     yield return null;
             }
             visualRoot.localPosition = start;
@@ -93,18 +165,24 @@ namespace CarMatch.Presentation
                 body.SetPropertyBlock(null);
                 return;
             }
-            waitingTime += Time.deltaTime;
+            Emit(false);
+            waitingTime += Time.deltaTime * speed;
             Tint(.3f + .18f * Mathf.Sin(waitingTime * 8f));
         }
 
         internal bool Advance(Cell destination, float distance)
         {
             Vector3 target = BoardView.World(destination);
-            visualRoot.rotation = Quaternion.LookRotation(target - transform.position);
-            transform.position = Vector3.MoveTowards(transform.position, target, distance);
+            Vector3 before = transform.position;
+            visualRoot.rotation = Quaternion.LookRotation(target - before);
+            Vector3 after = Vector3.MoveTowards(before, target, distance);
+            transform.position = after;
+            bool reached = after.Equals(target);
+            // Chỉ đường vào bãi gọi Advance. Dịch xe đã đỗ không bật lại khói.
+            Emit(!before.Equals(after) && !(reached && destination.Y == 0));
             if (destination.Y == 0)
-                transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f, transform.position.z);
-            return transform.position.Equals(target);
+                transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f, after.z);
+            return reached;
         }
 
         private void Tint(float amount)

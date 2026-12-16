@@ -17,6 +17,9 @@ namespace CarMatch.Presentation
         [SerializeField] private Material[] bodyColors;
 
         private readonly Dictionary<int, CarView> cars = new Dictionary<int, CarView>();
+        private readonly List<CarView> ready = new List<CarView>();
+        private readonly HashSet<int> legal = new HashSet<int>();
+        private float engineAngle;
         private Transform content;
 
         internal event Action<int> CarPressed;
@@ -25,9 +28,38 @@ namespace CarMatch.Presentation
         internal CarView GetCar(int id) => cars[id];
         internal ParkingBayView Bay { get; private set; }
 
+        internal void RefreshReady(LevelDefinition level, PuzzleState state)
+        {
+            legal.Clear();
+            legal.UnionWith(Pathfinder.GetLegalMoves(level, state));
+            ready.Clear();
+            foreach (var pair in cars)
+            {
+                bool available = legal.Contains(pair.Key);
+                pair.Value.SetReady(available);
+                if (available)
+                    ready.Add(pair.Value);
+            }
+        }
+
+        internal void AnimateReady(float delta)
+        {
+            const float cycle = 2f * Mathf.PI;
+            engineAngle = (engineAngle + delta * 2.5f * cycle) % cycle;
+            foreach (CarView car in ready)
+                car.Vibrate(engineAngle);
+        }
+
+        internal void SetPlayback(bool paused, float speed)
+        {
+            foreach (CarView car in cars.Values)
+                car.SetPlayback(paused, speed);
+        }
+
         internal void RemoveCar(int id)
         {
             CarView car = cars[id];
+            car.ClearEffects();
             cars.Remove(id);
             car.gameObject.SetActive(false);
             Destroy(car.gameObject);
@@ -35,6 +67,12 @@ namespace CarMatch.Presentation
 
         internal void Clear()
         {
+            foreach (CarView car in cars.Values)
+                if (car != null)
+                    car.ClearEffects();
+            ready.Clear();
+            legal.Clear();
+            engineAngle = 0;
             if (content)
             {
                 // Destroy chỉ có hiệu lực cuối frame. Tắt collider cũ ngay khi đổi bàn.
@@ -94,6 +132,7 @@ namespace CarMatch.Presentation
                 view.Bind(id, layout.ToDisplay(car.Position), bodyColors[(int)car.Color], OnCarPressed);
                 cars.Add(id, view);
             }
+            RefreshReady(level, state);
             Physics.SyncTransforms();
         }
 
