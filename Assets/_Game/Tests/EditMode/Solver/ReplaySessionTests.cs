@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
+using CarMatch.Data;
 using CarMatch.Domain;
 using CarMatch.Editor.Solver;
 using CarMatch.Solver;
@@ -10,7 +12,7 @@ namespace CarMatch.Tests.EditMode.Solver
 {
     public class ReplaySessionTests
     {
-        // Mô phỏng đúng điểm nối v1.2. Test tự tách thời điểm nhận lệnh, dừng hình và hết cooldown.
+        // Mô phỏng điểm nối v1.3. Tách thời điểm nhận lệnh, dừng hình và hết cooldown.
         private sealed class Game
         {
             public bool DemoReady { get; set; }
@@ -22,10 +24,15 @@ namespace CarMatch.Tests.EditMode.Solver
             internal int Highlight, Ends, Starts;
             internal bool Paused, Reject, Corrupt;
             internal float Speed;
+            internal LevelRules Rules;
             private LevelDefinition level;
 
-            public void BeginDemo(LevelDefinition value)
+            public void BeginDemo(LevelDefinition value) => Start(value, null);
+            public void BeginDemoWithRules(LevelDefinition value, LevelRules rules) => Start(value, rules);
+
+            private void Start(LevelDefinition value, LevelRules rules)
             {
+                Rules = rules;
                 Starts++;
                 DemoSession++;
                 DemoStep = 0;
@@ -68,9 +75,9 @@ namespace CarMatch.Tests.EditMode.Solver
         private ReplaySession replay;
         private ReplayRequest data;
 
-        private void Prepare(int order = 3)
+        private void Prepare(int order = 3, string directory = "Assets/_Game/Resources/Levels")
         {
-            var catalog = new DashboardCatalog("Assets/_Game/Resources/Levels");
+            var catalog = new DashboardCatalog(directory);
             var row = catalog.Rows.Single(r => r.Level?.Id == $"level_{order:00}");
             catalog.Start(new SearchOptions(100000, 5000), row);
             catalog.Advance();
@@ -84,10 +91,13 @@ namespace CarMatch.Tests.EditMode.Solver
         [TestCase(3, 12, 2f)]
         [TestCase(4, 18, 0.5f)]
         [TestCase(5, 24, 2f)]
+        [TestCase(6, 18, 1f)]
         public void G15_EveryMoveWaitsForSettlementAndCooldown(int order, int count, float speed)
         {
             Prepare(order);
             replay.Restart();
+            Assert.That(game.Rules, Is.Not.Null, replay.Error);
+            Assert.That(game.Rules.Traffic != null, Is.EqualTo(order == 6));
             Assert.That(game.Paused, Is.True);
             Assert.That(replay.Step, Is.Zero);
             replay.SetSpeed(speed);
@@ -172,6 +182,8 @@ namespace CarMatch.Tests.EditMode.Solver
         [TestCase("hash")]
         [TestCase("level")]
         [TestCase("peak")]
+        [TestCase("config")]
+        [TestCase("missingConfig")]
         public void G16_InvalidRequestNeverStartsGame(string change)
         {
             Prepare();
@@ -180,6 +192,8 @@ namespace CarMatch.Tests.EditMode.Solver
             if (change == "hash") data.sha256 = "stale";
             if (change == "level") data.levelId = "other";
             if (change == "peak") data.peak++;
+            if (change == "config") data.configSha256 = "changed";
+            if (change == "missingConfig") data.configSha256 = "";
             replay.Restart();
             Assert.That(replay.Error, Does.Contain(data.levelId));
             if (change == "id")
@@ -229,6 +243,102 @@ namespace CarMatch.Tests.EditMode.Solver
             replay.Stop();
             Assert.That(game.Ends, Is.EqualTo(change == "session" ? 0 : 1));
             Assert.That(game.Received.Count, Is.LessThanOrEqualTo(1));
+        }
+
+        [Test]
+        public void T22_ReloadRestoresValidatedRules()
+        {
+            Prepare(6);
+            var json = UnityEngine.JsonUtility.ToJson(data);
+            var restored = UnityEngine.JsonUtility.FromJson<ReplayRequest>(json);
+            Assert.That(restored.configSha256, Is.EqualTo(data.configSha256).And.Not.Empty);
+            replay = new ReplaySession(restored, new DemoController(typeof(Game), game));
+            replay.Restart();
+            Assert.That(game.Rules.Traffic.FirstWarningMs, Is.EqualTo(5000));
+            Assert.That(game.Rules.ThreeStarCs, Is.EqualTo(2800));
+        }
+
+        [TestCase(0.5f)]
+        [TestCase(1f)]
+        [TestCase(2f)]
+        public void T22_NextKeepsSimulationRunningUntilSettlement(float speed)
+        {
+            Prepare(6);
+            replay.Restart();
+            replay.SetSpeed(speed);
+            replay.Play();
+            replay.Tick();
+            replay.Pause();
+            replay.Next();
+            for (int i = 0; i < 10; i++)
+                replay.Tick(true);
+            Assert.That(game.Paused, Is.False);
+            Assert.That(game.Speed, Is.EqualTo(speed));
+            Assert.That(replay.Mode, Is.EqualTo(ReplayMode.SingleStep));
+            game.DemoSettled = game.DemoReady = true;
+            replay.Tick();
+            replay.Tick();
+            Assert.That(game.Received, Is.EqualTo(new[] { 0 }));
+            Assert.That(game.Paused, Is.True);
+        }
+
+        [TestCase("draft")]
+        [TestCase("before")]
+        [TestCase("waiting")]
+        [TestCase("restart")]
+        [TestCase("removed")]
+        public void T22_ReplayChecksExternalRulesEvenForNestedJson(string when)
+        {
+            string root = Path.Combine(Path.GetTempPath(), "Replay-" + Guid.NewGuid().ToString("N"));
+            string levels = Path.Combine(root, "Levels");
+            try
+            {
+                var nested = Directory.CreateDirectory(Path.Combine(levels, "Drafts"));
+                File.Copy("Assets/_Game/Resources/Levels/level_06.json", Path.Combine(nested.FullName, "draft.json"));
+                if (when == "draft")
+                {
+                    Prepare(6, levels);
+                    replay.Restart();
+                    Assert.That(game.Starts, Is.EqualTo(1), replay.Error);
+                    Assert.That(game.Rules, Is.Null);
+                    return;
+                }
+                string scoring = Directory.CreateDirectory(Path.Combine(root, "Scoring")).FullName;
+                string stars = Path.Combine(scoring, "Stars.json");
+                string traffic = Path.Combine(scoring, "Traffic.json");
+                File.WriteAllText(stars, @"{""version"":2,""defaultThreeStarCs"":1100,""defaultTwoStarCs"":1700,""levels"":[]}");
+                File.Copy("Assets/_Game/Resources/Scoring/Traffic.json", traffic);
+                Prepare(6, levels);
+                if (when != "before")
+                {
+                    replay.Restart();
+                    Assert.That(game.Rules.ThreeStarCs, Is.EqualTo(1100));
+                    Assert.That(game.Rules.Traffic.CrossingMs, Is.EqualTo(1400));
+                    replay.Play();
+                    replay.Tick();
+                    replay.Pause();
+                }
+                if (when == "removed")
+                    Directory.Delete(scoring, true);
+                else if (when == "waiting")
+                    File.WriteAllText(stars, File.ReadAllText(stars).Replace("1100", "1101"));
+                else
+                    File.WriteAllText(traffic, File.ReadAllText(traffic).Replace("1400", "1401"));
+                if (when == "waiting")
+                    replay.Tick(true);
+                else
+                    replay.Restart();
+                Assert.That(replay.Mode, Is.EqualTo(ReplayMode.Stopped));
+                Assert.That(replay.Error, Does.Contain("level_06"));
+                Assert.That(game.Starts, Is.EqualTo(when == "before" ? 0 : 1));
+                Assert.That(game.Ends, Is.EqualTo(game.Starts));
+            }
+            finally
+            {
+                replay?.Stop();
+                if (Directory.Exists(root))
+                    Directory.Delete(root, true);
+            }
         }
 
         [Test]

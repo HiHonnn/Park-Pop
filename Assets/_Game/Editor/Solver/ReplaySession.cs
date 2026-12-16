@@ -2,6 +2,7 @@ using System;
 using System.IO;
 using System.Linq;
 using System.Reflection;
+using CarMatch.Data;
 using CarMatch.Domain;
 
 namespace CarMatch.Editor.Solver
@@ -10,42 +11,54 @@ namespace CarMatch.Editor.Solver
     [Serializable]
     internal sealed class ReplayRequest
     {
-        public string source, sha256, rules, levelId;
+        public string source, sha256, rules, levelId, levelsDirectory, configSha256;
         public int[] ids;
         public int peak;
+        [NonSerialized] private DashboardCatalog catalog;
 
         internal static ReplayRequest From(DashboardSolution solution) => new ReplayRequest
         {
             source = solution.Source, sha256 = solution.Sha256, rules = solution.RulesVersion,
+            levelsDirectory = solution.LevelsDirectory, configSha256 = solution.ConfigSha256 ?? "",
             levelId = solution.Level.Id, ids = solution.Ids.ToArray(), peak = solution.Peak
         };
 
-        internal LevelDefinition Validate()
+        internal DashboardRow Validate()
         {
-            var row = new DashboardRow(source);
-            if (row.Level == null || row.Level.Id != levelId || row.Sha256 != sha256 ||
+            // Nạp lại theo thư mục gốc kể cả khi JSON nằm trong thư mục con.
+            // Không dùng đồ thị đối tượng hoặc TextAsset từ trước khi reload.
+            if (string.IsNullOrEmpty(levelsDirectory))
+                throw new InvalidDataException("Thiếu thư mục màn. Hãy giải lại.");
+            catalog = new DashboardCatalog(levelsDirectory);
+            var row = catalog.Rows.SingleOrDefault(r => r.Source == source);
+            if (row?.Status != DashboardStatus.Valid || row.Level.Id != levelId || row.Sha256 != sha256 ||
                 rules != DashboardSolution.CurrentRules)
-                throw new InvalidDataException($"Màn hoặc luật đã đổi. Hãy giải lại. {row.Detail}");
+                throw new InvalidDataException($"Màn hoặc luật đã đổi. Hãy giải lại. {row?.Detail}");
+            if (catalog.RulesError != null || (row.ConfigSha256 ?? "") != configSha256)
+                throw new InvalidDataException($"Cấu hình đã đổi. Hãy giải lại. {catalog.RulesError}");
             if (ids == null || ids.Length == 0)
                 throw new InvalidDataException("Thiếu chuỗi ID.");
             string parking = null;
             string error = SolverMenu.CheckReplay(row.Level, ids, peak, issue => parking = issue);
             if (error != null || parking != null)
                 throw new InvalidDataException(error ?? parking);
-            return row.Level;
+            CheckSource();
+            return row;
         }
 
         internal void CheckSource()
         {
-            if (rules != DashboardSolution.CurrentRules || DashboardRow.Hash(File.ReadAllBytes(source)) != sha256)
-                throw new InvalidDataException("Nguồn hoặc luật đã đổi. Hãy giải lại.");
+            if (rules != DashboardSolution.CurrentRules || DashboardRow.Hash(File.ReadAllBytes(source)) != sha256 ||
+                catalog == null || !catalog.TablesCurrent())
+                throw new InvalidDataException("Nguồn, cấu hình hoặc luật đã đổi. Hãy giải lại.");
         }
     }
 
-    // Liên kết một lần với đúng API Editor v1.2 của Assembly-CSharp.
+    // Liên kết một lần với đúng API Editor v1.3 của Assembly-CSharp.
     internal sealed class DemoController
     {
         internal readonly Action<LevelDefinition> Begin;
+        internal readonly Action<LevelDefinition, LevelRules> BeginWithRules;
         internal readonly Func<int, bool> Move;
         internal readonly Action<int> Highlight;
         internal readonly Action<bool, float> Playback;
@@ -71,6 +84,7 @@ namespace CarMatch.Editor.Solver
             }
 
             Begin = Bind<Action<LevelDefinition>>("BeginDemo");
+            BeginWithRules = Bind<Action<LevelDefinition, LevelRules>>("BeginDemoWithRules");
             Move = Bind<Func<int, bool>>("TryDemoMove");
             Highlight = Bind<Action<int>>("HighlightDemo");
             Playback = Bind<Action<bool, float>>("SetDemoPlayback");
@@ -124,9 +138,16 @@ namespace CarMatch.Editor.Solver
                 Step = 0;
                 InFlight = false;
                 Error = null;
-                level = request.Validate();
+                var row = request.Validate();
+                level = row.Level;
                 expected = PuzzleRules.CreateInitialState(level);
-                try { game.Begin(level); }
+                try
+                {
+                    if (row.Rules == null)
+                        game.Begin(level);
+                    else
+                        game.BeginWithRules(level, row.Rules);
+                }
                 catch
                 {
                     // BeginDemo có thể đã dựng một phần sân trước khi báo lỗi.

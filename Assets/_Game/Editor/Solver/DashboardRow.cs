@@ -21,6 +21,7 @@ namespace CarMatch.Editor.Solver
         internal string RulesVersion { get; } = CurrentRules;
         internal LevelRules Rules { get; }
         internal string ConfigSha256 { get; }
+        internal string LevelsDirectory { get; }
         internal string Source { get; }
         internal string Sha256 { get; }
         internal LevelDefinition Level { get; }
@@ -31,6 +32,7 @@ namespace CarMatch.Editor.Solver
         internal DashboardSolution(DashboardRow row, int minimum)
         {
             Source = row.Source;
+            LevelsDirectory = row.LevelsDirectory;
             Sha256 = row.Sha256;
             Level = row.Level;
             Rules = row.Rules;
@@ -46,6 +48,7 @@ namespace CarMatch.Editor.Solver
 
     internal sealed class DashboardRow
     {
+        internal string LevelsDirectory { get; }
         internal string Source { get; }
         internal string Sha256 { get; }
         internal LevelDefinition Level { get; }
@@ -73,8 +76,9 @@ namespace CarMatch.Editor.Solver
             _ => "Lỗi Solver"
         };
 
-        internal DashboardRow(string source)
+        internal DashboardRow(string source, string levelsDirectory)
         {
+            LevelsDirectory = levelsDirectory;
             Source = source;
             try
             {
