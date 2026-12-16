@@ -4,12 +4,12 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 
 | Task | Nhóm | Cần | Trạng thái | SHA gốc | Kết quả | Kiểm tra, bằng chứng và giới hạn |
 |---|---|---|---|---|---|---|
-| UPG-00 | 00 | — | VERIFIED | 8d79e9c | Commit mở đợt | HEAD, 8 worktree gốc, SHA-256 RC khớp, hợp đồng v1.1 |
-| UPG-L | 04 | 00 | TODO | — | — | Chưa chạy |
-| UPG-C | 02 | 00 | TODO | — | — | Chưa chạy |
-| UPG-A | 07 | 00 | TODO | — | — | Chưa chạy |
-| UPG-M | 03 | 00 | TODO | — | — | Chưa chạy |
-| UPG-Q0 | 06 | 00 | TODO | — | — | Chưa chạy |
+| UPG-00 | 00 | — | VERIFIED | 8d79e9c | 805ea93 | HEAD, 8 worktree gốc, SHA-256 RC khớp, hợp đồng v1.1 |
+| UPG-L | 04 | 00 | RUNNING | 805ea93 | — | Đối chiếu hình học và replay |
+| UPG-C | 02 | 00 | RUNNING | 805ea93 | — | Geometry và đường đỗ, kiểm tra ngoài Unity |
+| UPG-A | 07 | 00 | RUNNING | 805ea93 | — | Minh họa và mã tạo visual, chờ lượt Unity |
+| UPG-M | 03 | 00 | RUNNING | 805ea93 | — | Start và kiểm tra Unity |
+| UPG-Q0 | 06 | 00 | RUNNING | 805ea93 | — | Lập ma trận K01–K11 |
 | UPG-P | 03 | M, L, C | TODO | — | — | Chưa chạy |
 | UPG-S | 05 | C, L | TODO | — | — | Chưa chạy |
 | UPG-F | 03 | P | TODO | — | — | Chưa chạy |
