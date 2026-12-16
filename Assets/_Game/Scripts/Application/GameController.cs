@@ -5,32 +5,31 @@ using CarMatch.Domain;
 using CarMatch.Presentation;
 using CarMatch.UI;
 using UnityEngine;
+using UnityEngine.InputSystem;
 
 namespace CarMatch.Application
 {
     public sealed class GameController : MonoBehaviour
     {
         private enum Phase { Start, Loading, Playing, Resolving, Win, Lose, LoadError }
-        private enum Stage { Idle, Blocked, Shifting, Driving, Parked, Matching, Compacting }
-
-        private sealed class MovePlan
-        {
-            internal readonly int Session;
-            internal readonly int Seq;
-            internal readonly MoveResult Move;
-            internal readonly IReadOnlyList<Cell> Path;
-
-            internal MovePlan(int session, int seq, MoveResult move, IReadOnlyList<Cell> path)
-            {
-                Session = session;
-                Seq = seq;
-                Move = move;
-                Path = path;
-            }
-        }
+        private enum Stage { Idle, Blocked, Shifting, Driving, Waiting, Parked, Matching, Compacting }
+        private const int MaxPending = 7;
+        private const float DriveSpeed = 7f;
+        private const float SlideSpeed = 6f;
 
         [SerializeField] private BoardView board;
         [SerializeField] private GameHud hud;
+        [SerializeField, Min(0f)] private float pressInterval = .12f;
+
+        private readonly List<CarMotion> pending = new List<CarMotion>(MaxPending);
+        private readonly HashSet<int> moving = new HashSet<int>();
+        private int pressFrame = -1;
+        private double nextPress;
+        private bool lostFocus;
+        private bool waitForRelease;
+        private float stageTime;
+        private float stalled;
+        private int shakes;
 
         private IReadOnlyList<LevelDefinition> levels;
         private int levelIndex;
@@ -43,6 +42,57 @@ namespace CarMatch.Application
         private int presentedSeq;
         private Phase phase;
         private int generation;
+
+        internal int PendingCount => pending.Count;
+        internal int MatchCount { get; private set; }
+        internal string MotionStage => stage == Stage.Blocked ? "Idle" : stage.ToString();
+        internal bool IsMoving(int carId) => moving.Contains(carId);
+        internal bool IsParked(int carId) => board.Bay && board.Bay.IsParked(carId);
+
+        internal bool IsWaiting(int carId)
+        {
+            foreach (CarMotion motion in pending)
+                if (motion.Id == carId)
+                    return motion.WaitReason != null;
+            return false;
+        }
+
+        internal int ReservedIndex(int carId)
+        {
+            if (!board.Bay)
+                return -1;
+            int slot = board.Bay.ReservedIndex(carId);
+            if (slot >= 0)
+                return slot;
+
+            // Bỏ qua nhóm đang hiện. Mỗi nhóm kế dùng thứ tự tại lệnh chốt
+            // hoặc lệnh mới nhất nếu nhóm đó vẫn đang nhận xe.
+            bool visible = true;
+            for (int i = 0; i < pending.Count; i++)
+            {
+                MovePlan plan = pending[i].Plan;
+                if (!plan.ClosesGroup && i + 1 < pending.Count)
+                    continue;
+                if (!visible)
+                {
+                    var order = plan.Move.HolderAfterInsert;
+                    for (int j = 0; j < order.Count; j++)
+                        if (order[j] == carId)
+                            return j;
+                }
+                visible = false;
+            }
+            return -1;
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            // Lúc khởi động, Editor có thể chưa có focus. Chỉ khóa phiên đã
+            // vào sân, đồng thời đợi nhả mọi con trỏ còn giữ qua đổi focus.
+            lostFocus = !focused && state != null;
+            if (!focused)
+                waitForRelease = true;
+        }
 
         private void OnEnable()
         {
@@ -66,8 +116,13 @@ namespace CarMatch.Application
         {
             phase = Phase.Loading;
             generation++;
-            // Cả xe và bãi đỗ đều chạy coroutine trên controller này.
             StopAllCoroutines();
+            pending.Clear();
+            moving.Clear();
+            MatchCount = shakes = 0;
+            stageTime = stalled = 0f;
+            pressFrame = Time.frameCount;
+            nextPress = 0;
             activePlan = null;
             stage = Stage.Idle;
             seq = presentedSeq = 0;
@@ -143,7 +198,16 @@ namespace CarMatch.Application
 
         private void SelectCar(int id)
         {
-            if (phase != Phase.Playing)
+            if (phase != Phase.Playing || lostFocus || waitForRelease || pressFrame == Time.frameCount)
+                return;
+            pressFrame = Time.frameCount;
+            if (PendingCount >= MaxPending)
+            {
+                hud.ShowBusy();
+                return;
+            }
+            double now = Time.unscaledTimeAsDouble;
+            if (now < nextPress)
                 return;
 
             MoveResult move = MoveResolver.TryApplyMove(Level, state, id);
@@ -180,17 +244,41 @@ namespace CarMatch.Application
                 return;
             }
 
-            activePlan = new MovePlan(generation, ++seq, move, path.Path);
+            nextPress = now + pressInterval;
+            var plan = new MovePlan(generation, ++seq, move, path.Path);
             state = move.ResultingState;
-            phase = Phase.Resolving;
-            board.GetCar(id).DisableSelection();
-            board.Bay.Reserve(move.HolderAfterInsert);
+            if (state.Status != GameStatus.Playing)
+                phase = Phase.Resolving;
+            CarView car = board.GetCar(id);
+            car.DisableSelection();
+            pending.Add(new CarMotion(plan, car));
+            if (PendingCount == 1)
+            {
+                activePlan = plan;
+                stage = Stage.Driving;
+            }
+            if (stage != Stage.Compacting)
+                ReserveVisibleGroup();
             hud.ShowRemaining(state.RemainingCarIds.Count);
-            StartCoroutine(Resolve(activePlan));
+        }
+
+        private void ReserveVisibleGroup()
+        {
+            foreach (CarMotion motion in pending)
+            {
+                MovePlan plan = motion.Plan;
+                if (plan.ClosesGroup || motion == pending[PendingCount - 1])
+                {
+                    board.Bay.Reserve(plan.Move.HolderAfterInsert);
+                    return;
+                }
+            }
         }
 
         private void ParkingError(string detail)
         {
+            if (PendingCount > 0)
+                CancelPresentation();
             phase = Phase.LoadError;
             Debug.LogWarning(detail);
             hud.ShowLoadError("Không có đường nối tới bãi đỗ.");
@@ -198,46 +286,117 @@ namespace CarMatch.Application
 
         private IEnumerator Shake(int id, int session)
         {
-            phase = Phase.Resolving;
-            stage = Stage.Blocked;
+            shakes++;
+            if (PendingCount == 0)
+                stage = Stage.Blocked;
             yield return board.GetCar(id).Shake();
-            if (session != generation || stage != Stage.Blocked)
+            if (session != generation)
                 yield break;
-            stage = Stage.Idle;
-            phase = Phase.Playing;
+            shakes--;
+            if (shakes == 0 && stage == Stage.Blocked)
+                stage = Stage.Idle;
         }
 
-        private IEnumerator Resolve(MovePlan plan)
+        private void LateUpdate()
         {
-            MoveResult move = plan.Move;
-            ParkingBayView bay = board.Bay;
-            CarView car = board.GetCar(move.SelectedCarId);
-            stage = Stage.Shifting;
-            yield return bay.AlignParked(board);
-            stage = Stage.Driving;
-            yield return car.Follow(plan.Path);
-            if (plan.Session != generation)
-                yield break;
+            if (waitForRelease && !lostFocus &&
+                Mouse.current?.leftButton.isPressed != true && Touchscreen.current?.press.isPressed != true)
+                waitForRelease = false;
 
-            bay.Arrive(car);
-            stage = Stage.Parked;
-            if (move.MatchedCarIds.Count > 0)
+            moving.Clear();
+            if (PendingCount == 0 || activePlan.Session != generation)
+                return;
+
+            // Khi xe đã rẽ xuống, giữ cố định hàng đỗ tới cuối cạnh. Nếu có
+            // lệnh chèn mới, dịch cả hàng cùng xe vừa tới trước khi xác nhận.
+            ParkingBayView bay = board.Bay;
+            CarMotion head = pending[0];
+            bool aligned = !head.Entering && bay.AlignParked(board, SlideSpeed * Time.deltaTime, moving);
+            bool shifting = moving.Count > 0;
+            bool arrivedBeforeStep = head.Arrived;
+            for (int i = 0; i < PendingCount; i++)
             {
-                yield return new WaitForSeconds(.10f);
-                stage = Stage.Matching;
-                yield return bay.Match(board, move.MatchedCarIds);
-                bay.Reserve(move.ResultingState.HolderCarIds);
-                stage = Stage.Compacting;
-                yield return bay.AlignParked(board);
+                CarMotion motion = pending[i];
+                if (motion.Step(pending, i, bay, aligned, DriveSpeed * Time.deltaTime))
+                    moving.Add(motion.Id);
             }
 
-            if (plan.Session != generation)
-                yield break;
-            presentedState = move.ResultingState;
-            presentedSeq = plan.Seq;
-            activePlan = null;
-            stage = Stage.Idle;
-            PresentState();
+            if (stage == Stage.Compacting)
+            {
+                if (aligned)
+                    CompleteHead();
+                return;
+            }
+            if (stage == Stage.Matching || stage == Stage.Parked)
+            {
+                AdvanceMatch();
+                return;
+            }
+            if (!arrivedBeforeStep || !aligned)
+            {
+                stage = shifting ? Stage.Shifting : moving.Count > 0 ? Stage.Driving : Stage.Waiting;
+                CheckProgress();
+                return;
+            }
+            if (activePlan.Move.MatchedCarIds.Count == 0)
+                CompleteHead();
+            else
+            {
+                stage = Stage.Parked;
+                stageTime = 0f;
+            }
+        }
+
+        private void AdvanceMatch()
+        {
+            stageTime += Time.deltaTime;
+            if (stage == Stage.Parked)
+            {
+                if (stageTime < .10f)
+                    return;
+                stage = Stage.Matching;
+                MatchCount++;
+                stageTime = 0f;
+            }
+            const float duration = .38f;
+            MoveResult move = activePlan.Move;
+            if (stageTime < duration)
+            {
+                foreach (int id in move.MatchedCarIds)
+                    board.GetCar(id).Pulse(stageTime / duration);
+                return;
+            }
+            board.Bay.RemoveMatch(board, move.MatchedCarIds);
+            board.Bay.Reserve(move.ResultingState.HolderCarIds);
+            stage = Stage.Compacting;
+        }
+
+        private void CompleteHead()
+        {
+            presentedState = activePlan.Move.ResultingState;
+            presentedSeq = activePlan.Seq;
+            pending.RemoveAt(0);
+            stalled = 0f;
+            if (PendingCount == 0)
+            {
+                activePlan = null;
+                stage = shakes > 0 ? Stage.Blocked : Stage.Idle;
+                PresentState();
+                return;
+            }
+            activePlan = pending[0].Plan;
+            ReserveVisibleGroup();
+            stage = Stage.Driving;
+        }
+
+        private void CheckProgress()
+        {
+            stalled = moving.Count > 0 ? 0f : stalled + Time.deltaTime;
+            if (stalled < 2f)
+                return;
+            foreach (var car in pending)
+                Debug.LogWarning($"Xe {car.Id}, seq {car.Plan.Seq}, ô ({car.Current.X},{car.Current.Y}), chờ {car.WaitReason}");
+            stalled = 0f;
         }
 
         private void PresentState()

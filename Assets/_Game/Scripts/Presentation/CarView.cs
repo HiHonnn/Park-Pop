@@ -1,9 +1,10 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using CarMatch.Domain;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.UI;
 
 namespace CarMatch.Presentation
 {
@@ -15,6 +16,9 @@ namespace CarMatch.Presentation
 
         private Action<int> onPressed;
         private const float ParkScale = .82f;
+        private bool shaking;
+        private bool waiting;
+        private MaterialPropertyBlock pulse;
         internal int Id { get; private set; }
 
         internal void Bind(int id, Cell start, Material color, Action<int> pressed)
@@ -28,20 +32,33 @@ namespace CarMatch.Presentation
         internal void DisableSelection()
         {
             onPressed = null;
+            visualRoot.localPosition = Vector3.zero;
             GetComponent<BoxCollider>().enabled = false;
         }
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (eventData.button == PointerEventData.InputButton.Left)
-                onPressed?.Invoke(Id);
+            if (eventData.button != PointerEventData.InputButton.Left)
+                return;
+            // EventSystem đã chọn raycast trên cùng. Loại chuột mô phỏng từ touch.
+            if (eventData is ExtendedPointerEventData pointer && pointer.device is Mouse mouse)
+            {
+                var touch = Touchscreen.current;
+                if (!mouse.leftButton.wasPressedThisFrame || (touch != null &&
+                    (touch.press.isPressed || touch.press.wasReleasedThisFrame)))
+                    return;
+            }
+            onPressed?.Invoke(Id);
         }
 
         internal IEnumerator Shake()
         {
+            if (shaking)
+                yield break;
+            shaking = true;
             const float duration = 0.26f;
             Vector3 start = visualRoot.localPosition;
-            for (float elapsed = 0; elapsed < duration; elapsed += Time.deltaTime)
+            for (float elapsed = 0; elapsed < duration && onPressed != null; elapsed += Time.deltaTime)
             {
                 float t = elapsed / duration;
                 float offset = 0.09f * (1f - t) * Mathf.Sin(4f * Mathf.PI * t);
@@ -49,39 +66,43 @@ namespace CarMatch.Presentation
                 yield return null;
             }
             visualRoot.localPosition = start;
+            shaking = false;
         }
 
-        internal IEnumerator Follow(IReadOnlyList<Cell> path)
+        internal void ShowWaiting(bool value)
         {
-            // Đường hiển thị gồm cả ô xuất phát. Chỉ thu nhỏ ở đoạn vào ô đỗ.
-            const float unitsPerSecond = 7f;
-            for (int i = 1; i < path.Count; i++)
+            if (!waiting && !value)
+                return;
+            waiting = value;
+            if (!value)
             {
-                Vector3 target = BoardView.World(path[i]);
-                Vector3 direction = target - BoardView.World(path[i - 1]);
-                visualRoot.rotation = Quaternion.LookRotation(direction);
-                while (transform.position != target)
-                {
-                    transform.position = Vector3.MoveTowards(transform.position, target,
-                        unitsPerSecond * Time.deltaTime);
-                    if (i == path.Count - 1)
-                        transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f,
-                            Vector3.Distance(transform.position, target));
-                    yield return null;
-                }
-                transform.position = target;
+                body.SetPropertyBlock(null);
+                return;
             }
-            transform.localScale = Vector3.one * ParkScale;
+            Tint(.3f + .18f * Mathf.Sin(Time.time * 8f));
         }
 
-        private MaterialPropertyBlock pulse;
+        internal bool Advance(Cell destination, float distance)
+        {
+            Vector3 target = BoardView.World(destination);
+            visualRoot.rotation = Quaternion.LookRotation(target - transform.position);
+            transform.position = Vector3.MoveTowards(transform.position, target, distance);
+            if (destination.Y == 0)
+                transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f, transform.position.z);
+            return transform.position.Equals(target);
+        }
+
+        private void Tint(float amount)
+        {
+            pulse ??= new MaterialPropertyBlock();
+            pulse.SetColor("_BaseColor", Color.Lerp(body.sharedMaterial.color, Color.white, amount));
+            body.SetPropertyBlock(pulse);
+        }
 
         internal void Pulse(float t)
         {
-            pulse ??= new MaterialPropertyBlock();
             float flash = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 2f));
-            pulse.SetColor("_BaseColor", Color.Lerp(body.sharedMaterial.color, Color.white, flash * .9f));
-            body.SetPropertyBlock(pulse);
+            Tint(flash * .9f);
             float scale = ParkScale * (1f + .12f * flash) * Mathf.SmoothStep(1f, 0f, t * 2f - 1f);
             transform.localScale = Vector3.one * scale;
         }

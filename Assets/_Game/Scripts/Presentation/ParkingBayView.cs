@@ -1,4 +1,3 @@
-using System.Collections;
 using System.Collections.Generic;
 using CarMatch.Domain;
 using UnityEngine;
@@ -44,6 +43,8 @@ namespace CarMatch.Presentation
         }
 
         internal Vector3 Target(int id) => anchors[reservations[id]].position;
+        internal int ReservedIndex(int id) => reservations.TryGetValue(id, out int slot) ? slot : -1;
+        internal bool IsParked(int id) => parked.ContainsKey(id);
 
         internal void Reserve(IReadOnlyList<int> order)
         {
@@ -55,53 +56,40 @@ namespace CarMatch.Presentation
                 ShowMark(i, i < order.Count && !parked.ContainsKey(order[i]));
         }
 
-        internal void Arrive(CarView car)
+        internal void Arrive(CarView car, int physicalSlot)
         {
-            int slot = reservations[car.Id];
-            parked.Add(car.Id, slot);
-            ShowMark(slot, false);
+            parked.Add(car.Id, physicalSlot);
+            ShowMark(reservations[car.Id], false);
             var contact = AddSurface(car.transform, "ParkingShadow", .006f);
             contact.sharedMesh = shadow;
             SetColor(contact, new Color32(24, 33, 51, 255));
         }
 
-        // Cùng nội suy từ hàng đã đỗ tới thứ tự mới. Thứ tự tương đối không đổi,
-        // nên khoảng cách giữa hai xe luôn ít nhất một ô kể cả khi dồn ba ô.
-        internal IEnumerator AlignParked(BoardView board)
+        // Mọi xe tiến cùng vận tốc tới các đích có thứ tự. Chèn tiếp khi đang
+        // dịch chỉ đổi đích, không nội suy lại từ ô cũ.
+        internal bool AlignParked(BoardView board, float distance, HashSet<int> moving)
         {
-            int distance = 0;
-            foreach (var pair in parked)
-                distance = Mathf.Max(distance, Mathf.Abs(reservations[pair.Key] - pair.Value));
-            if (distance == 0)
-                yield break;
-
-            float duration = .12f + distance * .06f;
-            for (float time = 0; time < duration; time += Time.deltaTime)
-            {
-                float t = Mathf.SmoothStep(0f, 1f, time / duration);
-                foreach (var pair in parked)
-                    board.GetCar(pair.Key).transform.position =
-                        Vector3.Lerp(anchors[pair.Value].position, Target(pair.Key), t);
-                yield return null;
-            }
+            bool aligned = true;
             foreach (var pair in reservations)
             {
                 if (!parked.ContainsKey(pair.Key))
                     continue;
-                parked[pair.Key] = pair.Value;
-                board.GetCar(pair.Key).transform.position = Target(pair.Key);
+                Transform car = board.GetCar(pair.Key).transform;
+                Vector3 target = Target(pair.Key);
+                if (car.position.Equals(target))
+                    continue;
+                moving.Add(pair.Key);
+                car.position = Vector3.MoveTowards(car.position, target, distance);
+                if (car.position.Equals(target))
+                    parked[pair.Key] = pair.Value;
+                else
+                    aligned = false;
             }
+            return aligned;
         }
 
-        internal IEnumerator Match(BoardView board, IReadOnlyList<int> ids)
+        internal void RemoveMatch(BoardView board, IReadOnlyList<int> ids)
         {
-            const float duration = .38f;
-            for (float time = 0; time < duration; time += Time.deltaTime)
-            {
-                foreach (int id in ids)
-                    board.GetCar(id).Pulse(time / duration);
-                yield return null;
-            }
             foreach (int id in ids)
             {
                 parked.Remove(id);
