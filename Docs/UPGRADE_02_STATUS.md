@@ -7,7 +7,7 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng, giới hạn |
 |---|---|---|---|---|---|---|---|
 | U2-00 | 00 | — | Chốt giao diện, quyền và mốc | VERIFIED | d908345 | 989c10d | Kiểm tra Git, asmdef, API và quyền ghi |
-| U2-F | 03 | 00 | P1 đổi tab | INTEGRATED | 989c10d | f6e1a16 | Merge 3d129a2. Node 24/24, Chrome và Edge 9/9 DOM mỗi bên, chờ kiểm P1 Web. |
+| U2-F | 03 | 00 | P1 đổi tab | VERIFIED | 989c10d | f6e1a16 | Merge 3d129a2. P1 đạt A/B trên Chrome và Edge qua hai lượt độc lập 01 và 06. Xem báo cáo. |
 | U2-C | 02 | 00 | Lệnh và điểm sao | VERIFIED | 989c10d | be20e3b | Merge 8f79710. Mono 96/96 Domain, 98/98 Data. U2-C/*.xml |
 | U2-S | 05 | 00 | Bằng chứng Solver | VERIFIED | 989c10d | 989c10d | Checks/U2-S.json. 69 lệnh xác nhận lại trên sân tại fabff29. |
 | U2-A | 07 | 00 | Đèn, neo, khói | VERIFIED | 989c10d | da694d8 | Merge 810aaff, giữ 64 tệp và 34 GUID. Kiểm chứng G02 và G03. |
@@ -20,7 +20,7 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | VERIFIED | 599fc02 | 8ebe523 | Merge 19bb9a0. T/Run2 Unity 213 kiểm tra trong 3.080 khung, 69 lệnh, 15/15 sao. |
 | U2-R | 03 + 05 | D, H, V, T | Visual Replay | VERIFIED | f8abe06 | 376e661 + 6f00841 | Unity fabff29 đạt 69 lệnh, 5 Win, G15–16, Run1 và Reload mã 0, không ghi tiến độ. |
 | U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | VERIFIED | fabff29 | fabff29 | QA/Q-fabff29/U2-Q.md. Đủ K01–11 Editor, 290/290 EditMode và 34/34 Play Mode. G10 đo riêng. |
-| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | RUNNING | fabff29 | fabff29 | BuildPlayer 1. 01 xác nhận P1 A và B trên Chrome và Edge, chờ kiểm độc lập 06 và hồi quy Web. |
+| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | RUNNING | fabff29 | fabff29 | BuildPlayer 1. 01 đạt 105 đối chiếu mỗi trình duyệt. QA đạt 26/26 ca focus, đang kiểm hồi quy Web. |
 | U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
 
 ## Quyền ghi

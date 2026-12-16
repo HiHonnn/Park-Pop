@@ -77,3 +77,19 @@ So sánh `QA → G10-d908345/Run1/Summary.csv` với `QA → Q-fabff29/G10/Summa
 3. Trên màn 1 mới, giữ chuột trên nền, đổi tab, nhả ở tab kia và quay lại. Lần A chỉ rê thẳng lên xe đỏ dưới cùng bên trái. Phải còn 6 xe, bãi trống, 0 bước. Lần B đi qua nền rồi bấm xe đó một lần. Phải còn 5 xe, giữ một chỗ, 1 bước. Thử **Chơi lại** và **Sảnh** ngay lần bấm đầu.
 4. Thử hai nhánh lượt bảy màn 3 theo [hướng dẫn Solver](SOLVER_GUIDE.md). Khi đủ năm màn, kiểm tra 5/5 và 15/15 rồi tải lại **cùng địa chỉ, cổng và hồ sơ trình duyệt**. Chơi lại rồi thua và kiểm tra kỷ lục còn nguyên.
 5. Xem chữ, đèn xe, khói và vạch bãi trên màn 5 ở cửa sổ thấp và dọc. Đánh giá cảm giác khi bấm nhanh và mức rõ của xe được tô sáng trong Visual Replay.
+
+## G11 · Đóng P1 đổi tab trên gói fabff29
+
+01 Release và 06 QA chạy độc lập bằng hồ sơ thử cục bộ trên Chrome 159.0.8154.59 và Edge 159.0.4402.55. Cả hai dùng cùng gói. Đã đối chiếu sự kiện ở hai tab với ảnh sân và HUD. Thời gian dưới đây tính từ khi trở lại tới lần rê đầu. Các bộ ba lần lượt là xe còn trên sân, ô bãi đã dùng và số bước.
+
+| Lượt kiểm | A · chỉ rê, 0 lần nhấn mới | B · đi qua nền và nhấn đúng 1 lần |
+|---|---|---|
+| 01 Chrome | 620 ms · 6/0/0 | 627 ms · 5/1/1 |
+| 01 Edge | 622 ms · 6/0/0 | 614 ms · 5/1/1 |
+| 06 Chrome | 618 ms · 6/0/0 | 615 ms · 5/1/1 |
+| 06 Edge | 611 ms · 6/0/0 | 607 ms · 5/1/1 |
+
+Đã kiểm lần bấm đầu Chơi lại và Sảnh. QA đạt 13 ca mỗi trình duyệt, gồm 11 ca dự kiến và 2 đối chứng bổ sung. Các lượt thiếu dấu tab ẩn hoặc còn ở sảnh khi cần đứng trên sân bị loại và chạy lại. Sự kiện nhả do guard tạo ở tọa độ âm được tách riêng khỏi thao tác nhả ở tab phụ. Chuột điều khiển qua trình duyệt, chạm mô phỏng. Chưa thử phần cứng cảm ứng.
+
+- 01 lưu `U2-W.md`, `p1.txt`, `Chrome-P1`, `Edge-P1`, `audit.txt`, `gallery.html` trong thư mục gói. Mỗi trình duyệt có 69 lệnh thắng, 7 lệnh thua và 29 đối chiếu khác trong lượt chơi chính.
+- 06 lưu `QA → W-fabff29/Focus-verified.csv`, ảnh và trace tương ứng. A/B ở `Chrome-1797424651174` và `Edge-1797424977631`. Tệp `A-idle.png` và `B-settled.png` cho thấy kết quả sau khi sân đứng yên.
