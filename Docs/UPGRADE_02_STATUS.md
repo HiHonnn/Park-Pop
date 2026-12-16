@@ -20,8 +20,8 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | VERIFIED | 599fc02 | 8ebe523 | Merge 19bb9a0. T/Run2 Unity 213 kiểm tra trong 3.080 khung, 69 lệnh, 15/15 sao. |
 | U2-R | 03 + 05 | D, H, V, T | Visual Replay | VERIFIED | f8abe06 | 376e661 + 6f00841 | Unity fabff29 đạt 69 lệnh, 5 Win, G15–16, Run1 và Reload mã 0, không ghi tiến độ. |
 | U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | VERIFIED | fabff29 | fabff29 | QA/Q-fabff29/U2-Q.md. Đủ K01–11 Editor, 290/290 EditMode và 34/34 Play Mode. G10 đo riêng. |
-| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | RUNNING | fabff29 | fabff29 | BuildPlayer 1. 01 đạt 105 đối chiếu mỗi trình duyệt. QA đạt 26/26 ca focus, đang kiểm hồi quy Web. |
-| U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
+| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | VERIFIED | fabff29 | fabff29 | 1 build, 2 trình duyệt, 26/26 ca input QA. Bốn lượt trực tiếp và iframe đạt. Còn P2 về vùng cuộn. |
+| U2-END | 00 | W có kết quả | Bàn giao | VERIFIED | 7a2a351 | fabff29 (nguồn) | Báo cáo, hướng dẫn Solver và nhật ký AI. Dừng chờ chủ dự án đánh giá. |
 
 ## Quyền ghi
 
@@ -35,4 +35,4 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 - 04 · Resources/Scoring, Docs/LEVEL_RESULTS.md
 - 01 · Builds/Upgrade02/<SHA> tại Release
 
-G01–G19 và K01–K11 bắt đầu ở NOT RUN. Chỉ cấp một lượt build khi U2-Q đạt và có bản sửa focus đã kiểm tra sơ bộ. Chỉ đóng P1 sau kiểm tra độc lập cả hai trình duyệt.
+Đã kiểm G01–G19 và K01–K11 trong phạm vi ghi ở [báo cáo tổng hợp](UPGRADE_02_REPORT.md) và [ma trận QA](QA_REPORT.md). P1 đã đóng sau hai lượt độc lập. Còn P2 phần cuộn sảnh và các giới hạn thiết bị. [Hướng dẫn Solver](SOLVER_GUIDE.md).

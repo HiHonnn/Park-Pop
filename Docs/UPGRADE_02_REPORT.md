@@ -1,13 +1,13 @@
 # Upgrade 02 · Báo cáo kiểm chứng
 
-**Đang kiểm thử.** Nhánh cục bộ `upgrade/02-integration`. Nguồn đầu đợt là develop `d9083456d47e6808f4ea47a5a90ceada1593880f`. Ứng viên đầu tiên đủ tính năng là `fabff2972ce8a3165bae25e278b90b01e81fde70`. [Bảng tiến độ](UPGRADE_02_STATUS.md) · [Đề bài](CARMATCH_UPGRADE_02.md) · [Cách dùng Solver](SOLVER_GUIDE.md).
+**Đã hoàn thành U2-00 đến U2-END, chờ chủ dự án đánh giá.** Một gói Web, 290/290 EditMode, 34/34 Play Mode. P1 đổi tab đã đóng. Còn P2 ở vùng cuộn sảnh trong iframe. Nhánh cục bộ `upgrade/02-integration`. Nguồn đầu đợt là develop `d9083456d47e6808f4ea47a5a90ceada1593880f`. SHA đã nghiệm thu và đóng gói là `fabff2972ce8a3165bae25e278b90b01e81fde70`. [Bảng tiến độ](UPGRADE_02_STATUS.md) · [Đề bài](CARMATCH_UPGRADE_02.md) · [Cách dùng Solver](SOLVER_GUIDE.md).
 
 ## Phạm vi đã tích hợp
 
 - Chơi mở sảnh. Thẻ đã thắng hiển thị sao, thẻ khóa nêu điều kiện. Màn 6–10 ở danh mục mặc định chỉ là chỗ chờ. Năm màn thật tham gia bộ đếm. Hộp xác nhận rời sân dừng hoạt ảnh, hủy thoát giữ đúng phiên và thoát thật hủy chuyển động cũ.
 - Tiến độ lưu cục bộ theo ID màn trong PlayerPrefs, khóa `CarMatch.Progress.v1`. Game chốt một lần lúc logic thắng và đợi hết hoạt ảnh mới hiện kết quả. Lỗi lưu vẫn giữ tiến độ trong phiên. Không có đồng bộ tài khoản.
 - Xe bị chặn lắc khi bấm. Xe có đường đi bật đèn và rung phần thân. Xe chạy phát khói ở đuôi, ngừng phát khi đứng chờ hoặc đỗ. Hiệu ứng không di chuyển vị trí chạm.
-- Khi chuyển tab giữa thao tác, `MouseFocusGuard.jslib` hủy thao tác dở bằng sự kiện nhả ngoài vùng UI. Sau khi quay lại, bộ chọn xe yêu cầu lần nhấn mới trên canvas. Việc đóng P1 phụ thuộc kết quả trên Web.
+- Khi chuyển tab giữa thao tác, `MouseFocusGuard.jslib` hủy thao tác dở bằng sự kiện nhả ngoài vùng UI. Sau khi quay lại, bộ chọn xe yêu cầu lần nhấn mới trên canvas. Hai nhóm đã xác nhận P1 trên Web.
 - Dashboard đọc danh mục, kiểm dữ liệu, tìm và kiểm lại lời giải bằng luật dùng chung, xuất CSV và loại lời giải cũ khi nguồn đổi. Visual Replay chỉ dùng trong Editor, điều khiển sân Gameplay qua API v1.2 và kiểm trạng thái từng bước.
 
 ## Cách tính sao
@@ -93,3 +93,38 @@ So sánh `QA → G10-d908345/Run1/Summary.csv` với `QA → Q-fabff29/G10/Summa
 
 - 01 lưu `U2-W.md`, `p1.txt`, `Chrome-P1`, `Edge-P1`, `audit.txt`, `gallery.html` trong thư mục gói. Mỗi trình duyệt có 69 lệnh thắng, 7 lệnh thua và 29 đối chiếu khác trong lượt chơi chính.
 - 06 lưu `QA → W-fabff29/Focus-verified.csv`, ảnh và trace tương ứng. A/B ở `Chrome-1797424651174` và `Edge-1797424977631`. Tệp `A-idle.png` và `B-settled.png` cho thấy kết quả sau khi sân đứng yên.
+
+## Nghiệm thu Web độc lập
+
+[Ma trận QA](QA_REPORT.md) ghi riêng thời điểm kiểm Editor và kết quả U2-W. Xem mục U2-W để đối chiếu các phần từng chờ Web ở U2-Q. 06 tự kiểm 349/349 tệp nguồn, năm tệp ZIP và HTTP, giải dữ liệu UnityFS và đối chiếu nội dung năm màn cùng cấu hình sao. Danh sách 111 assembly không có Editor, Solver, test hoặc NUnit. Không thấy dấu hiệu fixture và API demo trong phạm vi kiểm.
+
+| Trình duyệt | Trang trực tiếp | Iframe cùng nguồn 390×700 |
+|---|---|---|
+| Chrome | 69 lệnh thắng, 7 lệnh thua, giữ 15/15 | 69 lệnh thắng, 7 lệnh thua, giữ 15/15 |
+| Edge | 69 lệnh thắng, 7 lệnh thua, giữ 15/15 | 69 lệnh thắng, 7 lệnh thua, giữ 15/15 |
+
+Mỗi lượt QA có thêm một lần thua màn 3 sau khi tải lại. Cả bốn lượt giữ kỷ lục và chọn lại được màn 1. Đã kiểm bốn cỡ G10, đổi kích thước, vào và thoát toàn màn hình. Xem `QA → W-fabff29/Web-runs.csv`, `Web-checks.json`, `Runtime-extended.json` và thư mục từng lượt ghi trong [QA_REPORT.md](QA_REPORT.md). Đã kiểm mã băm 500 ảnh. Hai trình duyệt khớp 76/76 vùng HUD hoặc kết quả cho từng loại trang. Một số phép so ảnh khác thời điểm lệch tối đa một mức màu trên mỗi kênh. Đã kiểm nội dung trên ảnh. Không dùng vị trí xe giữa lúc ghép để chấm trạng thái đã dồn xong.
+
+### G10 · Nhịp vẽ của trình duyệt
+
+01 đo màn 5 trên cùng máy, cùng trình duyệt, mỗi cỡ lấy 120 khoảng requestAnimationFrame khi trang có focus. Lần dùng CDP thay phản hồi Brotli của bản cũ không tải được. 01 đã chạy lại từ đúng năm tệp của 225c19b trên máy chủ loopback 8594 tạm thời. 00 trực tiếp kiểm tra các tệp `perf.ndjson` và `comparison.ndjson` sau khi phiên 01 bị ngắt. Cả hai trình duyệt đạt 54/54 đối chiếu trạng thái khi đo bản cũ. Cổng 8594 đã đóng. Xem `Chrome-G10-01`, `Edge-G10-01`, `Chrome-web` và `Edge-web` của Release.
+
+| Vùng game | Chrome, nhịp/giây trước → sau | Edge, nhịp/giây trước → sau |
+|---|---:|---:|
+| 640×308 | 143,95 → 143,97 | 143,97 → 139,36 |
+| 640×360 | 143,99 → 143,95 | 143,99 → 144,02 |
+| 1280×720 | 143,97 → 143,97 | 143,97 → 143,97 |
+| 360×640 | 143,97 → 143,97 | 143,97 → 143,99 |
+
+Ở Edge 640×308, có 4/120 khoảng trên 10 ms so với 0 ở bản cũ. Dài nhất 14,1 ms và phân vị 95 tăng 7,1 → 7,2 ms. Bảy cặp còn lại chênh dưới 0,04 nhịp/giây theo dữ liệu chưa làm tròn. Mẫu ngắn ở sân tĩnh chỉ phản ánh nhịp gọi vẽ của trình duyệt. Chưa thể kết luận nguyên nhân hoặc suy ra FPS nội bộ Unity, nhất là khi nhiều xe di chuyển.
+
+### Tồn đọng và phạm vi thử
+
+- **P2 · Sảnh trong iframe.** Sau khi đã có 15/15 sao, danh sách tự cuộn tới màn 5. Ở khung 390×700, vùng game 390×648, tên màn 1 và 2 có thể bị cắt một phần ở mép trên vùng cuộn. Cuộn lên sẽ đọc đủ tên và bấm được màn 1. Xem ảnh 123–125 trong hai lượt iframe. Đề xuất 03 chỉ cuộn vừa đủ để thẻ gợi ý hiện trọn vẹn. Giữ nguyên ứng viên đã kiểm chứng trong đợt này.
+- **Console Web.** Còn thông báo shader ẩn, INVALID_ENUM, INVALID_OPERATION và framebuffer. Chưa thấy sai hình hoặc ảnh hưởng luồng chơi trong các lượt đã kiểm. Có cảnh báo JS_FileSystem_Sync và UnityCache báo Cache.put() thất bại cho Web.data.br. Trình duyệt có thể tải lại dữ liệu. Tiến độ vẫn tồn tại sau tải lại trên cùng nguồn. AudioContext chạy sau tương tác. Chưa đánh giá âm thanh bằng tai.
+- Chưa thử chuột và cảm ứng vật lý, thiết bị di động thật, iframe khác nguồn hoặc host công khai. Chủ dự án cần đánh giá cảm giác thao tác, khả năng đọc HUD ở khung thấp và mức rõ của đèn, khói. Không phát hành, không đổi RC, R02, R03 hoặc BUF.
+- Trang ảnh cục bộ `Builds/Coordination/Upgrade02/index.html` gồm 12 ảnh nhúng, có thể mở khi không chạy Unity. Tệp này chỉ có trong worktree tích hợp trên máy kiểm thử. Thư mục của 01 còn có `gallery.html` với 138 ảnh.
+
+## Bàn giao U2-END
+
+Bản thử và mã nguồn Unity ở nhánh tích hợp cùng nội dung Assets, Packages và ProjectSettings tại fabff29. Sau đó chỉ có tài liệu, gồm báo cáo QA 0cdbc6f tích hợp tại 7a2a351, bảng tiến độ, báo cáo này và nhật ký AI. Để lấy SHA đầy đủ sau bàn giao, chạy `git rev-parse upgrade/02-integration`. Không nhập vào develop hoặc main. Dừng ở đây để chủ dự án đánh giá.
