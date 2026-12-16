@@ -7,13 +7,13 @@ Nhánh cục bộ `upgrade/03-integration` từ develop `9a0e10a9478340920294141
 | Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng và giới hạn |
 |---|---|---|---|---|---|---|---|
 | U3-00 | 00 | — | Đúng nhánh, quyền, SHA, tra vị trí thật và chốt hợp đồng thời gian, giao thông, lưu, dữ liệu, Replay. | VERIFIED | 9a0e10a | 7b9f32d | Đối chiếu Git, 7 thread và API. diff --check sạch từ 2fc695b. Kế hoạch gốc giữ nguyên dấu xuống dòng Markdown ở dòng 3 và dòng trống cuối. |
-| U3-Q0 | 06 | 00 | Ghi mốc 02, ca hồi quy, đồng hồ giả và hai nhánh màn 6 dự kiến. | VERIFIED | 7b9f32d | a11d497 → b775ca2 | QA/Q0 · đối chiếu 290 + 34 ca cũ. Đủ T01–26 ở trạng thái NOT RUN, đồng hồ giả, hai nhánh 06 và mẫu 07. |
+| U3-Q0 | 06 | 00 | Ghi mốc 02, ca hồi quy, đồng hồ giả và hai nhánh màn 6 dự kiến. | VERIFIED | 7b9f32d | a11d497 → b775ca2 | QA/Q0 · 290 + 34 ca cũ, T01–26 NOT RUN. Chuẩn bị thêm test từ 1ad5ef9 tại lượt 01a27fc7-30b8-76e2-853a-e91a366ec322. |
 | U3-C | 02 | 00 | Bộ chấm sao và cấu hình qua test biên, dữ liệu cũ, mặc định màn mới và lỗi. | VERIFIED | 7b9f32d | ea4ae0d → 67c5f87 | CoreGameplay/U3-C · XML Mono 132/132 Domain và 165/165 Data, verify.log 500.000 mẫu làm tròn. 177 GUID duy nhất. Chờ kiểm lại từ Resources thật sau L. |
 | U3-A | 07 | 00 | Có visual hai cụm đèn, khung nút, biển, xe ngang. Sinh lại an toàn. | VERIFIED | 7b9f32d | 55efed8 → 7895668 | ArtAsset/Verification.txt, After35.png, UI.png và Board05-640.png. Hai lượt sinh lại giữ 80/80 tệp, 54 fileID cũ và 83 minMaxState. Tích hợp hiển thị ở V và H. |
 | U3-L | 04 | C | Thêm 06, sao sáu màn và lịch giao thông. Đối chiếu 01–05 không đổi. | VERIFIED | 67c5f87 | d93629c → d7cf0c3 | LevelDesign/U3-L/Replay.csv · 124 lệnh trên 10 nhánh logic. Màn 06 chọn 8 ghép [0,4,8], chọn 6 thua ở lượt 7. 188 GUID, năm JSON cũ nguyên vẹn. Ngưỡng PROVISIONAL. |
-| U3-S | 05 | L | Solve All và kiểm lại sáu lời giải, CSV, chuỗi thua 06, màn thứ bảy thử ngoài bản phát hành. | IN_PROGRESS | d7cf0c3 | — | Codex 01a27fb6-ce97-7e72-8106-8b6ba2dd42f7 |
-| U3-T | 03 | C | RunClock, Finishing, lưu v2 và chuyển hồ sơ. Kiểm được bằng dữ liệu thử. | IN_PROGRESS | 67c5f87 | — | Codex 01a27fb1-1b2a-70c1-a5c4-54b78c8fb56a |
-| U3-G | 03 | T, L | Biển, quyền qua vạch, chờ an toàn, xe ngang, nhả hàng và lịch lặp chạy được với hình tạm hoặc art thật. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-S | 05 | L | Solve All và kiểm lại sáu lời giải, CSV, chuỗi thua 06, màn thứ bảy thử ngoài bản phát hành. | IN_PROGRESS | d7cf0c3 | — | Tiếp tục sau gián đoạn tại 01a27fc5-20d0-7280-98bb-a58fc7a6f4fe. |
+| U3-T | 03 | C | RunClock, Finishing, lưu v2 và chuyển hồ sơ. Kiểm được bằng dữ liệu thử. | VERIFIED | 67c5f87 | 7a8fad0 → 1ad5ef9 | Presentation/T · 5.601 đối chiếu Mono với Unity mô phỏng, 8 chuỗi DOM Node, hai bộ trace khớp ba nhịp, chuyển 15 sao. Kiểm Unity và Web ở Q, W. |
+| U3-G | 03 | T, L | Biển, quyền qua vạch, chờ an toàn, xe ngang, nhả hàng và lịch lặp chạy được với hình tạm hoặc art thật. | IN_PROGRESS | 1ad5ef9 | — | Codex 01a27fc7-2468-7d91-b77d-eaf6c503a2a4 |
 | U3-V | 03 | G, A | Đèn trước/sau, góc cua, hãm và nhả, khói và visual giao thông hoàn chỉnh. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
 | U3-H | 03 | V | HUD, kết quả, thẻ 06, viền nút, dấu gạch, trạng thái đợi và kiểm tra cuộn sảnh. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
 | U3-R | 03 + 05 | H, S | Visual Replay đi qua đủ sáu màn, điều khiển tốt khi đóng đường và không ghi hồ sơ. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
