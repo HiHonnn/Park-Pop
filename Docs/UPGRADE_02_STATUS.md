@@ -13,12 +13,12 @@ Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a
 | U2-A | 07 | 00 | Đèn, neo, khói | INTEGRATED | 989c10d | da694d8 | Merge 810aaff. Art/Ready-640x308.png, Drive48-640x308.png. Hai lượt sinh giữ 64 tệp và 34 GUID, chờ V. |
 | U2-Q0 | 06 | 00 | Ma trận kiểm thử | INTEGRATED | 989c10d | 3c37ec3 | Merge 8a35998. Ma trận G01–19, K01–11, 223 + 21 cũ, fixture RAM cho G05. |
 | U2-M | 05 | S | Chứng minh số lượt | INTEGRATED | 989c10d | 115c0b3 | Merge 27b4fac. 69 lần chuyển đúng N−k, 5/5 Win, SolverMenu.VerifySolution. |
-| U2-D | 05 | S, M | Dashboard | RUNNING | 27b4fac | — | Editor và test Solver |
+| U2-D | 05 | S, M | Dashboard | INTEGRATED | 27b4fac | 82981d7 | Merge f8abe06. 60 ca trực tiếp Mono, 5 CSV 26 dòng. Chờ kiểm tra Unity cùng R. |
 | U2-L | 04 | C, M | Cấu hình sao | INTEGRATED | 27b4fac | 6b07292 | Merge 18863de. Đủ 5 ID và ngưỡng D2. Xem LEVEL_RESULTS.md. |
-| U2-H | 03 | F | Sảnh và tiến độ | RUNNING | 3d129a2 | — | Sảnh, lưu tiến độ và điều hướng |
-| U2-V | 03 | H, C, A | Trạng thái xe | TODO | — | — | NOT RUN |
+| U2-H | 03 | F | Sảnh và tiến độ | INTEGRATED | 3d129a2 | 223ceb6 | Merge 046efb2. Mono 30/30, kiểm tra bố cục mô phỏng 10 cỡ, chờ Unity HVT. |
+| U2-V | 03 | H, C, A | Trạng thái xe | RUNNING | 046efb2 | — | Đã giao 03 sau Art và H. |
 | U2-T | 03 | H, C, L | Bước, sao, kết quả | TODO | — | — | NOT RUN |
-| U2-R | 03 + 05 | D, H, V, T | Visual Replay | TODO | — | — | NOT RUN |
+| U2-R | 03 + 05 | D, H, V, T | Visual Replay | RUNNING | f8abe06 | — | Chuẩn bị 05 phía Editor theo mục F. Chờ V,T trước nghiệm thu. |
 | U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | TODO | — | — | NOT RUN |
 | U2-W | 01 + 06 | Q và 00 duyệt | Web chung | TODO | — | — | NOT RUN |
 | U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
