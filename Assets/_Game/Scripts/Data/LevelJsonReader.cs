@@ -9,10 +9,10 @@ namespace CarMatch.Data
     internal sealed class LevelJsonReader : JsonTextReader
     {
         // Json.NET chấp nhận cả comment, nháy đơn, dấu phẩy cuối và số bát phân.
-        // Sau khi kiểm tra cấu trúc, v1 chỉ còn chuỗi, số nguyên và dấu phân cách.
-        private static readonly Regex StrictTokens = new Regex(
+        // Sau khi kiểm tra schema, chỉ còn chuỗi, số nguyên và dấu phân cách.
+        private static readonly Regex StrictPrefix = new Regex(
             @"\A(?>[ \t\r\n{}\[\]:]+|,(?![ \t\r\n]*[}\]])|-?(?:0|[1-9][0-9]*)(?![0-9])|" +
-            @"""(?>[^""\\\x00-\x1f]+|\\[""\\/bfnrtu])*"")*\z");
+            @"""(?>[^""\\\x00-\x1f]+|\\[""\\/bfnrtu])*"")*");
 
         private static readonly JsonLoadSettings Settings = new JsonLoadSettings
         {
@@ -21,6 +21,7 @@ namespace CarMatch.Data
 
         private readonly string json;
         internal string LevelId { get; private set; }
+        internal string EntryId { get; private set; }
 
         internal LevelJsonReader(string json) : base(new StringReader(json ?? ""))
         {
@@ -36,15 +37,43 @@ namespace CarMatch.Data
             // Giữ ID đã đọc để báo nguồn ngay cả khi phần sau sai cú pháp.
             if (Depth == 1 && TokenType == JsonToken.String && Path == "id")
                 LevelId = (string)Value;
+            if (Depth == 2 && TokenType == JsonToken.StartObject)
+                EntryId = null;
+            if (Depth == 3 && TokenType == JsonToken.String && Path.EndsWith(".levelId", StringComparison.Ordinal))
+                EntryId = (string)Value;
             return true;
+        }
+
+        internal JObject ReadObject()
+        {
+            JObject root = JObject.Load(this, Settings);
+            if (Read())
+                throw new FormatException("$ · Có dữ liệu thừa sau đối tượng JSON.");
+            return root;
+        }
+
+        internal void CheckSyntax()
+        {
+            int offset = StrictPrefix.Match(json).Length;
+            if (offset == json.Length)
+                return;
+
+            // Chỉ dò lại vị trí khi Json.NET đã chấp nhận cú pháp mở rộng.
+            string[] lines = Regex.Split(json.Substring(0, offset), @"\r\n?|\n");
+            using var cursor = new LevelJsonReader(json);
+            while (cursor.Read())
+            {
+                if (cursor.LineNumber > lines.Length ||
+                    (cursor.LineNumber == lines.Length && cursor.LinePosition > lines[lines.Length - 1].Length))
+                    break;
+            }
+            string id = cursor.EntryId == null ? "" : $" [id={cursor.EntryId}]";
+            throw new FormatException($"$.{cursor.Path}{id} · Cú pháp JSON không chuẩn tại dòng {lines.Length}.");
         }
 
         internal LevelDto ReadLevel()
         {
-            JObject root = JObject.Load(this, Settings);
-            if (Read())
-                throw new FormatException("$ · Có dữ liệu thừa sau đối tượng màn.");
-
+            JObject root = ReadObject();
             CheckFields(root, "schemaVersion", "id", "order", "displayName", "width", "height",
                 "holderCapacity", "walls", "exits", "cars");
             var level = new LevelDto
@@ -61,8 +90,7 @@ namespace CarMatch.Data
                 cars = ReadArray(root, "cars", ReadCar)
             };
 
-            if (!StrictTokens.IsMatch(json))
-                throw new FormatException("$ · Cú pháp JSON không chuẩn.");
+            CheckSyntax();
             return level;
         }
 
@@ -84,12 +112,12 @@ namespace CarMatch.Data
             };
         }
 
-        private static void CheckFields(JObject obj, params string[] fields)
+        internal static void CheckFields(JObject obj, params string[] fields)
         {
             foreach (JProperty property in obj.Properties())
             {
                 if (Array.IndexOf(fields, property.Name) < 0)
-                    throw new FormatException($"{property.Path} · Trường không thuộc schema v1.");
+                    throw new FormatException($"{property.Path} · Trường không thuộc schema.");
             }
             foreach (string field in fields)
             {
@@ -101,7 +129,7 @@ namespace CarMatch.Data
             }
         }
 
-        private static int Integer(JObject obj, string field)
+        internal static int Integer(JObject obj, string field)
         {
             JToken token = obj[field];
             if (token.Type != JTokenType.Integer || ((JValue)token).Value is not long value ||
@@ -110,7 +138,7 @@ namespace CarMatch.Data
             return (int)value;
         }
 
-        private static string Text(JObject obj, string field)
+        internal static string Text(JObject obj, string field)
         {
             JToken token = obj[field];
             if (token.Type != JTokenType.String)
