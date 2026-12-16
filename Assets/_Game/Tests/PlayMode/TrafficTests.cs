@@ -211,11 +211,18 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Pending, Is.EqualTo(7));
             Assert.That(State.Status, Is.EqualTo(GameStatus.Playing));
             // Xe 3 còn trên đường khi vừa nhận xe 6. Giữ đủ bảy lệnh
-            // tới khi cả ba cửa đều có xe chờ, trước mốc mở 8,4 s.
+            // tới khi các ngõ đều có xe chờ, trước mốc mở 8,4 s.
             Assert.That(AtLine(1) && AtLine(2) && !AtLine(3), Is.True);
             ToUs(8200000);
             Assert.That(Pending, Is.EqualTo(7));
-            Assert.That(AtLine(1) && AtLine(2) && AtLine(3), Is.True);
+            // Cùng yêu cầu đi qua (4,3). Xe 1 còn giữ hai đầu cạnh,
+            // xe 3 phải đợi ở (3,3) dù xe 1 đã rời tâm ô (4,3).
+            Assert.That(AtLine(1) && AtLine(2) && !AtLine(3), Is.True);
+            Assert.That(Waiting(3), Is.True);
+            Assert.That(Property<string>(Field<IList>(controller, "pending")[2], "WaitReason"),
+                Is.EqualTo("Shared cell"));
+            Assert.That(Car(3).position.x, Is.EqualTo(3f).Within(.001f));
+            Assert.That(Car(3).position.z, Is.EqualTo(3f).Within(.001f));
             Assert.That(Waiting(4) && Waiting(5), Is.True);
             Assert.That(Field<bool>(Cars[1], "emitting"), Is.False);
             Assert.That(CheckLitEnds(1), Is.GreaterThan(ready));
@@ -245,6 +252,23 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Times("LaneEnter")[7], Is.GreaterThan(Times("Matching").Single()));
             CheckLaneOrder();
             CheckView(before);
+
+            // Đổi thứ tự 2 và 3 để xe 3 nhắm ô số 2. BFS đi qua (3,2)
+            // thay vì (4,2), nên cả ba xe đều tới được vạch khi đang đóng.
+            yield return Press("restart");
+            yield return AcceptAt(0, 0);
+            yield return AcceptAt(1, 7000000);
+            yield return AcceptAt(3, 7120000);
+            yield return AcceptAt(2, 7241000);
+            ToUs(8200000);
+            Assert.That(AtLine(1) && AtLine(2) && AtLine(3), Is.True);
+            Assert.That(Owner, Is.Zero);
+            Assert.That(Car(3).position.x, Is.EqualTo(3f).Within(.001f));
+            Capture("three-fronts");
+            yield return null;
+            ToUs(12000000);
+            CheckLaneOrder();
+            CheckView(State);
         }
 
         [UnityTest]
