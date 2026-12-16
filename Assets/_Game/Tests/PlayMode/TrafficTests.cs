@@ -210,6 +210,11 @@ namespace CarMatch.Tests.PlayMode
             yield return AcceptAt(6, 7721000);
             Assert.That(Pending, Is.EqualTo(7));
             Assert.That(State.Status, Is.EqualTo(GameStatus.Playing));
+            // Xe 3 còn trên đường khi vừa nhận xe 6. Giữ đủ bảy lệnh
+            // tới khi cả ba cửa đều có xe chờ, trước mốc mở 8,4 s.
+            Assert.That(AtLine(1) && AtLine(2) && !AtLine(3), Is.True);
+            ToUs(8200000);
+            Assert.That(Pending, Is.EqualTo(7));
             Assert.That(AtLine(1) && AtLine(2) && AtLine(3), Is.True);
             Assert.That(Waiting(4) && Waiting(5), Is.True);
             Assert.That(Field<bool>(Cars[1], "emitting"), Is.False);
@@ -219,7 +224,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(stopped.z, Is.GreaterThan(1.5f));
             Capture("seven-waiting");
             yield return null;
-            ToUs(7841000);
+            ToUs(8320000);
             var before = State;
             Assert.That(MoveResolver.TryApplyMove(Level, before, 7).Valid, Is.True);
             yield return Click(Center(7));
