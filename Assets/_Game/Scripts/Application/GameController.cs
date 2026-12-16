@@ -91,11 +91,25 @@ namespace CarMatch.Application
             // vào sân, đồng thời đợi nhả mọi con trỏ còn giữ qua đổi focus.
             lostFocus = !focused && state != null;
             if (!focused)
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // Unity có thể xóa trạng thái chuột lúc blur dù nút còn giữ.
+                // Canvas xác nhận lần nhấn chuột mới, kể cả khi nhả ở tab khác.
+                waitForRelease = Touchscreen.current?.press.isPressed == true;
+#else
                 waitForRelease = true;
+#endif
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal")]
+        private static extern void CarMatch_InstallMouseFocusGuard();
+#endif
 
         private void OnEnable()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            CarMatch_InstallMouseFocusGuard();
+#endif
             board.CarPressed += SelectCar;
             hud.Bind(Play, Restart, Next);
             phase = Phase.Start;
