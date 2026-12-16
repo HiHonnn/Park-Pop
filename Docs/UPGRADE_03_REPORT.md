@@ -38,3 +38,18 @@ Sân 9×9 có ba cửa, 26 ô tường và bốn màu. [Traffic.json](../Assets/
 | 7a8fad0 | Probe Mono dùng lớp Unity mô phỏng, 5.601 đối chiếu, 0 lần gọi PlayerPrefs. Hai chuỗi có ghép và dịch ô khớp trace ở 30, 60 fps và khung dài. Node kiểm 8 chuỗi DOM mô phỏng. | Presentation/T · Probe.log, TimingHashes.txt, Focus.log, QA.md |
 
 Mốc T dùng bảng thử riêng và năm màn cũ. Các phép đo thành phần không cộng vào số ca Unity tích hợp.
+
+## Kiểm tra giao thông, chuyển động và tiến độ
+
+- Ở `Presentation/G/drain.csv`, đường đóng lúc 7,000 giây. Xe 1 đã vào nên đi tiếp. Đuôi xe ra lúc 7,300. Ô tô ngang đi từ 7,300 đến 8,700. Xe 2 tự vào ngay lúc 8,700. Thời điểm này do bộ thử đặt lệnh và đo qua GameController trên Mono.
+- Sau chỉnh chuyển động, `Presentation/V/MonoFinal/Win-60-0-True.csv` đo lượt thắng còn xe cuối bị chặn. Xem các sự kiện LogicWin, Waiting, CrossExit, Parked, Finish. Logic thắng lúc 35,200071 giây. Xe đợi từ 36,355786 đến 36,700071 và chốt khi đỗ lúc 37,544356 giây. Lượt bấm dồn ở `burst-Win-60.csv` mất 22,741424 giây và có hai đợt xe ngang. Đây là ca tự động có chủ đích.
+- 00 kiểm riêng 30 trace Mono với 2.110 dòng sự kiện của V. Kiểm thứ tự lệnh, giới hạn bảy lệnh, giờ tăng, quyền qua đường, thời lượng xe ngang và chốt điểm. Xem `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/V-mono-final.csv`.
+- `Presentation/V/Before` và `Presentation/V/Final` là ảnh và số đo trong Unity, trước khi làm giao diện H. Trên 6.470 mẫu xe sau sửa có 1.422 mẫu di chuyển bật đèn và 787 mẫu chờ không phát thêm khói. Có 2.130 cặp vị trí và góc cùng mốc trùng nhau ở 30 và 60 fps. Đã sửa xe quay theo ô cũ khi đích đổi lúc chờ. Mô hình hộp chữ nhật bao xe 3 và 5 cho thấy khả năng chạm góc, nên 03 đã đo trực tiếp đỉnh mesh trong Unity. Khoảng hở nhỏ nhất trong 123 mẫu là 0,009508 ô. Xem `Analysis.log`, `clearance.csv` và `L6-30-09633333-turn35.png`. Phép đo chỉ bao phủ đoạn đã lấy mẫu.
+- QA phát hiện T08 khi sao lưu v2 hỏng không thành công và có bản ghi v1 thiếu trường. Thông báo thiếu trường che cảnh báo chỉ lưu trong phiên. Tại f549827, ưu tiên cảnh báo lưu tạm và giữ v2 gốc. Xem `QA/Q0-prep/Controller2.log`, `Presentation/T-fix/Before.log`, `After.log` và `Presentation/V/Base/play.xml` (8/8 ca chọn lọc).
+- Lần thử Play Mode của 03 trước H có 18/20 ca đạt. Hai ca G03 và K08 vẫn kiểm đèn tắt khi xe chạy hoặc chờ, trái với mục 8.1. Log probe V còn có ngoại lệ của UnityEditor.Search.SearchDatabase lúc khởi động cả trước và sau sửa. Không dùng kết quả thử chọn lọc để thay kiểm tra đầy đủ.
+
+## Solver Dashboard
+
+Tại d97793c, Unity chạy 94/94 EditMode nhóm Solver. Dashboard qua menu Editor đạt 45 phép đối chiếu. Cả sáu màn đều có lời giải Win qua MoveResolver với 6, 9, 12, 18, 24, 18 lệnh. Tổng 87 gồm 69 lệnh cho năm màn cũ. CSV có SHA-256 nguồn màn và cấu hình. Khi nội dung màn, bảng sao hoặc lịch đổi, cần giải lại trước khi dùng kết quả. Xem `Solver/SVerify/Solver1.xml`, `Checks.txt`, `Release.csv`, `Trace.csv` và `Limit.csv`. Số lệnh tối thiểu không cho biết thời gian tối ưu.
+
+Fixture `qa_seven` có ID xe 42, 7, 81. Solver kiểm được cả ba biến thể trong RAM. Hai biến thể dùng ngưỡng 11 và 17 giây với lịch tắt hoặc lịch riêng 1000/500/900/2000 ms. Biến thể còn lại dùng ngưỡng dự phòng. Mỗi lần nạp lại Resources đều chỉ có sáu màn thật.
