@@ -117,3 +117,16 @@ node "E:/VNGGAME/CarMatch-Release/Builds/Upgrade03/030010f42d5a6d8036e0461f804fa
 ```
 
 Cổng 8693 là origin thử riêng. Hồ sơ lưu ở nguồn Web khác không tự xuất hiện ở đây. Không xóa hồ sơ cá nhân để kiểm tra.
+
+## Chơi trên Web · kiểm theo từng lần bấm
+
+Ở trang chính, mỗi trình duyệt chạy sáu chuỗi thắng với 87 lệnh, thua có chủ đích ở lượt 7 của màn 03 và thử lại. 00 chạy `Campaign.mjs` trong thư mục điều phối để đối chiếu ID, ghép màu và bảy chỗ, mã băm ảnh đã lưu, quy tắc thời gian trong Stars.json và bản ghi nạp lại. Đối chiếu 37 phép kiểm trong mỗi thư mục `Chrome-campaign` và `Edge-campaign`. Cả hai cùng đạt 18/18 sao và mở lại màn 6 sau khi tải trang. Mốc dưới đây là số giây làm tròn từ bản lưu của lượt tự động thắng, không phải số liệu chơi thử thủ công.
+
+| Trình duyệt | 01 | 02 | 03 | 04 | 05 | 06 |
+|---|---:|---:|---:|---:|---:|---:|
+| Chrome | 4,50 | 6,95 | 11,99 | 14,54 | 27,19 | 20,87 |
+| Edge | 4,52 | 6,92 | 12,22 | 14,50 | 27,46 | 20,87 |
+
+**Bấm dồn màn 5.** Lượt Chrome đầu gửi 24 lần bấm liên tiếp nhưng còn hai xe, xem `Chrome-web/win5.png`. 00 phát lại đúng thời điểm tương đối của 24 lần bấm từ moves.ndjson trên GameController trong Mono. Ở cả 30 và 60 Hz, hàng đợi đủ bảy lệnh lúc 11,169 giây với xe 18 và 12,941 giây với xe 19. Hai lần bấm bị từ chối. Bấm lại hai xe khi còn chỗ thì thắng và chỉ ghi một lần. Xem `Builds/Coordination/Upgrade03/Burst05/Run.log` tại checkout chính. Đây là đối chiếu bằng mô phỏng. Gói Web không ghi biến nội bộ này. Các lượt hoàn chỉnh cho bãi thêm thời gian nhận xe và dùng nguyên gói cũ.
+
+**Điểm cần phân biệt khi thử T01.** Mục 1 và 4.3 yêu cầu chỉ dẫn trước giờ chơi. T01 ghi “không có biển”. 00 giữ biển hướng dẫn tĩnh trước giờ. Không có vòng đếm ngược hay xe cắt ngang vào lúc này. Sau lệnh được nhận đầu tiên, biển tắt. Tới giây thứ 5 mới có cảnh báo động. Nếu hiểu “không có biển” là không được vẽ cả hình hướng dẫn, giao diện khác câu chữ đó. Xem `Chrome-campaign-focus/idle10.png`, `warningA.png` và `crossing.png`.
