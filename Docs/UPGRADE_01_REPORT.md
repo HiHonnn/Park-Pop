@@ -1,5 +1,7 @@
 # Car Match · UPGRADE 01
 
+**Đã tích hợp cục bộ vào `develop` bằng fast-forward từ `8d79e9c` tới `2d679e4a9316dce1cc7a1881c81e385bda2d9002`.** Chủ dự án chấp nhận bỏ qua lỗi nhả chuột ở tab khác cho lần tích hợp này. Mã game, asset và cấu hình trùng bản Web lần 2 tại `225c19b`. Không build lại.
+
 Nhánh `upgrade/01-integration` từ `8d79e9c6edc7626a8f742020cc21d8df050e7406`. [Bảng tiến độ](UPGRADE_01_STATUS.md) ghi nhánh gốc, nhiệm vụ và commit của từng nhóm. Các nhóm làm trên checkout riêng, Coordinator kiểm tra và tích hợp cục bộ. QA và Presentation dùng bản sao riêng trong Builds để giữ các thay đổi chưa commit ở checkout gốc. Không thay đổi R02, R03 và BUF.
 
 ## Thay đổi người chơi nhìn thấy
@@ -96,7 +98,7 @@ Bản sửa đã xử lý đúng trường hợp giữ chuột suốt thời gia
 
 Xem FOCUS.md, Chrome-cases và Edge-cases, gồm events.ndjson, outside.ndjson, results.ndjson, away-before.png, away-move.png và stepped-first.png. Tab kia nhận mouseup. Trước khi xe tự chạy, game chỉ nhận di chuyển với buttons=0, không có nhấn mới. Presentation đã phát lại JavaScript trích từ gói trong RAM, xem `CarMatch-Presentation/Builds/Upgrade01/W-focus-analysis/replay.txt`. Guard hiện chỉ lọc di chuyển khi còn giữ nút trái. Chưa xác nhận trạng thái bên trong WASM. Lượt thử do Chrome DevTools Protocol điều khiển hai tab, có thể khác chuột vật lý.
 
-**UPG-W và UPG-END bị chặn.** Theo mục 7.5, báo lỗi còn lại sau lần sửa và dừng ở hai build. Nếu tiếp tục sau khi chủ dự án đánh giá, ưu tiên xác nhận một lần nhấn DOM mới trên canvas trước khi cho phép chọn xe bằng chuột. Kiểm tra cả khi không có mouseup cũ, tọa độ hover, UI, thao tác chạm và lần bấm đầu. Đây là đề xuất chưa triển khai.
+**P1 còn mở, đã được chấp nhận khi tích hợp vào develop.** Theo mục 7.5, nhóm đã báo lỗi và dừng ở hai build. Nếu xử lý sau này, ưu tiên xác nhận một lần nhấn DOM mới trên canvas trước khi cho phép chọn xe bằng chuột. Kiểm tra cả khi không có mouseup cũ, tọa độ hover, UI, thao tác chạm và lần bấm đầu. Đây là đề xuất chưa triển khai.
 
 ### Chủ dự án chơi thử
 
@@ -105,4 +107,4 @@ Xem FOCUS.md, Chrome-cases và Edge-cases, gồm events.ndjson, outside.ndjson, 
 3. Thử hai tình huống nhả chuột ngoài tab ở bảng trên bằng chuột vật lý. Ghi trình duyệt, vị trí con trỏ đầu tiên sau khi về game và số xe còn lại. Trong lúc chờ sửa, nhả chuột trong game trước khi đổi tab.
 4. Kiểm tra độ rõ màu, chữ và ô đỗ ở màn 5 tại cửa sổ nhỏ, sau đó đổi kích thước và thử toàn màn hình. Ghi cảm nhận về tốc độ và độ khó từng màn.
 
-Giữ nguyên develop, main, RC cũ, R02, R03 và BUF. Bản này chỉ dành cho đánh giá cục bộ.
+Giữ nguyên main, RC cũ, R02, R03 và BUF. Bản này chỉ dành cho đánh giá cục bộ.

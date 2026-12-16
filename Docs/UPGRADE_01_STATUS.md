@@ -1,5 +1,7 @@
 # Tiến độ UPGRADE 01
 
+**Đã tích hợp vào `develop` tại `2d679e4`.** Chủ dự án chấp nhận bỏ qua lỗi nhả chuột ở tab khác cho lần tích hợp này. Ca kiểm thử vẫn FAIL trên Chrome và Edge. Xem [báo cáo và cách tái hiện](UPGRADE_01_REPORT.md).
+
 Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f742020cc21d8df050e7406`. [Đề bài](CARMATCH_UPGRADE_01.md) và [hợp đồng](API_CONTRACT.md) là cơ sở nghiệm thu. Không thay đổi R02, R03 hoặc BUF trong TASKS. Nhánh task dùng tiền tố `upgrade/01-`. Chỉ Coordinator tích hợp. Không chạy hai lượt Unity nặng cùng lúc.
 
 | Task | Nhóm | Cần | Trạng thái | SHA gốc | Kết quả | Kiểm tra, bằng chứng và giới hạn |
@@ -16,7 +18,7 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | UPG-Q1 | 06 | P, Q0 | VERIFIED | 952f09a | fdd99dc | 10 ca Integration và 15 ca Play Mode mới, đạt sau sửa test tại Q2 · merge bcba608 |
 | UPG-V | 03 | F, A | VERIFIED | caf1f82 | ddaa1ff | V/After/Checks.txt 36 kiểm tra, 4 tỉ lệ · merge b49df14 |
 | UPG-Q2 | 06 | V, Q1, S | VERIFIED | b49df14 | 6ae18a3 → 225c19b | Hai SHA đều đạt K01–K11, 223/223 + 21/21. Sau sửa kiểm thêm 6/6 trace. QA/Q2-225c19b/QA-Q2-focus.md |
-| UPG-W | 01 và 06 | Q2 | BLOCKED | 6ae18a3 → 225c19b | 4dfe974 → 225c19b | Hai build. Mỗi browser đạt 69 + 7 lượt, fullscreen và iframe. P1 nhả chuột ngoài tab vẫn lỗi. Xem FOCUS.md và UPGRADE_01_REPORT.md. |
-| UPG-END | 00 | W | BLOCKED | 225c19b | — | Đã bàn giao kết quả và cách thử. Chưa đủ điều kiện nghiệm thu do P1 ở W. Dừng theo mục 7.5. |
+| UPG-W | 01 và 06 | Q2 | REVIEWED | 6ae18a3 → 225c19b | 4dfe974 → 225c19b | Hai build. Mỗi trình duyệt đạt 69 + 7 lượt, fullscreen và iframe. Chủ dự án chấp nhận ngoại lệ P1 nhả chuột ở tab khác khi tích hợp vào develop. |
+| UPG-END | 00 | W | INTEGRATED | 225c19b | 2d679e4 | Đã bàn giao và tích hợp cục bộ vào develop theo quyết định của chủ dự án. Giữ nguyên main và RC cũ. |
 
 Chỉ mở UPG-W khi K01–K11 đều đạt trên một SHA và không có lỗi nghiêm trọng. Một gói Web cho cả Chrome và Edge. Chỉ build lại khi đã ghi rõ lỗi nội dung và kiểm tra bản sửa. Giữ nguyên Web RC aadf1fc.
