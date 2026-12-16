@@ -1,0 +1,46 @@
+# Upgrade 02 · Báo cáo kiểm chứng
+
+**Đang kiểm thử.** Nhánh cục bộ `upgrade/02-integration`. Nguồn đầu đợt là develop `d9083456d47e6808f4ea47a5a90ceada1593880f`. Ứng viên đầu tiên đủ tính năng là `fabff2972ce8a3165bae25e278b90b01e81fde70`. [Bảng tiến độ](UPGRADE_02_STATUS.md) · [Đề bài](CARMATCH_UPGRADE_02.md) · [Cách dùng Solver](SOLVER_GUIDE.md).
+
+## Phạm vi đã tích hợp
+
+- Chơi mở sảnh. Thẻ đã thắng hiển thị sao, thẻ khóa nêu điều kiện. Màn 6–10 ở danh mục mặc định chỉ là chỗ chờ. Năm màn thật tham gia bộ đếm. Hộp xác nhận rời sân dừng hoạt ảnh, hủy thoát giữ đúng phiên và thoát thật hủy chuyển động cũ.
+- Tiến độ lưu cục bộ theo ID màn trong PlayerPrefs, khóa `CarMatch.Progress.v1`. Game chốt một lần lúc logic thắng và đợi hết hoạt ảnh mới hiện kết quả. Lỗi lưu vẫn giữ tiến độ trong phiên. Không có đồng bộ tài khoản.
+- Xe bị chặn lắc khi bấm. Xe có đường đi bật đèn và rung phần thân. Xe chạy phát khói ở đuôi, ngừng phát khi đứng chờ hoặc đỗ. Hiệu ứng không di chuyển vị trí chạm.
+- Khi chuyển tab giữa thao tác, `MouseFocusGuard.jslib` hủy thao tác dở bằng sự kiện nhả ngoài vùng UI. Sau khi quay lại, bộ chọn xe yêu cầu lần nhấn mới trên canvas. Việc đóng P1 phụ thuộc kết quả trên Web.
+- Dashboard đọc danh mục, kiểm dữ liệu, tìm và kiểm lại lời giải bằng luật dùng chung, xuất CSV và loại lời giải cũ khi nguồn đổi. Visual Replay chỉ dùng trong Editor, điều khiển sân Gameplay qua API v1.2 và kiểm trạng thái từng bước.
+
+## Cách tính sao
+
+Dữ liệu nằm trong [Stars.json](../Assets/_Game/Resources/Scoring/Stars.json). S đếm lệnh được nhận trong lần chơi thắng. M là số lệnh tối thiểu đã xác minh. Với d = S − M, các ngưỡng 3, 2 và 1 sao lần lượt là 0 ≤ d ≤ a, a < d ≤ b và d > b.
+
+| Màn | M | a | b | 3 sao | 2 sao | 1 sao |
+|---|---:|---:|---:|---:|---:|---:|
+| 01 | 6 | 0 | 1 | 6 | 7 | ≥ 8 |
+| 02 | 9 | 0 | 1 | 9 | 10 | ≥ 11 |
+| 03 | 12 | 0 | 2 | 12 | 13–14 | ≥ 15 |
+| 04 | 18 | 1 | 3 | 18–19 | 20–21 | ≥ 22 |
+| 05 | 24 | 2 | 4 | 24–26 | 27–28 | ≥ 29 |
+
+**Mọi lượt thắng thật hiện tại đều 3 sao.** Mỗi lệnh hợp lệ lấy một xe ra khỏi sân vĩnh viễn. Sau k lệnh, sân còn N − k xe. Muốn thắng phải hết xe nên S = M = N. Bộ đếm không tính thao tác bị chặn, lệnh từ chối, dịch bãi, thời gian, đỉnh bãi hoặc phiên trước. Thua hoặc bỏ lượt không cấp sao. Số bước thắng khác N bị cảnh báo và không ghi kỷ lục. Chỉ kiểm tra 1–2 sao bằng dữ liệu giả lập. [Chuỗi và phân tích theo màn](LEVEL_RESULTS.md).
+
+## Kiểm tra từng phần
+
+Đường dẫn bằng chứng tính từ `E:/VNGGAME/CarMatch-<nhóm>/Builds/Upgrade02/` trên máy kiểm thử Windows. Dữ liệu nằm ngoài Git. Không cộng các số đếm từng nhóm vào tổng của lần chạy tích hợp.
+
+| Nhóm | Mốc | Bằng chứng | Kết quả |
+|---|---|---|---|
+| 02 CoreGameplay | be20e3b | U2-C | Mono 96 ca Domain và 98 ca Data |
+| 03 Presentation | f6e1a16 | F/trace.log, F/chrome3.log, F/edge3.log | Node 24/24 và DOM 9/9 trên mỗi trình duyệt. Chỉ kiểm sơ bộ P1. |
+| 07 ArtAsset | da694d8 | Art | Sinh lại hai lượt giữ 64 tệp và 34 GUID |
+| 05 Solver | 989c10d, 115c0b3 | Checks/U2-S.json, Minimum | Năm lần Win, 69 lệnh, số xe còn lại đúng N − k |
+| 03 Presentation | 8ebe523 | T/Run2/Unity.log, summary.txt, trace.csv, buttons.csv, sample-save.txt và PNG | 213 kiểm tra tự động trong Play Mode, 3.080 khung, 17.342 mẫu xe. Sửa thiếu CanvasRenderer của khóa sau Run1. Năm thắng đúng 15/15, có thử lưu hỏng và ID mới. |
+| 05 Solver | 19bb9a0 | DVerify/EditMode.xml, Dashboard.log và 5 CSV | Unity 6000.3.10f1 đạt 85/85 EditMode thuộc Solver và 40/40 kiểm tra Editor. Thử bốn menu, bộ sáu màn, lỗi, hết ngân sách, hủy, nguồn đổi và chuỗi Copy trước khi ghi clipboard. |
+| 03 Presentation | 6f00841 | Probe Mono | 69/69 lệnh mô phỏng, API bản biên dịch Editor có 10 thành viên demo, cấu hình player có 0 |
+| 05 Solver | fabff29 | RVerify/Run1/trace.txt, Run1.log, Reload.log | Unity Editor và Play Mode thật qua Dashboard, 5 Win, 69/69 lệnh. 12 cặp trạng thái trước/sau, 0 lần ghi kho tiến độ thử. |
+
+## Trình diễn màn 3 trong Unity
+
+Chọn **Tools → Car Match → Solver → Dashboard → Solve All**, chọn `level_03`, bấm **Replay Solution** và **Play**. Dùng **Pause** ở bước 6. Nếu xe còn chạy, nhấn **Next Step** để hoàn tất bước đang dở. Tại ranh giới bước 6, bấm **Next Step** một lần để xe 8 ghép với 0 và 5. Bãi còn `[1,4,2,3]`. Thử **2×**, phát đến Win, **Restart Replay** rồi **Stop**. Kiểm tra tiến độ vẫn như trước. Xem ảnh `Solver → RVerify/Run1/L03-before7.png` và `L03-after7.png`.
+
+Đã thử ba tốc độ, tạm dừng giữa bước, khởi động lại, đóng cửa sổ, thoát Play Mode, tải lại mã và từ chối chiếm Play Mode khác. ID 999 và phiên cũ gây lỗi có chủ đích. Log của hai lượt có 12 ngoại lệ ở UnityEditor.Search.SearchDatabase và hai cảnh báo TLS của Unity. Hai tiến trình đều trả mã 0. Chưa thao tác chuột vật lý trong cửa sổ Editor hoặc thử riêng tùy chọn Disable Domain Reload.
