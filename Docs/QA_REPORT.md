@@ -536,13 +536,48 @@ Mỗi lệnh nhận lấy đúng một xe khỏi sân, không sinh hoặc trả 
 
 | Người và môi trường | A | B | Restart lần đầu | Sảnh lần đầu | Đối chứng giữ, nhả và chạm |
 |---|---|---|---|---|---|
-| 06 · Chrome | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| 06 · Edge | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| 01 · Chrome | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
-| 01 · Edge | NOT RUN | NOT RUN | NOT RUN | NOT RUN | NOT RUN |
+| 06 · Chrome | PASS · 6/0/0 | PASS · 5/1/1 | PASS | PASS | PASS · chạm mô phỏng |
+| 06 · Edge | PASS · 6/0/0 | PASS · 5/1/1 | PASS | PASS | PASS · chạm mô phỏng |
+| 01 · Chrome | PASS · 6/0/0 | PASS · 5/1/1 | PASS | PASS | PASS · chạm mô phỏng |
+| 01 · Edge | PASS · 6/0/0 | PASS · 5/1/1 | PASS | PASS | PASS · chạm mô phỏng |
 
 ### G12 · Kiểm tra nội dung và giới hạn Web
 
 - So HEAD nguồn, hash archive, BuildReport, scene Gameplay, log, hash ZIP và danh mục file. GET trang chính và từng tài nguyên thực do loader yêu cầu, kiểm HTTP, MIME, Content-Encoding và giải nén theo cấu hình. So byte runtime và SHA-256 năm JSON, kiểm Stars tách riêng. Rà assembly, mã demo, Solver, Dashboard, test và dấu fixture. Đối chiếu cả báo cáo đóng gói lẫn nội dung giải nén.
 - Mỗi trình duyệt lưu network, console, ảnh, chuỗi ID và thời gian. So theo cùng số lần tải. Mốc lịch sử 225c19b cho hai lần tải mỗi trình duyệt có 6 thông báo shader, 12 INVALID_ENUM, 8 INVALID_OPERATION và 4 cảnh báo framebuffer. Kiểm AudioContext trước/sau tương tác và lỗi mới riêng. Mốc cũ không phải ngưỡng cho phép lỗi.
 - Ghi riêng trang trực tiếp, iframe cùng origin, fullscreen vào/ra và tải lại ở cùng origin. Localhost chưa chứng minh host công khai, iframe khác origin hay thiết bị thật. Không suy kết quả các môi trường này từ CDP hoặc XML.
+
+### U2-W · QA 06 kiểm độc lập ngày 16/12/2026 (GMT+7)
+
+Nguồn `fabff2972ce8a3165bae25e278b90b01e81fde70`. Clone tài liệu từ `6adc660dac292cd2c72924c224500abc195170e1`. Một gói `CarMatch-Upgrade02-fabff29.zip` của 01, SHA-256 `327AAF2E48D2F808FB5CD7742F3965A346AFE2A2E4F6E6A381CD7ED5D1A3734F`. QA chạy riêng bằng Node 24 và CDP, profile tạm mới cho mỗi lượt dài. Trang trực tiếp `http://127.0.0.1:8593/` và `/embed.html` cùng origin. Các kết quả U2-Q phía trên giữ trạng thái tại thời điểm kiểm Editor.
+
+**G11 · QA trực tiếp.** Bằng chứng ngoài Git tại `E:/VNGGAME/CarMatch-QA/Builds/Upgrade02/W-fabff29/`. Xem `Focus-verified.csv`, `FocusReview.cjs`, `events.ndjson` và `outside.ndjson` của từng lượt, `photos.ndjson` có timestamp và SHA-256. Chrome 159.0.8154.59 dùng `Chrome-1797424651174` và `Chrome-1797424843201`. Edge 159.0.4402.55 dùng `Edge-1797424690989` cho đối chứng và nút, `Edge-1797424977631` cho A, B và chạm. Kiểm ảnh đầu từng ca có đủ 6 xe, 0 bước và bãi trống.
+
+- Canvas 360×640, nhấn trái tại (8,8), giữ 370–384 ms đến khi ẩn ở A/B. Cả hai trình duyệt ghi blur, hidden, pointerup và mouseup ở tab phụ đang có focus rồi visible và focus ở game. Tách mouseup tổng hợp của guard. A rê thẳng tới (135,361) sau 618 ms trên Chrome và 611 ms trên Edge, không có lần nhấn mới, vẫn 6/0/0. B qua nền sau 615 và 607 ms, trước bấm vẫn 6/0/0, một lần nhấn mới giữ đúng một ô rồi đỗ xe 0 màu đỏ, còn 5 xe và 1 bước.
+- Mỗi trình duyệt đạt 11 ca gồm A, B, giữ qua tab, nhả trong game trước khi đi, kéo trong game, mất nhả cũ, bấm ngay khi trở về, Chơi lại, Sảnh, chạm giả lập và bấm thường. Chơi lại từ 5/1/1 về 6/0/0. Sảnh mở xác nhận lần đầu. Hai đối chứng thêm cũng đạt, gồm chuyển tab không giữ và hai lần nhấn nhanh cách 197,4 ms trên Chrome, 181,3 ms trên Edge, còn 4 xe, bãi đỏ/xanh, 2 bước. CDP và sự kiện trusted không chứng minh thiết bị vật lý.
+- Loại hai lượt đầu `Chrome-1797424605445` và `Edge-1797424624142` vì chỉ blur, không hidden. Công cụ chuyển sang chuẩn bị tab nền rồi kích hoạt tab cùng cửa sổ. Lượt `Edge-1797424690989` có A còn ở Sảnh và touch chưa có focus. Đã giữ log và ảnh, chạy lại A/B và touch trong profile mới. Hai ca bổ sung được chấm từ trace và ảnh riêng vì bộ lọc ban đầu giả định luôn có lần nhấn trước khi rời tab.
+
+**G08, G16 và nội dung G12 · PASS kiểm gói.** QA tự so 349/349 tệp trong source.tar với bản nghiệm thu Editor. Kiểm SHA nguồn trong tar, SHA-256 ZIP và năm GET khớp từng byte với năm mục ZIP. HTTP 200, MIME HTML, JavaScript, octet-stream và WebAssembly phù hợp. Ba tài nguyên .br có Content-Encoding br và giải nén được. WebAssembly.validate đạt. Log build của 01 và trích xuất BuildReport ghi Succeeded, 0 lỗi, 0 cảnh báo, một Gameplay.unity.
+
+QA giải 90 khối UnityFS, tìm thấy đúng byte của năm JSON, Stars.json và CarMatchRound.ttf. Không có assembly Editor, Solver, test hoặc NUnit trong 111 assembly. Không thấy chuỗi nhận dạng fixture, level_06 và API demo đã rà. Đây là đối chiếu danh mục và byte thực tế, không suy từ số thẻ Sảnh. Xem `source-match.txt`, `build-summary.txt`, `package.json.txt` (ZIP và HTTP trước giải UnityFS), `Runtime-extended.json` (offset và hash sau giải UnityFS).
+
+**G07, G10, G12 · QA chơi tự động trên Web cục bộ.** Mỗi dòng dùng profile riêng. Số lượt chính gồm năm chuỗi thắng P04 (6 + 9 + 12 + 18 + 24) và nhánh thua màn 3 (0,1,2,3,4,5,7). Sau reload chạy thêm 7 lệnh thua để kiểm kỷ lục, không cộng vào chuỗi chính.
+
+| Trình duyệt và trang | Thư mục bằng chứng | Win + Lose | Reload, thua lại, cuộn về đầu và mở màn 1 |
+|---|---|---|---|
+| Chrome trực tiếp | `Chrome-direct-full-1797425044653` | 69 + 7 | 5/5, 15/15, PASS |
+| Chrome iframe | `Chrome-iframe-full-1797425238494` | 69 + 7 | 5/5, 15/15, PASS |
+| Edge trực tiếp | `Edge-direct-full-1797425432272` | 69 + 7 | 5/5, 15/15, PASS |
+| Edge iframe | `Edge-iframe-full-1797425626432` | 69 + 7 | 5/5, 15/15, PASS |
+
+- Mỗi lượt có `actions.ndjson`, `photos.ndjson`, `network.ndjson`, `console.ndjson`, `audio.ndjson` và `analysis.json`. Dùng ảnh, DOM và tọa độ thực đối chiếu với ID. Ảnh 037 thua đầy bãi, 038 Chơi lại về 12 xe và 0 bước. Ở lần chơi lại, chọn xe 8 tại bước 7 vẫn chơi được và 052 thắng màn 3. 105–106 thấy một bảng Hoàn thành, 24 bước và 3 sao, sau đó 107 về Sảnh. Không đếm callback nội bộ từ Web. Ảnh chụp khi xe đang đi hoặc ghép có thể khác bãi dự kiến sau khi ổn định. Không dùng màu bãi đang chuyển động để kết luận sai luật.
+- G10/K10 trực tiếp có canvas 640×308, 640×360, 1280×720 và 360×640, kiểm Sảnh và màn 5. Năm màu, đèn và bảy ô phân biệt được. Chữ có dấu hiển thị, đèn và khói nhỏ ở cỡ thấp. 078–079 bấm nút Toàn màn hình và Thu nhỏ, đối chiếu fullscreenElement. Viewport CDP giữ kích thước khi fullscreen. 081 đổi kích thước khi xe 0 di chuyển, giữ lượt rồi nhận xe tiếp. Với iframe cố định 390×700, canvas **390×648** do chân trang 52 px. Tên tệp 074–077 ghi cỡ yêu cầu bên ngoài, không phải bốn cỡ canvas trong iframe.
+- **Ghi chú UI cho 03, mức thấp.** Sau khi thắng đủ năm màn rồi về Sảnh hoặc reload cùng profile và bấm Chơi, sảnh cuộn tới màn 5. Hàng đầu bị cắt một phần ở mép trên. Ảnh 110 và 113 ghi vị trí ban đầu, 114 sau cuộn, 122–123 thua lại rồi về Sảnh vẫn 15/15, 124 đọc đủ tên và sao hàng đầu, 125 chọn được màn 1, còn 6 xe và 0 bước. Có thể khôi phục bằng cuộn. Chưa coi là mất dữ liệu hoặc chặn chơi. Kiểm lưu theo UI trong cùng origin, không đọc trực tiếp khóa PlayerPrefs, chưa đo đóng rồi mở lại trình duyệt.
+
+**Đối chiếu ngoại tuyến của 06.** `Web-runs.csv`, `Counts.txt` và `Web-checks.json` tổng hợp bốn lượt. Kiểm hash 500/500 ảnh. Mỗi lượt ghi 99 pointerdown trên canvas, đối chiếu 70 trạng thái xe còn trên sân và 6 kết quả cuối trong 76 bước chính. `pair.csv` ở hai thư mục Edge cho thấy 76/76 vùng HUD hoặc kết quả trùng từng pixel với Chrome trên từng loại trang. Edge iframe lấy lại focus trước khi bấm xe 8 màn 3 (`issues.ndjson`), không thiếu lệnh. Khi so ảnh khác thời điểm, phép so tuyệt đối `noDowngrade` ở trang trực tiếp và `saved`, `returnToOne` ở iframe trả false. Sai khác tối đa 1 đơn vị mỗi kênh màu tại vùng so. Đọc lại chữ, số sao, xe và bước trên ảnh xác nhận trạng thái đúng. Giữ kết quả so tuyệt đối trong log.
+
+**Console và mạng.** Mỗi lượt gồm hai lần tải, HTTP 200, không ghi nhận ngoại lệ JS. Có 6 thông báo lỗi shader (CoreCopy, StencilDitherMaskSeed, HDRDebugView), 12 INVALID_ENUM như mốc 225c19b, 4 INVALID_OPERATION liên quan drawBuffers và 2 cảnh báo framebuffer so với 8 và 4 ở mốc cũ. Thao tác khác nhau nên chưa kết luận cải thiện. Mỗi lượt có một cảnh báo JS_FileSystem_Sync sắp bị loại bỏ và hai lần UnityCache báo Cache.put() thất bại với Web.data.br dù tải thành công. Có thể phải tải lại data. AudioContext bị trì hoãn trước tương tác (37 thông báo trực tiếp, 38 trong iframe), sau đó chuyển từ suspended sang running cả hai lần tải. Chưa đánh giá âm thanh bằng tai.
+
+**Đối chiếu 01 sau khi 06 hoàn tất lượt riêng.** Xem `E:/VNGGAME/CarMatch-Release/Builds/Upgrade02/fabff2972ce8a3165bae25e278b90b01e81fde70/` gồm `U2-W.md`, `p1.txt`, `audit.txt`, các thư mục Chrome-P1 và Edge-P1. 01 dùng viewport 500×800, canvas 500×748, xe 0 tại (187,429), ghi 22 trạng thái P1 mỗi trình duyệt. A sau 620/622 ms vẫn 6/0/0, B sau 627/614 ms tới lần rê đầu rồi bấm một lần được 5/1/1 theo thứ tự Chrome/Edge. Có nhả ở tab phụ, tách sự kiện guard tại (−32,−32). Chơi lại và Sảnh nhận lần đầu. Kết quả khớp 06. 01 kiểm 105 trạng thái mỗi trình duyệt, thắng 69 lệnh và thua 7 lệnh trên trang trực tiếp, thử nhanh iframe. Chỉ 06 chạy đủ năm màn trong cả hai iframe theo các lượt trên. 01 cũng thấy hàng đầu bị khuất và cảnh báo cache.
+
+**Kết luận U2-W của 06.** G11 PASS trên Chrome và Edge ở cả hai nhóm, đề nghị 00 xem xét đóng P1. G07 lưu và tải lại, G08 và G16 phần kiểm gói, G10 phần bố cục và thao tác, G12 phần luồng chơi và phân phối cục bộ đạt trong phạm vi trên. Theo dõi G10 cho 03 ở mức P2 về vùng cuộn. Chưa thấy P0/P1 khác trong các lượt hợp lệ. Chờ 01 so hiệu năng Web G10 với bản cũ. Chưa kiểm host công khai, iframe khác origin, chuột vật lý và cảm ứng thật. Không chạy lại Editor ở U2-W.
