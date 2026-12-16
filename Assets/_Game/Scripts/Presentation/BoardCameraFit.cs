@@ -8,6 +8,7 @@ namespace CarMatch.Presentation
     {
         [SerializeField] private CanvasScaler canvasScaler;
         [SerializeField] private RectTransform boardArea;
+        [SerializeField] private RectTransform header;
         [SerializeField] private Vector2Int gridSize = new Vector2Int(5, 5);
 
         private Camera boardCamera;
@@ -45,6 +46,15 @@ namespace CarMatch.Presentation
             float size = 0.5f * canvasHeight * Mathf.Max(width / area.x, height / area.y);
             if (!Mathf.Approximately(boardCamera.orthographicSize, size))
                 boardCamera.orthographicSize = size;
+
+            // Khi chiều ngang giới hạn bàn, thu bớt khoảng trống giữa HUD và sân.
+            // Giữ lề trên và phép chiếu của bàn độc lập với cỡ chữ.
+            if (header && UnityEngine.Application.isPlaying)
+            {
+                float topInset = -boardArea.sizeDelta.y * .5f - boardArea.anchoredPosition.y;
+                float spare = Mathf.Max(0f, area.y - height * canvasHeight / (2f * size));
+                header.anchoredPosition = Vector2.down * (topInset * .5f + spare * .4f);
+            }
 
             Vector3 center = new Vector3((gridSize.x - 1) * 0.5f,
                 (carHeight - baseDepth) * 0.5f, (gridSize.y - 1) * 0.5f);

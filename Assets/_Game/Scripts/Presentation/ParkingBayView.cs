@@ -14,15 +14,21 @@ namespace CarMatch.Presentation
         private readonly Dictionary<int, int> parked = new Dictionary<int, int>();
         private MaterialPropertyBlock tint;
         private Material surface;
-        private Mesh outline, signal, shadow;
+        private Mesh outline, signal, lanePaint;
 
-        internal void Build(ParkingLayout layout, Material material)
+        internal void Build(ParkingLayout layout, MeshRenderer lane)
         {
             tint = new MaterialPropertyBlock();
-            surface = material;
+            surface = lane.sharedMaterial;
             outline = Mark(false);
             signal = Mark(true);
-            shadow = new Paint().Strip(0f, 0f, .72f, .85f).Finish("Contact");
+            tint.SetColor("_BaseColor", new Color32(57, 67, 94, 255));
+            lane.SetPropertyBlock(tint);
+            lanePaint = LaneMark(layout.Width);
+            var guide = AddSurface(transform, "LaneMark", .012f);
+            guide.transform.position = lane.transform.position + Vector3.up * .012f;
+            guide.sharedMesh = lanePaint;
+            SetColor(guide, new Color32(166, 180, 193, 255));
 
             for (int i = 0; i < Capacity; i++)
             {
@@ -39,7 +45,7 @@ namespace CarMatch.Presentation
         {
             Destroy(outline);
             Destroy(signal);
-            Destroy(shadow);
+            Destroy(lanePaint);
         }
 
         internal Vector3 Target(int id) => anchors[reservations[id]].position;
@@ -60,9 +66,14 @@ namespace CarMatch.Presentation
         {
             parked.Add(car.Id, physicalSlot);
             ShowMark(reservations[car.Id], false);
-            var contact = AddSurface(car.transform, "ParkingShadow", .006f);
-            contact.sharedMesh = shadow;
-            SetColor(contact, new Color32(24, 33, 51, 255));
+            // Dùng lại bóng bo góc của CarVisual. Chỉ đổi bóng của instance đã đỗ.
+            var source = car.transform.Find("VisualRoot/CarVisual/ContactShadow");
+            var contact = AddSurface(car.transform, "ParkingShadow", .003f);
+            contact.sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
+            contact.transform.localScale = new Vector3(1.10f, 1f, 1.06f);
+            contact.transform.localPosition += Vector3.back * .035f;
+            SetColor(contact, new Color32(32, 41, 61, 255));
+            source.gameObject.SetActive(false);
         }
 
         // Mọi xe tiến cùng vận tốc tới các đích có thứ tự. Chèn tiếp khi đang
@@ -101,7 +112,7 @@ namespace CarMatch.Presentation
         {
             MeshFilter mark = marks[index];
             mark.sharedMesh = reserved ? signal : outline;
-            SetColor(mark, reserved ? new Color32(255, 191, 42, 255) : new Color32(255, 242, 201, 255));
+            SetColor(mark, reserved ? new Color32(255, 194, 40, 255) : new Color32(251, 235, 196, 255));
         }
 
         private MeshFilter AddSurface(Transform parent, string label, float height)
@@ -112,6 +123,7 @@ namespace CarMatch.Presentation
             var renderer = part.GetComponent<MeshRenderer>();
             renderer.sharedMaterial = surface;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             return part.GetComponent<MeshFilter>();
         }
 
@@ -121,23 +133,39 @@ namespace CarMatch.Presentation
             filter.GetComponent<MeshRenderer>().SetPropertyBlock(tint);
         }
 
+        private static Mesh LaneMark(int width)
+        {
+            var paint = new Paint();
+            int half = width / 2;
+            for (int x = 1 - half; x < half; x++)
+                paint.Strip(x, 0f, .42f, .065f);
+            for (int side = -1; side <= 1; side += 2)
+            for (int i = 0; i < 2; i++)
+            {
+                float x = side * (half - .25f * i);
+                paint.Strip(x, .075f, .265f, .08f, side * 48f);
+                paint.Strip(x, -.075f, .265f, .08f, -side * 48f);
+            }
+            return paint.Finish("Lane");
+        }
+
         private static Mesh Mark(bool reserved)
         {
             var paint = new Paint();
-            paint.Strip(0f, -.417f, .88f, .066f);
+            paint.Strip(0f, -.417f, .89f, .078f);
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * .41f;
-                paint.Strip(side * .35f, .36f, .18f, .065f);
+                paint.Strip(side * .34f, .36f, .215f, .08f);
                 if (reserved)
                 {
                     for (int i = 0; i < 3; i++)
-                        paint.Strip(x, -.30f + .29f * i, .08f, .20f);
+                        paint.Strip(x, -.30f + .29f * i, .095f, .19f);
                     for (int i = 0; i < 2; i++)
-                        paint.Strip(side * .10f, -.11f + .23f * i, .30f, .10f, side * 36f);
+                        paint.Strip(side * .11f, -.11f + .25f * i, .34f, .11f, side * 36f);
                 }
                 else
-                    paint.Strip(x, -.01f, .06f, .80f);
+                    paint.Strip(x, -.01f, .075f, .80f);
             }
             return paint.Finish(reserved ? "Reserved" : "Bay");
         }
