@@ -61,3 +61,20 @@ Tại 8f77d3d, kiểm tra 11 tệp khớp với bản thử. Unity 6000.3.10f1 t
 - Trong `Presentation/H/Final`, mở `640x308-100min.png` để xem đồng hồ ba chữ số phút và bảy gạch, `640x308-warning6.png` để xem chín gạch và cảnh báo, `390x648-held.png` để xem xe chờ. Lúc hết xe trên sân, HUD phân biệt đang đỗ với đợi xe qua. Mũi tên vàng ở vị trí đỗ chỉ đích đến.
 - So `390x648-result1.png`, `390x648-result2.png`, `390x648-result3.png` và `390x648-record.png`. Ảnh `390x648-legacy5.png` cho thấy màn 1 vẫn có ba sao cũ sau lượt mới 16,50 giây. Các màn chưa lập kỷ lục có nhãn riêng.
 - Xem `390x648-manualDown.png`, `390x648-manualUp.png` và `trace.csv` để đối chiếu cuộn tới thẻ 9–10 và quay lại chọn màn 1. Lượt 06 đầu mất 37,54 giây, đạt 2 sao, tổng 17/18 ở `390x648-six.png`. Chơi lại màn 5, nhấn Màn tiếp rồi hoàn thành 06 trong 21,00 giây nâng tổng lên 18/18. Xem `390x648-next6.png`, `390x648-three6.png` và `390x648-full.png`. Bốn thẻ chờ chỉ dùng cho bố cục.
+
+## Đo giờ và thử thêm một màn bằng JSON
+
+Tại 9b5054a, 04 và 06 dùng cùng luật với đầu vào tự động. Xem [các kịch bản theo nhịp bấm](LEVEL_RESULTS.md) và các bảng `LevelDesign/U3-B-level/Samples.csv`, `QA/B-9b5054a/Base/samples.csv`. 00 kiểm lại từ trace bằng `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/verifyB.mjs`, đối chiếu cấu hình, số xe, thời điểm đỗ, Finish, số lần ghi và số sao từng lượt.
+
+| Mẫu | Thực hiện | Kết quả |
+|---|---|---|
+| Mono, 30 và 60 Hz mô phỏng | 58 kịch bản × 2, 1.766 lệnh, 9.196 sự kiện | 114 thắng, 2 thua đúng dự kiến. Mỗi màn có đủ 1, 2, 3 sao. Ở nhịp 600 ms có 3 lần từ chối khi đủ 7 lệnh chờ. Bấm lại cùng ID khi còn chỗ vẫn thắng. |
+| Unity Play Mode 500×800, đồng hồ thử | 31 lượt, 453 lệnh, 2.346 sự kiện | 31 thắng. Thay thời gian bấm cuối màn 6 cho kết quả 16,43 / 30,10 / 44,10 giây tương ứng 3 / 2 / 1 sao. |
+| Unity, ca xe cuối đợi | `level_06-last` | Thắng logic 16,530000 giây. Xe cuối chờ giao thông 0,387684 giây rồi chốt khi đỗ ở 18,917684 giây. Đạt 3 sao. |
+
+Trong mô phỏng Mono với 17 lệnh đầu cách nhau 1,40 giây, chọn xe cuối ở 24,60 giây thì chốt 26,60 giây. Chọn ở 24,80 giây gặp đợt đóng tiếp và chốt 28,04 giây. Chủ dự án nên thử xem cảnh báo có đủ rõ để lường trước khác biệt này. Giữ lịch và ngưỡng ban đầu. Chưa có lượt chơi thật để đánh giá độ khó.
+
+**Fixture cách ly.** Từ hai thư mục `On` và `Off` ở [hướng dẫn Solver](SOLVER_GUIDE.md), 06 đưa 7 màn và 2 bảng vào Resources bản thử. Cả 9 hash JSON trong từng biến thể khớp bộ của 00. Hai danh sách 86 tệp C# kể cả mã đo giống nhau. Probe mở Gameplay trong Play Mode, gọi LevelRepository.LoadAll, dùng GameController với kho RAM, gửi ID 42, 7 và 81 lúc 0, 1,5 và 1,7 giây rồi nạp lại sảnh. Kết quả trong `QA/B-9b5054a/{On,Off}/Play.xml`, `trace.csv`, `samples.csv` và ảnh `qa_seven-*.png`.
+
+- On cảnh báo lúc 1 giây, xe ngang chạy 1,5–2,4 giây, đỗ xong 3,517142 giây. Off không có cảnh báo hoặc xe ngang và đỗ xong 2,928572 giây. Cả hai đều hồi phục 7/7 màn và 21/21 sao khi nạp lại.
+- Cả hai biến thể đạt 2 sao ở 11,96 giây và 1 sao ở 17,96 giây. Sáu lượt này cùng 31 lượt trên nằm trong ba lượt chạy probe, mỗi lượt có một test Unity. Không cộng số mẫu vào tổng test hồi quy. Bộ 07 nằm ngoài nhánh tích hợp.
