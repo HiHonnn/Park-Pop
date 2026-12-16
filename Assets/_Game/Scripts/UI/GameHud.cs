@@ -38,6 +38,22 @@ namespace CarMatch.UI
         private readonly HudIcon[] rating = new HudIcon[3];
         private Text record;
         private bool? wide;
+        private GameObject focusCover;
+
+        internal void CoverBoard(bool visible)
+        {
+            if (!focusCover && visible)
+            {
+                var ui = new HudElements(level.font, retry.image.sprite);
+                var cover = ui.Panel(transform, "FocusCover", HudElements.Ink, 0, 0);
+                // Không giữ lần nhấn thật đầu khi quay lại iframe.
+                cover.raycastTarget = false;
+                focusCover = cover.gameObject;
+                ui.Label(cover.transform, "Pause", "Tạm dừng", 38, 370, 0, 0, Color.white);
+            }
+            if (focusCover)
+                focusCover.SetActive(visible);
+        }
 
 #if UNITY_EDITOR
         private RectTransform demoBar;
@@ -111,7 +127,7 @@ namespace CarMatch.UI
             message.supportRichText = false;
             resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 422, 62, 0, -119);
 
-            confirmPanel = ui.Panel(transform, "ConfirmExit", new Color(0.1f, .14f, .24f, .66f), 0, 0).gameObject;
+            confirmPanel = ui.Panel(transform, "ConfirmExit", new Color(0.1f, .14f, .24f, .96f), 0, 0).gameObject;
             var dialog = ui.Panel(confirmPanel.transform, "Dialog", HudElements.Cream, 542, 260);
             ui.Label(dialog.transform, "Question", "Về sảnh và bỏ lượt này?", 36, 515, 0, 55);
             resume = ui.ActionButton(dialog.transform, "Resume", "Tiếp tục chơi", HudElements.Gold, 264, 84, -110, -52);
@@ -241,24 +257,19 @@ namespace CarMatch.UI
         }
 
         internal void LockExit() => back.interactable = false;
-        internal void ShowSteps(int count)
-        {
 #if UNITY_EDITOR
-            if (demoBar && demoBar.gameObject.activeSelf)
-            {
-                demoSteps.text = $"Bước {count}/{demoCount}";
-                return;
-            }
+        internal void ShowSteps(int count) => demoSteps.text = $"Bước {count}/{demoCount}";
 #endif
-            steps.text = $"Bước {count}";
-        }
+        internal void ShowTime(int seconds) => steps.text = $"{seconds / 60:00}:{seconds % 60:00}";
+
+        private static string FormatTime(long cs) => $"{cs / 6000:00}:{cs / 100 % 60:00},{cs % 100:00}";
 
         internal void ShowLevel(int number, int count)
         {
             lobby.Root.SetActive(false);
             confirmPanel.SetActive(false);
             back.interactable = true;
-            ShowSteps(0);
+            ShowTime(0);
             busyTime = 0f;
             startPanel.SetActive(false);
             resultPanel.SetActive(false);
@@ -283,17 +294,18 @@ namespace CarMatch.UI
 
         internal void ShowRemaining(int count) => remaining.text = $"Còn {count} xe";
 
-        internal void ShowLoadError(string reason)
+        internal void ShowLoadError(string reason, bool canLeave = false)
         {
             string detail = reason.Length <= 90 ? reason : reason.Substring(0, 87) + "...";
-            ShowResult("Không thể tải màn", detail, false, "Thử lại", false);
+            ShowResult("Không thể tải màn", detail, false, "Thử lại", canLeave);
         }
 
-        internal void ShowWin(int number, int count, int stepsTaken, int minimum, int stars,
-            int best, int stepsBest, string warning)
+        internal void ShowWin(int number, int count, long scoreCs, int stars,
+            int best, long? bestTime, string warning)
         {
-            string detail = stars == 0 ? "Không ghi kỷ lục" : $"{stepsTaken} bước · Tối thiểu {minimum}";
-            record.text = best > 0 ? $"Kỷ lục {best} sao · {stepsBest} bước" : "";
+            string detail = stars == 0 ? "Không ghi kỷ lục" : FormatTime(scoreCs);
+            record.text = best > stars ? "Đã giữ thành tích trước đây" :
+                bestTime.HasValue ? $"Kỷ lục {FormatTime(bestTime.Value)}" : "Chưa có kỷ lục thời gian";
             if (!string.IsNullOrEmpty(warning))
                 record.text = warning;
             for (int i = 0; i < rating.Length; i++)

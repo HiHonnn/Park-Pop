@@ -12,6 +12,9 @@ namespace CarMatch.Presentation
         private readonly MeshFilter[] marks = new MeshFilter[Capacity];
         private readonly Dictionary<int, int> reservations = new Dictionary<int, int>();
         private readonly Dictionary<int, int> parked = new Dictionary<int, int>();
+        // Tọa độ X theo phần triệu ô, giữ chính xác khi đổi đích giữa hai frame.
+        private readonly Dictionary<int, long> parkedX = new Dictionary<int, long>();
+        private const int SlideSpeed = 6;
         private MaterialPropertyBlock tint;
         private Material surface;
         private Mesh outline, signal, lanePaint;
@@ -65,6 +68,7 @@ namespace CarMatch.Presentation
         internal void Arrive(CarView car, int physicalSlot)
         {
             parked.Add(car.Id, physicalSlot);
+            parkedX.Add(car.Id, (long)anchors[physicalSlot].position.x * 1000000);
             ShowMark(reservations[car.Id], false);
             // Dùng lại bóng bo góc của CarVisual. Chỉ đổi bóng của instance đã đỗ.
             var source = car.transform.Find("VisualRoot/CarVisual/ContactShadow");
@@ -78,25 +82,36 @@ namespace CarMatch.Presentation
 
         // Mọi xe tiến cùng vận tốc tới các đích có thứ tự. Chèn tiếp khi đang
         // dịch chỉ đổi đích, không nội suy lại từ ô cũ.
-        internal bool AlignParked(BoardView board, float distance, HashSet<int> moving)
+        internal long SlideTimeUs()
         {
-            bool aligned = true;
+            long farthest = 0;
+            foreach (var pair in parkedX)
+            {
+                long target = (long)Target(pair.Key).x * 1000000;
+                farthest = System.Math.Max(farthest, System.Math.Abs(target - pair.Value));
+            }
+            return (farthest + SlideSpeed - 1) / SlideSpeed;
+        }
+
+        internal void AlignParked(BoardView board, long deltaUs, HashSet<int> moving)
+        {
             foreach (var pair in reservations)
             {
-                if (!parked.ContainsKey(pair.Key))
+                if (!parkedX.TryGetValue(pair.Key, out long x))
                     continue;
-                Transform car = board.GetCar(pair.Key).transform;
                 Vector3 target = Target(pair.Key);
-                if (car.position.Equals(target))
+                long end = (long)target.x * 1000000;
+                if (x == end)
                     continue;
                 moving.Add(pair.Key);
-                car.position = Vector3.MoveTowards(car.position, target, distance);
-                if (car.position.Equals(target))
+                long distance = deltaUs * SlideSpeed;
+                x += System.Math.Sign(end - x) * System.Math.Min(System.Math.Abs(end - x), distance);
+                parkedX[pair.Key] = x;
+                target.x = x / 1000000f;
+                board.GetCar(pair.Key).transform.position = target;
+                if (x == end)
                     parked[pair.Key] = pair.Value;
-                else
-                    aligned = false;
             }
-            return aligned;
         }
 
         internal void RemoveMatch(BoardView board, IReadOnlyList<int> ids)
@@ -104,6 +119,7 @@ namespace CarMatch.Presentation
             foreach (int id in ids)
             {
                 parked.Remove(id);
+                parkedX.Remove(id);
                 board.RemoveCar(id);
             }
         }

@@ -85,20 +85,37 @@ namespace CarMatch.Application
             return null;
         }
 
-        internal bool Step(List<CarMotion> pending, int index, ParkingBayView bay, bool aligned, float distance)
+        private long remainingUs;
+        private long edgeUs;
+        internal int LandingSlot => landingSlot;
+
+        // Chốt quyền đi của cả hàng trước khi dịch bất kỳ xe nào.
+        internal long Prepare(List<CarMotion> pending, int index, ParkingBayView bay, bool aligned)
         {
             if (Arrived)
-                return false;
-
+                return long.MaxValue;
             if (Current == Next)
             {
                 WaitReason = ChooseStep(pending, index, bay, aligned);
-                car.ShowWaiting(WaitReason != null);
                 if (WaitReason != null)
-                    return false;
-            }
+                    return long.MaxValue;
 
-            if (car.Advance(Next, distance))
+                // 7 ô/giây. Lấy hiệu hai mốc tuyệt đối để giữ phần lẻ qua các cạnh.
+                edgeUs = remainingUs = ((waypoint + 1L) * 1000000 + 3) / 7 - (waypoint * 1000000L + 3) / 7;
+            }
+            return remainingUs;
+        }
+
+        internal bool Step(ParkingBayView bay, long deltaUs)
+        {
+            if (Arrived)
+                return false;
+            car.ShowWaiting(WaitReason != null, deltaUs / 1000000f);
+            if (WaitReason != null)
+                return false;
+            remainingUs -= deltaUs;
+            car.Advance(Current, Next, (edgeUs - remainingUs) / (float)edgeUs);
+            if (remainingUs == 0)
             {
                 Current = Next;
                 waypoint++;
