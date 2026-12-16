@@ -67,25 +67,40 @@ namespace CarMatch.Editor.Solver
                     continue;
                 }
 
-                string error = CheckReplay(level, result.SolutionCarIds, result.PeakHolderUsage,
+                var replay = VerifySolution(level, result.Status, result.SolutionCarIds, result.PeakHolderUsage,
                     warning => Debug.LogWarning($"[Solve] {level.Id} · {warning}"));
-                if (error != null)
-                    Debug.LogError($"{report} · Replay thất bại · {error}");
+                if (replay.Error != null)
+                    Debug.LogError($"{report} · Replay thất bại · {replay.Error}");
                 else
-                    Debug.Log($"{report} · Replay=Win Moves={result.SolutionCarIds.Count}");
+                    Debug.Log($"{report} · Replay=Win Moves={replay.AcceptedMoves}");
             }
         }
 
         internal static string CheckReplay(LevelDefinition level, IReadOnlyList<int> ids, int expectedPeak,
+            Action<string> reportParkingIssue = null) =>
+            VerifySolution(level, SolverStatus.Solvable, ids, expectedPeak, reportParkingIssue).Error;
+
+        // carmatch-v1: sau k lệnh được nhận còn N - k xe. Win cần sân trống,
+        // nên replay thắng sau N lệnh chứng minh cả cận dưới lẫn khả năng đạt N.
+        internal static (int AcceptedMoves, int? MinimumMoves, string Error) VerifySolution(
+            LevelDefinition level, SolverStatus status, IReadOnlyList<int> ids, int expectedPeak,
             Action<string> reportParkingIssue = null)
         {
+            if (status != SolverStatus.Solvable)
+                return (0, null, $"Chưa có lời giải để replay · {status}");
+
             var state = PuzzleRules.CreateInitialState(level);
+            int initialCars = state.RemainingCarIds.Count;
+            int accepted = 0;
             int peak = state.HolderCarIds.Count;
             for (int i = 0; i < ids.Count; i++)
             {
                 var move = MoveResolver.TryApplyMove(level, state, ids[i]);
                 if (!move.Valid)
-                    return $"Lượt {i + 1}, ID {ids[i]} · {move.Failure}";
+                    return (accepted, null, $"Lượt {i + 1}, ID {ids[i]} · {move.Failure}");
+                accepted++;
+                if (move.ResultingState.RemainingCarIds.Count != initialCars - accepted)
+                    return (accepted, null, $"Lượt {accepted}, ID {ids[i]} · Số xe còn lại khác N − k");
                 // Đường đỗ dùng state trước lượt và vị trí sau chèn. Lỗi nối làn
                 // được báo riêng, không đổi kết luận về lời giải logic của JSON cũ.
                 if (reportParkingIssue != null)
@@ -102,10 +117,12 @@ namespace CarMatch.Editor.Solver
             }
 
             if (state.Status != GameStatus.Win)
-                return $"Sau {ids.Count} lượt · Status={state.Status} LoseReason={state.LoseReason}";
+                return (accepted, null, $"Sau {accepted} lượt · Status={state.Status} LoseReason={state.LoseReason}");
             if (peak != expectedPeak)
-                return $"Đỉnh khay sau ghép không khớp · Replay={peak} Solver={expectedPeak}";
-            return null;
+                return (accepted, null, $"Đỉnh khay sau ghép không khớp · Replay={peak} Solver={expectedPeak}");
+            if (accepted != initialCars)
+                return (accepted, null, $"Số lệnh thắng {accepted} khác số xe ban đầu {initialCars}");
+            return (accepted, initialCars, null);
         }
 
         private static string CheckParking(LevelDefinition level, PuzzleState before, MoveResult move)
