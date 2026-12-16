@@ -198,6 +198,10 @@ namespace CarMatch.Tests.PlayMode
             yield return Pick(B, true);
             CheckTargets(A, B);
             Assert.That(Anchors[1].Find("Mark").GetComponent<MeshFilter>().sharedMesh.name, Is.EqualTo("Reserved"));
+            // Lệnh được nhận ở cuối lát mô phỏng. Kiểm ngay lát kế.
+            var originB = Car(B).position;
+            yield return null;
+            Assert.That(Car(B).position, Is.Not.EqualTo(originB));
             Assert.That(Moving(B), Is.True);
             yield return Pick(C);
             Assert.That(concurrentFrames, Is.GreaterThanOrEqualTo(2));
@@ -209,6 +213,10 @@ namespace CarMatch.Tests.PlayMode
             CheckTargets(A, C, B, D);
             yield return Pick(E);
             CheckTargets(A, C, E, B, D);
+            // Lệnh được nhận ở cuối lát mô phỏng. Kiểm ngay lát kế.
+            var originE = Car(E).position;
+            yield return null;
+            Assert.That(Car(E).position, Is.Not.EqualTo(originE));
             Assert.That(Moving(E), Is.True);
             Assert.That(Matches, Is.Zero);
             yield return Pick(F);

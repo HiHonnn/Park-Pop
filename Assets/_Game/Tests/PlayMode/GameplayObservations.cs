@@ -73,7 +73,7 @@ namespace CarMatch.Tests.PlayMode
             if (renderCount == 0) violation ??= "Missing render evidence";
             if (runTrace.Count > 0)
                 File.WriteAllLines(Path.Combine(evidence, "run.csv"),
-                    new[] { "generation,levelId,seq,vehicleId,activeUs,runPhase,event,queueDepth,assignedSlot,occupiedLaneCount" }
+                    new[] { "generation,levelId,seq,vehicleId,activeUs,runPhase,event,queueDepth,assignedSlot,occupiedLaneCount,trafficStage,laneOwnerSeq,trafficRound" }
                         .Concat(runTrace));
             if (frames.Count == 0) return;
             frames.Insert(0, "frame\ttime\trealtime\tsession\tseq\tpresented\tstage\tid\tx\tz\tslot\tmoving\twaiting\tparked\tmatches");
