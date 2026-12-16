@@ -8,11 +8,11 @@ Nhánh cục bộ `upgrade/03-integration` từ develop `9a0e10a9478340920294141
 |---|---|---|---|---|---|---|---|
 | U3-00 | 00 | — | Đúng nhánh, quyền, SHA, tra vị trí thật và chốt hợp đồng thời gian, giao thông, lưu, dữ liệu, Replay. | VERIFIED | 9a0e10a | 7b9f32d | Đối chiếu Git, 7 thread và API. diff --check sạch từ 2fc695b. Kế hoạch gốc giữ nguyên dấu xuống dòng Markdown ở dòng 3 và dòng trống cuối. |
 | U3-Q0 | 06 | 00 | Ghi mốc 02, ca hồi quy, đồng hồ giả và hai nhánh màn 6 dự kiến. | VERIFIED | 7b9f32d | a11d497 → b775ca2 | QA/Q0 · đối chiếu 290 + 34 ca cũ. Đủ T01–26 ở trạng thái NOT RUN, đồng hồ giả, hai nhánh 06 và mẫu 07. |
-| U3-C | 02 | 00 | Bộ chấm sao và cấu hình qua test biên, dữ liệu cũ, mặc định màn mới và lỗi. | IN_PROGRESS | 7b9f32d | — | Codex 01a27fab-3599-7fb2-a03b-495e8a0071bd |
+| U3-C | 02 | 00 | Bộ chấm sao và cấu hình qua test biên, dữ liệu cũ, mặc định màn mới và lỗi. | VERIFIED | 7b9f32d | ea4ae0d → 67c5f87 | CoreGameplay/U3-C · XML Mono 132/132 Domain và 165/165 Data, verify.log 500.000 mẫu làm tròn. 177 GUID duy nhất. Chờ kiểm lại từ Resources thật sau L. |
 | U3-A | 07 | 00 | Có visual hai cụm đèn, khung nút, biển, xe ngang. Sinh lại an toàn. | IN_PROGRESS | 7b9f32d | — | Codex 01a27fab-1feb-7121-aaa9-ace8e8f4538c |
-| U3-L | 04 | C | Thêm 06, sao sáu màn và lịch giao thông. Đối chiếu 01–05 không đổi. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-L | 04 | C | Thêm 06, sao sáu màn và lịch giao thông. Đối chiếu 01–05 không đổi. | IN_PROGRESS | 67c5f87 | — | Codex 01a27fb1-2cc7-7381-b731-ea1c5f736ae8 |
 | U3-S | 05 | L | Solve All và kiểm lại sáu lời giải, CSV, chuỗi thua 06, màn thứ bảy thử ngoài bản phát hành. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
-| U3-T | 03 | C | RunClock, Finishing, lưu v2 và chuyển hồ sơ. Kiểm được bằng dữ liệu thử. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-T | 03 | C | RunClock, Finishing, lưu v2 và chuyển hồ sơ. Kiểm được bằng dữ liệu thử. | IN_PROGRESS | 67c5f87 | — | Codex 01a27fb1-1b2a-70c1-a5c4-54b78c8fb56a |
 | U3-G | 03 | T, L | Biển, quyền qua vạch, chờ an toàn, xe ngang, nhả hàng và lịch lặp chạy được với hình tạm hoặc art thật. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
 | U3-V | 03 | G, A | Đèn trước/sau, góc cua, hãm và nhả, khói và visual giao thông hoàn chỉnh. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
 | U3-H | 03 | V | HUD, kết quả, thẻ 06, viền nút, dấu gạch, trạng thái đợi và kiểm tra cuộn sảnh. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
