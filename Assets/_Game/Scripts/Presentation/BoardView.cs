@@ -62,9 +62,16 @@ namespace CarMatch.Presentation
             Cell origin = layout.ToDisplay(new Cell(0, 0));
             int firstSlot = layout.Slot(0).X;
             int lastSlot = layout.Slot(ParkingBayView.Capacity - 1).X;
+            // Làn ngang liền mặt, không có khe lưới hoặc collider cản xe.
+            int laneY = origin.Y - 1;
+            var lane = Instantiate(roadPrefab, new Vector3((width - 1) * .5f, 0f, laneY),
+                Quaternion.identity, content);
+            lane.localScale = new Vector3(width - .024f, 1f, .976f);
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
+                if (y == laneY)
+                    continue;
                 Vector3 position = World(new Cell(x, y));
                 var tile = Instantiate(roadPrefab, position, Quaternion.identity, content);
                 tile.localScale = new Vector3(0.976f, 1f, 0.976f);
@@ -78,7 +85,7 @@ namespace CarMatch.Presentation
                 Instantiate(wallPrefab, World(layout.ToDisplay(wall)), Quaternion.identity, content);
 
             Bay = content.gameObject.AddComponent<ParkingBayView>();
-            Bay.Build(layout, roadPrefab.GetComponentInChildren<MeshRenderer>().sharedMaterial);
+            Bay.Build(layout, lane.GetComponentInChildren<MeshRenderer>());
 
             foreach (int id in state.RemainingCarIds)
             {
