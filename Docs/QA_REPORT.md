@@ -243,3 +243,117 @@ Tạo một phiếu môi trường cho mỗi lượt. Nối từng dòng kết q
 - Môi trường dự kiến là Unity 6.3 LTS `6000.3.10f1`, EditMode cho U, Play Mode cho P, Editor cho A01–A04, Web thật cho W và A05. Ghi phiên bản thực tế. Ghi “không áp dụng” kèm lý do cho trường không dùng.
 - Bằng chứng U gồm báo cáo Test Runner, log và snapshot ID trước/sau. P/A cần ảnh hoặc video có thời điểm thao tác, Console và trạng thái đối chiếu khi có. Web cần URL, ảnh/video, Console và Network. Clone cần URL, SHA, log import và danh sách thiếu nếu có. Che thông tin nhạy cảm.
 - `NOT RUN` khi chưa chạy. Khi thực thi, chỉ ghi `PASS` nếu đủ bằng chứng khớp kỳ vọng, `FAIL` khi có sai lệch, `BLOCKED` khi không thể hoàn tất và ghi rõ nguyên nhân. Không suy kết quả giữa các build hoặc từ ví dụ. Giữ lịch sử khi kiểm tra lại.
+
+## UPG-Q0 · Kế hoạch nghiệm thu UPGRADE 01
+
+**NOT RUN · 16/12/2026 · 06 QA**. Gốc `805ea932008b81b1999465a37f97340259e6ca78` sau UPG-00. Chỉ lập kế hoạch theo [mục 3–7](CARMATCH_UPGRADE_01.md), [API v1.1 mục 0](API_CONTRACT.md) và [TEST_CASES](TEST_CASES.md). Các phần trước là lịch sử MVP. Chưa có SHA ứng viên kiểm thử, bản build, ảnh hay số đo mới.
+
+- `UPG-*` là task. K01–K11 là tiêu chí trước Web. U/P/W/A là mã kiểm thử cũ. R01–R09 ở GAME_DESIGN là luật. Áp dụng v1.1 cho Start, nhận lệnh liên tiếp và bãi 3D thay các giả định MVP của R07. Giữ luật Domain, thứ tự ID và ưu tiên kết quả.
+- Q1 cần Q0 và P. 06 chuẩn bị test tích hợp, Play Mode khi được giao, ghi riêng phần chờ F. Q2 cần V, Q1 và S đã tích hợp trên cùng SHA. 06 tổng hợp kết quả, chuyển lỗi đúng chủ sở hữu. 00 quyết định mở W sau khi đủ K và hết lỗi nghiêm trọng. **Không build Web từ UPG-00 tới hết Q2**.
+- Các số đếm dưới đây là mốc lịch sử `aadf1fc`. Đối chiếu tĩnh cây `Assets/_Game/Tests` tại SHA gốc cho thấy cùng nguồn test. Không dùng kết quả cũ để đánh dấu ứng viên.
+
+### Truy vết 173 EditMode và 6 Play Mode
+
+Mọi dòng dưới đây chờ thực thi theo cột K. Khi đối chiếu XML, tính cả từng bộ tham số. K11 bao trùm toàn bảng.
+
+| Nhóm EditMode cũ | Số ca | Giữ và mở rộng | K |
+|---|---:|---|---|
+| LevelRepositoryTests 5 + LevelValidatorTests 83 | 88 | U15–U17, U24. Schema, thứ tự, dữ liệu sai, thiếu trường so với 0, fixture nhỏ, thêm màn trong RAM. Không siết validator cũ theo quy ước thiết kế mới | K01, K03, K05 |
+| CoreFoundationTests 4 + PathfinderTests 18 | 22 | U01–U06, U14, U23. Giữ ID, snapshot, đường logic và phá hòa. So thêm đường tới bãi theo đích | K01–K03, K08 |
+| HolderRulesTests 11 + MoveResolverTests 22 | 33 | U07–U14, U25–U26. Chèn, bộ ba, ưu tiên kết thúc, nước sai không hiệu ứng, dữ liệu trước và sau ghép | K03, K04, K07 |
+| PuzzleSolverTests 12 + SolverMenuTests 6 | 18 | U18–U22, S02. DFS, cache, giới hạn, Validate/Solve All và replay độc lập | K02, K03 |
+| LevelDraftTests | 12 | E01. Giữ ID thưa, hình học, bảo vệ file, xử lý lỗi, validate và solve. Thêm đối chiếu preview với dữ liệu lưu | K01, K03 |
+
+| GameplayTests cũ · mỗi dòng một ca | Điều phải giữ và cách chuyển | K |
+|---|---|---|
+| `P01_P03_DoubleClickAndRestartDuringTravelAndMatch` | Chống trùng, hủy khi chạy, chèn, ghép. Đo theo lệnh được nhận và chuyển động thật. Xe khác hợp lệ có thể chạy đồng thời | K06–K09 |
+| `P02_BlockedTouchShakeAndUnlock` | Màn 2 chạm 7, lắc rồi về chỗ, 5 mở đường cho 7. So seq, HUD, chỗ giữ và thời điểm rời ô | K02, K06, K08 |
+| `P04_AllEightRoutesRetryNextAndCompleteOnce` | Qua Chơi, giữ tám chuỗi, số panel, hai nhánh thứ 7, Retry, Next và hoàn thành. Chờ trình diễn xong trước khi so ảnh cuối | K03–K05, K09 |
+| `P04_DeadlockAtLoadAndRestart` | Giữ fixture isolated 3×3, tường kín y=1, cửa (1,0). Deadlock ngay khi khởi tạo và sau Retry. Tách lỗi dữ liệu | K03, K05 |
+| `U17_P04_SixthLevelInMemoryOnly` | Nạp `qa_six` order 6 bằng LoadFromJson, Next từ 5, bấm 42 rồi Restart, thắng bằng 42,7,81. Sau đó LoadAll vẫn đúng 5 | K01, K03, K05 |
+| `P05_ResizeAndHitTest` | Giữ 360×640, 800×450, lớp UI chặn rồi thả và đổi kích thước khi xe 0 màn 5 trượt rồi bấm 1. Đo thêm bảy anchor | K06, K10, W03 |
+
+**Điểm cần đổi khi triển khai.** Ở SHA gốc `GameController.OnEnable` gọi Restart, `SelectCar` khóa khi Resolving. `OpenGameplay`, `Move`, `CheckView` và `Resize` đang dựa vào trạng thái cũ hoặc `HolderView` với icons, slots và displayed. Sau nâng cấp phải vào qua Chơi và nhả, chỉ tách bước nạp fixture khi cần. Giữ đầu vào qua Input System và bộ đếm kết quả. Đo tiến độ theo phiên, seq, xe và đích. Chờ 03 bàn giao tên điểm quan sát P/F. Chỉ đọc nội bộ hoặc reflection trong test, không giả định tên field, không đưa probe vào runtime.
+
+### Ma trận K01–K11
+
+06 đối chiếu độc lập. Cột phụ trách ghi thread cung cấp tính năng hoặc bằng chứng. Môi trường dự kiến Unity 6000.3.10f1, scene Gameplay. Từng biến thể cần một dòng thực thi riêng.
+
+| Mã | Phụ trách · cần | Thao tác và tiêu chí nghiệm thu | Trạng thái |
+|---|---|---|---|
+| K01 | 02, 04, 05 · C/L/S | EditMode. Dùng `ParkingLayout` cho 5 JSON và mẫu 11×9 theo bảng dưới. So runtime, preview E01, lưu và nạp hai lần. Chỉ lưu puzzle logic, không sửa hai hàng tự sinh. Màn mới chẵn hoặc hẹp cần gợi ý kích thước lẻ hợp lệ, màn cũ vẫn nạp | NOT RUN |
+| K02 | 02, 04 · C/L | EditMode. So GetLegalMoves từng tiền tố replay với v1 trên cùng dữ liệu. Từ state **trước** lệnh, so FindExitPath và FindParkingPath cho đích 0–6 theo hai hệ tọa độ. Kiểm tra chặn, cửa cạnh, hòa đường và lối tắt giả theo bảng dưới | NOT RUN |
+| K03 | 02, 04, 05, 06 · C/L/S | EditMode. Validate/Solve All 5 màn rồi replay từng lời giải từ state mới qua MoveResolver. Đối chiếu riêng tám chuỗi chuẩn, ba nhánh thua, fixture 6. Giữ Unsolvable khác LimitReached, snapshot cha không đổi | NOT RUN |
+| K04 | 02, 03, 06 · C/P/F | EditMode và Play Mode. Hai phiên màn 3 cùng tiền tố, tách ID 8 và 7 như dưới. So trước ghép, sau ghép, đích, khóa lệnh và thời điểm panel | NOT RUN |
+| K05 | 03, 06 · M/P/F/V | Play Mode. Start chỉ có Car Match, minh họa và Chơi, ẩn HUD/kết quả. Bấm giữ, bấm lặp và thả, vào màn 1 đúng một lần, không chọn xuyên. Thua 3–5 rồi Retry đúng màn, Next sau thắng 1–4. Tám kết quả, hoàn thành một lần, ẩn Next, Retry lại 5. Thử isolated và JSON lỗi qua LoadLevels, LoadError khóa xe, báo nguồn lỗi, thử lại với dữ liệu tốt | NOT RUN |
+| K06 | 03, 06 · P/F | Play Mode. Cùng frame, đúp, giữ, hai ngón, chuột sinh từ touch, xe đang chạy/đỗ và UI. Tối đa một lệnh/frame, không phát lại click bị loại. Dùng A/B và biên thời gian bên dưới, chứng minh có chuyển động đồng thời | NOT RUN |
+| K07 | 03, 06 · P/F | Play Mode. A–F chậm/nhanh, B đang chạy/đã đỗ, F trước/sau dồn, thêm G cùng màu B. So từng ID, nhóm, đích, hiệu ứng và bãi cuối theo bảng fixture | NOT RUN |
+| K08 | 03, 06 · P/F | Play Mode. Hai đường chung nút, hành lang hẹp, xe sau gần hơn, 5 mở 7, bãi gần đầy, F đúng lúc dồn và đầy hàng đợi. Kiểm quyền ô/cạnh, chờ, thứ tự vào bãi và kết quả bằng lượt chậm | NOT RUN |
+| K09 | 03, 06 · P/F | Play Mode. Restart riêng khi chạy, chờ đường, đổi đích, chèn, ghép, dồn và sắp hiện kết quả. Kiểm tra thêm Retry, Next hợp lệ, unload và nạp lại. Phiên tăng trước hủy, xóa đích, hàng đợi, đồng hồ và hiệu ứng. Đợi quá thời gian còn lại đo ở lượt đối chứng rồi bấm lại. Không callback cũ, mất xe, popup muộn hay click ma | NOT RUN |
+| K10 | 03, 07, 06 · V/A | Game View. Màn 1 và 5 ở 640×308, 640×360, 1280×720, 360×640 và hồi quy P05. So Start, HUD, năm màu, bảy vạch, xe đang tới và đã đỗ. Resize giữa lượt chỉ đổi phép chiếu, bấm đúng xe sau đó. Kiểm A01–A04 theo hướng dẫn ảnh | NOT RUN |
+| K11 | 06 · Q2 sau V/Q1/S | Chạy trọn EditMode rồi Play Mode trên cùng SHA, lưu XML, log và exit code riêng. So fullname kể cả tham số với 173 + 6. Lập danh sách giữ, đổi tên, tách, thêm, thiếu kèm lý do và ca thay thế. Báo fail, skip, inconclusive, trùng tên và khoảng trống. Không giảm coverage để giữ số đếm | NOT RUN |
+
+### Mốc đối chiếu K01–K05
+
+Kích thước gốc và cửa lấy từ JSON tại SHA gốc. ID mở đầu theo [LEVEL_RESULTS](LEVEL_RESULTS.md). Cột hiển thị là **kỳ vọng tính theo v1.1**, tọa độ từ 0. Không phải số đo runtime.
+
+| Màn | Puzzle | Cửa logic | ID đi được đầu / tổng xe | Bù trái, phải, trên | Width × Height | x đỗ |
+|---|---|---|---|---|---|---|
+| 1 | 5×5 | (2,0) | 0–5 / 6 | 1,1,0 | 7×7 | 0–6 |
+| 2 | 6×6 | (2,0) | 0–5 / 9 | 0,1,1 | 7×9 | 0–6 |
+| 3 | 7×7 | (3,0) | 0–3 / 12 | 0,0,0 | 7×9 | 0–6 |
+| 4 | 8×8 | (3,0) | 0–1 / 18 | 0,1,1 | 9×11 | 1–7 |
+| 5 | 9×9 | (4,0) | 0–2 / 24 | 0,0,0 | 9×11 | 1–7 |
+| Mẫu RAM | 11×9 | (5,0) | Theo fixture | 0,0,0 | 11×11 | 2–8 |
+
+- `ToDisplay(x,y) = (x + OffsetX,y + 2)`. Làn y=1 trống, không spawn. `Slot(i)` ở y=0, x=(Width−7)/2+i với i=0…6. Ngoài 7 ô là tường. Không dùng kích thước hiển thị làm đầu vào save/load.
+- Lưu danh sách ID hợp lệ tăng dần trên bản gốc trước khi so từng state với ứng viên. Với xe hợp lệ, kiểm đường logic nối xe tới exit, đường hiển thị từ ToDisplay tới Slot qua làn. Từng bước kề cạnh, không xuyên xe hay tường. Chỉ nối ở đoạn đáy trống **từ đầu** liên thông với exit. Kiểm chiều dài toàn tuyến đến ô và hòa theo trên, phải, dưới, trái bằng mẫu đường biết trước. Ví dụ 7×7 trống, cửa (3,0), xe (1,3), đích Slot(1) cùng cột, kỳ vọng 5 cạnh từ (1,5) đến (1,0). Dùng mẫu Domain riêng cho một xe. Thêm tường chia đáy, xe cản từ đầu, cửa bắt buộc và cửa cạnh không nối được. Báo rõ chỗ phải qua tâm hoặc không thể nối, không cho làn tạo nước đi mới.
+- K03 so hai tập riêng. Năm lời giải Solver cần replay tới Win, tổng 69 lượt. Ghi ID thực, ngân sách, số trạng thái và đỉnh bãi. Tám chuỗi cố định theo bảng ID trong LEVEL_RESULTS gồm 5 thắng 6/9/12/18/24 lượt, đỉnh sau dồn 2/3/6/6/6 và 3 thua màn 3/4/5 ở lượt 7/10/13, còn 5/8/11 xe, bãi 7. Tổng 99 lượt. So từng snapshot, trạng thái và lý do. Không ép Solver chọn đúng một chuỗi thắng. Giữ thứ tự xét Win → HolderFull → ResidualHolder → Deadlock → Playing.
+- K04 sau `0 1 2 3 4 5` có `[0,5,1,4,2,3]`. Bấm 8 được `HolderAfterInsert=[0,5,8,1,4,2,3]`, `MatchedCarIds=[0,5,8]`, còn `[1,4,2,3]`, Playing/None. Bấm 7 từ cùng tiền tố được `[0,5,1,4,2,7,3]`, không ghép, Lose/HolderFull. Cả hai nhánh còn 5 xe trên sân. Nhánh thua thử lệnh thứ 8 ngay khi logic kết thúc và khi hiện panel, đều bị từ chối. Nhánh ghép thử lệnh hợp lệ kế tiếp khi nhóm cũ chưa dồn xong.
+
+### Fixture đường dài và cách đo K06–K09
+
+**Thiết kế đề xuất, NOT RUN.** Chỉ tạo trong RAM ở Q1. `qa_long`, schema 1, order 1 trong tập riêng, displayName Long, 11×31, capacity 7, không tường, cửa (5,0). Dành các cột trống dài phía dưới cho A và B. Bảng dùng số ô từ 1, chữ là bí danh ID, B là Blue.
+
+| Lệnh | ID · màu · (x,y) logic | Đích từ trái sang phải | Mốc phải quan sát |
+|---|---|---|---|
+| A | 10 · Red · (2,28) | A | Giữ ô 1 ngay trong frame nhận |
+| B | 21 · Blue · (4,28) | A B | Giữ ô 2 khi A chưa đỗ, hai xe cùng tiến |
+| C | 32 · Red · (6,28) | A C B | B từ 2 → 3, C nhận 2. Thử B còn chạy và B đã đỗ |
+| D | 43 · Yellow · (8,28) | A C B D | Màu mới lấy 4 |
+| E | 54 · Red · (10,28) | A C E B D | E nhận 3, B → 4, D → 5. Chốt nhóm, chưa xóa A/C |
+| Ghép | 10,32,54 | B D | Đủ ba xe đã đỗ, hiệu ứng một lần, xóa cùng lúc, B → 1 và D → 2 |
+| F | 65 · Purple · (0,28) | B D F | Thử khi E đang chạy, đúng lúc dồn và ngay sau dồn. F giữ ô 3 ở nhóm sau, không đè E |
+| G | 76 · Blue · (1,28) | B G D F | Sau dồn và F, thêm xe màu B. Chèn sau B, dịch D/F → 3/4, không ghép |
+
+Bổ sung H 87 Blue (0,30), I 98 và J 109 Yellow (2,30), (4,30), K 120 và L 131 Purple (6,30), (8,30). Mỗi màu ba xe, ID thưa. Sau A–F còn 6 xe trên sân, bãi `[21,43,65]`. Sau G còn 5 xe, bãi `[21,76,43,65]`. So từng nhánh nhanh với cùng chuỗi chậm từ phiên mới. Nếu không bắt được thời điểm cần đo, ghi thiếu bằng chứng và điều chỉnh độ dài fixture trong giới hạn schema.
+
+1. **Nhịp bấm.** Ghi thời điểm nhấn, nhả và nhận bằng đồng hồ đơn điệu cùng frame. Thử hai lệnh hợp lệ ở các khoảng thực dưới 120 ms, đúng 120 ms nếu đo được và 150–200 ms. Dưới ngưỡng không nhận B, từ ngưỡng được nhận nếu khác frame và đủ điều kiện. Không suy từ thời gian hẹn. Thử click bị chặn rồi lệnh hợp lệ, không tốn seq, chỗ hay nhịp do click bị chặn. Xóa trạng thái giữ khi mất focus. Kiểm tra tới lúc rảnh để loại trừ lệnh bị phát lại.
+2. **Chứng minh song song.** Lấy mẫu world XZ của root A và B cùng frame liên tiếp với camera cố định. Cả hai cùng tăng quãng tiến dọc đường trong cùng khoảng đo, trước khi A đỗ. Ghi sai số theo đơn vị ô và độ trôi lúc đứng yên. Hai cờ đang chạy, rung VisualRoot hoặc hai chỗ sáng riêng lẻ chưa đủ. Bấm C lúc B đang tiến rồi lặp ở phiên B đứng yên. So đích ngay lúc nhận và đường thực từ waypoint an toàn tiếp theo.
+3. **Hai nhóm và sức chứa.** Mỗi lệnh hợp lệ có một seq, một lần áp dụng resolver cho state dự kiến, một lần giảm HUD theo RemainingCarIds. Ghi riêng HolderAfterInsert, MatchedCarIds, ResultingState, đích từng nhóm, ô vật lý và seq đã trình diễn. Không tính lại luật lúc xe tới. Khi F bấm sớm, đích nhóm sau chưa chiếm bãi hoặc vẽ đè nhóm trước. Thử riêng A–G liên tiếp khi cả 7 còn chưa trình diễn, sau đó bấm H đủ nhịp. Báo bận, không nhận lệnh thứ 8, không tự chạy khi rảnh. Khi có chỗ, chỉ xét lần bấm mới. Tách giới hạn này khỏi HolderFull.
+4. **Xung đột và hủy.** Thêm biến thể chung nút, cổ chai một ô, đường xe sau ngắn hơn và xe vừa mở đường. Theo từng frame ghi ô cũ, ô kế, hướng cạnh, quyền làn, ID chờ và lý do. Không dùng chung ô, đi ngược trên cùng cạnh, vượt seq ở đoạn hẹp hoặc giữ làn khi đang chờ chính làn đó. Dịch phải từ phải sang trái, dồn trái theo chiều ngược hoặc cả khối giữ khoảng cách. Khi không tiến, lưu trace từ mốc cuối có chuyển động cùng timeout đã chọn theo đường và tốc độ. Không teleport. K09 ghi phiên trước/sau và kiểm lại cả sau thời điểm callback cũ đáng lẽ chạy.
+
+### Hình ảnh, Web và bằng chứng
+
+K10 kiểm CarVisual/Body, pivot trên XZ, hướng +Z, shared material theo màu, xe được nhận lệnh tắt chọn và raycast. Đối chiếu bàn giao A01–A02 của 07 gồm hai lượt generator giữ GUID, StartHero 1024×512 và PlayButton 512×160 RGBA viền 40/32. A03–A04 xem năm màu ở màn 5, xe rẽ, lắc, đỗ và ghép. Chiếu bảy anchor thật lên màn hình, đo khoảng cách xe đứng yên đến đích, kiểm bounds, viền chữ U, dấu giữ chỗ ngoài màu, không hồng shader hay HUD che sân. Bỏ đo pixel giữa slot Canvas. So trước/sau ở Start, xe qua cửa và màn 5 theo video mốc 00:00, 00:49.5–00:50.2 và 01:27.5 nếu có nguồn. Phân biệt RenderTexture với Game View và thao tác thật.
+
+**UPG-W chỉ sau Q2 đạt.** 01 cung cấp một gói loopback từ SHA sạch đã chốt hoặc dùng lại artifact được xác minh đúng nguồn, cấu hình và runtime. 06 kiểm độc lập cùng gói. Tách kết quả từng browser và người thực hiện.
+
+| Ca | Cách đo sau khi 00 mở W | Chrome | Edge |
+|---|---|---|---|
+| W01 · 01 + 06 | Xác nhận SHA, BuildReport, kích thước, hash ZIP và file, scene Gameplay duy nhất, 5 JSON, font, không có fixture/test/Editor. Profile sạch, HTTP, MIME, nén, WASM, Network, Console, vào Start không cần đăng nhập | NOT RUN | NOT RUN |
+| W02 · 06 | Chơi một lần rồi nhả. Bấm nhanh, kiểm chèn đổi đích trên xe thật, Restart khi chạy. Thắng đủ 5 màn, hai nhánh lượt 7 màn 3, Retry/Next, hoàn thành một lần. Đối chiếu timestamp, ID và ảnh với Editor | NOT RUN | NOT RUN |
+| W03 / P05 · 06 | Resize dọc/ngang, iframe cục bộ, fullscreen vào/ra, mất/nhận focus lúc giữ chuột, bấm biên trước/sau. Ghi viewport, canvas, DPR, vị trí click, focus, không click ma hoặc lệch đích | NOT RUN | NOT RUN |
+| A05 · 01 + 06 | So HUD, chữ có dấu, viền, sprite, năm màu, shader và dung lượng với số liệu RC lịch sử. Tách cảnh báo shader ẩn, WebGL và AudioContext đã biết khỏi lỗi mới, ghi ảnh hưởng thực tế | NOT RUN | NOT RUN |
+
+Lỗi server, cache, thao tác hoặc script thì thử lại cùng gói. Chỉ 01 build lại nếu lỗi chặn thuộc nội dung, có SHA sửa và test liên quan đạt. Ghi lý do và số lần. Cùng lỗi còn sau sửa thì báo blocker. Không deploy, không đưa fixture vào gói. Loopback không xác nhận host công khai, iframe khác nguồn, thiết bị thật hay GPU khác.
+
+**Phiếu thực thi dùng từ Q1.** Mỗi biến thể và mỗi lần thử lại giữ một dòng riêng. Ghi rõ QA trực tiếp, Release cung cấp hay QA đối chiếu, input ảo hay tay thật. Lưu cục bộ ngoài Assets tại `Builds/Upgrade01/<SHA>/<task>/<ca>/<thời điểm>/`. Không commit ảnh hoặc log.
+
+| Ca · người · nguồn | SHA · build/hash · môi trường | Fixture · ID · bước · kỳ vọng | Thời điểm ISO 8601 có múi giờ · frame · ms | Thực tế · số lần · sai lệch | Bằng chứng · ưu tiên · thread | Trạng thái |
+|---|---|---|---|---|---|---|
+| Chờ giao thực thi | Chưa có | Theo từng dòng trên | Chưa đo | Chưa chạy | Chưa có | NOT RUN |
+
+- Ghi OS, Unity, API đồ họa, FPS, kích thước và phiên bản browser nếu áp dụng. Gắn log, XML, ảnh và clip với cùng phiên, seq, nhóm và ID. Chụp có timestamp trước/sau bấm, A/B cùng tiến, B đổi đích, E tới bãi, ghép, dồn, F vào và G chèn, cả lúc di chuyển lẫn đứng yên. Giữ ảnh lỗi và mốc phục hồi, che dữ liệu nhạy cảm.
+- Báo P0 ngay cho 00 khi sai luật, mất/nhân xe, kẹt, hỏng phiên hoặc chặn tiến trình. P1 khi vẫn chơi được nhưng input, đích, HUD hoặc màu gây nhầm. Chuyển 02 luật/đường, 03 phiên/hiển thị, 04 dữ liệu, 05 solver/preview, 07 asset, 01 gói Web, 06 công cụ đo. Đính kèm SHA, bước tái hiện, mong đợi, thực tế và tần suất.
+- Chưa có điểm quan sát P/F thực tế, kết quả timing, đo xung đột, ảnh ứng viên hay kiểm thử Web trong Q0. Không suy độ an toàn mọi lịch bấm từ một clip hoặc một FPS. Không xác nhận thao tác tay bằng input ảo. Thiếu bằng chứng giữ NOT RUN, gặp trở ngại ghi BLOCKED và nguyên nhân. Tách sai lệch FAIL khỏi lỗi công cụ. Chỉ ghi PASS sau khi đủ căn cứ cho đúng biến thể và SHA.
