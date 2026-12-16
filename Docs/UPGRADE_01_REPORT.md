@@ -61,3 +61,48 @@ Presentation bàn giao `4dfe974`, tích hợp ở `225c19b1d5443c938ec8c3510235d
 QA đã xác nhận lỗi của lần 1 cả trên Edge (Edge-trace). Kéo khi không đổi tab và nhả trước khi đổi tab đều đạt trên hai trình duyệt. Xem `CarMatch-QA/Builds/Upgrade01/W-6ae18a3/UPG-W-QA.md`.
 
 Chạy lại K01–K11 trên `225c19b` trong QA/Q2-225c19b. Đạt 223/223 EditMode và 21/21 Play Mode, giữ 173 + 6 ca cũ, không skip hoặc inconclusive. A–B cách 164,79 ms, cùng đi trong 140 khung, 8 chuỗi khớp 99/99 lượt, Solver thắng đủ 5 màn. Kiểm thêm 6/6 trace sự kiện trên Node. Xem QA-Q2-focus.md và Focus-result.txt. Coordinator cấp lượt build thứ hai chỉ để đóng gói bản sửa WebGL sau các kiểm tra này.
+
+## Web · lần 2, kiểm tra bản sửa
+
+- Nguồn `225c19b1d5443c938ec8c3510235d61e5c53ce7f`. Hai tệp source.tar bên Release và QA cùng SHA-256 `B020F8A6B8690B88CEBED51E1B9A0BF0276A295284E004F210E864513FE28C6C`.
+- Chơi cục bộ tại [cổng 8493](http://127.0.0.1:8493/) hoặc [iframe](http://127.0.0.1:8493/embed.html). Cổng 8393 là lần 1. Thư mục gốc của bằng chứng Web bên dưới là `CarMatch-Release/Builds/Upgrade01/225c19b1d5443c938ec8c3510235d61e5c53ce7f/`. Nếu máy chủ đã tắt, mở PowerShell trong thư mục này, chạy `node .\host.mjs` và giữ cửa sổ mở.
+- Thêm đúng một lần BuildPlayer. Tổng hai lần. BuildReport 0 lỗi, 0 cảnh báo. Chỉ có Gameplay, năm JSON khớp, font, hai sprite, xe và mã lọc chuột. Kiểm tra runtime.txt, report.txt và Web.log. Không có dấu hiệu lẫn assembly test, Editor hay fixture.
+- ZIP `CarMatch-Upgrade01-225c19b.zip` 15.412.255 byte, tăng 467.822 byte (3,13%) so với RC 14.944.433 byte. SHA-256 `3DEA120F843AF99835958CA24B0218ED14B33E59F463D27E01DECC381A1C45CB`. Đọc trực tiếp từng tệp nén trong ZIP và qua HTTP, khớp 5/5 với thư mục Web. Các tệp .br có Content-Encoding br và MIME tương ứng.
+
+### Kiểm tra trực tiếp trên cùng gói
+
+| Ca | Chrome 159.0.8154.59 | Edge 159.0.4402.55 |
+|---|---|---|
+| Tải, Start, chọn nhanh, đổi đích, đỗ và dồn | PASS | PASS |
+| Chuỗi thắng năm màn và nhánh thua màn 3 | PASS 69 + 7 | PASS 69 + 7 |
+| Chơi lại khi đang chạy, resize, vào/thoát fullscreen và iframe | PASS | PASS |
+| Đổi tab khi đã nhả hoặc giữ rồi nhả trong game | PASS | PASS |
+| Nhả ở tab khác, trở lại và di chuyển chuột | FAIL | FAIL |
+| Chuột vật lý, màn cảm ứng thật, host công khai | NOT RUN | NOT RUN |
+
+Trong Chrome-web và Edge-web, mỗi bên có 105 trạng thái khớp (69 thắng, 7 thua, 29 kiểm tra khác). Ca focus chạy riêng, không cộng vào 105. Lượt Chrome trước từng bị từ chối fullscreen và Edge từng bị khóa tạm tệp log. Lượt đầy đủ sau đó đạt trên cùng gói. Chuỗi bấm nhanh không chụp xen giữa ở Chrome-cases và Edge-cases cách nhau 180–188 ms, bãi đỏ, đỏ, xanh. Mỗi trình duyệt qua hai lần tải vẫn ghi 6 dòng ERROR Shader, 12 INVALID_ENUM, 8 INVALID_OPERATION và 4 dòng framebuffer như RC. Không quan sát thấy xe hồng hoặc mất hình trong các ảnh đã kiểm.
+
+Release điều khiển trình duyệt. QA kiểm tra độc lập tệp ZIP, HTTP, dữ liệu, ảnh và log của các lượt đó. Không tính thêm lượt chơi. Xem review.txt, gallery.html, REPRO.md và `CarMatch-QA/Builds/Upgrade01/W-225c19b/UPG-W-QA-resume.md`. Trang ngoại tuyến `Builds/Upgrade01/WebReview.html` tại worktree tích hợp có ảnh Web RC và Web lần 2, cặp ảnh lỗi cùng 12 khung chuyển động trong Unity.
+
+### P1 còn mở · mất đồng bộ chuột khi nhả ở tab khác
+
+Bản sửa đã xử lý đúng trường hợp giữ chuột suốt thời gian đổi tab rồi nhả trên xe. Hai trình duyệt đều giữ bãi trống và nhận lần bấm tiếp theo. Vẫn còn hai đường tái hiện khi nhả ngoài tab. Ở màn 1, giữ chuột trái trên nền trống gần góc trên trái, chuyển sang tab khác, nhả tại đó, quay lại và đợi khoảng 0,6 giây.
+
+| Sau khi trở lại | Mong đợi | Kết quả trên Chrome và Edge |
+|---|---|---|
+| Rê thẳng lên xe đỏ dưới cùng bên trái, chưa bấm | Còn 6 xe, bãi trống | **FAIL**. Còn 5 xe, xe 0 đỗ vào ô 1. Chơi lại lần đầu không dọn bãi, lần hai mới dọn được. |
+| Rê qua nền trống trước, rồi tới xe 0 và bấm một lần | Nhận đúng lệnh mới | **FAIL**. Lần bấm đầu bị bỏ qua. |
+| Nhả trong game trước khi đổi tab hoặc kéo mà không đổi tab | Không tự phát sinh lệnh | PASS |
+
+Xem FOCUS.md, Chrome-cases và Edge-cases, gồm events.ndjson, outside.ndjson, results.ndjson, away-before.png, away-move.png và stepped-first.png. Tab kia nhận mouseup. Trước khi xe tự chạy, game chỉ nhận di chuyển với buttons=0, không có nhấn mới. Presentation đã phát lại JavaScript trích từ gói trong RAM, xem `CarMatch-Presentation/Builds/Upgrade01/W-focus-analysis/replay.txt`. Guard hiện chỉ lọc di chuyển khi còn giữ nút trái. Chưa xác nhận trạng thái bên trong WASM. Lượt thử do Chrome DevTools Protocol điều khiển hai tab, có thể khác chuột vật lý.
+
+**UPG-W và UPG-END bị chặn.** Theo mục 7.5, báo lỗi còn lại sau lần sửa và dừng ở hai build. Nếu tiếp tục sau khi chủ dự án đánh giá, ưu tiên xác nhận một lần nhấn DOM mới trên canvas trước khi cho phép chọn xe bằng chuột. Kiểm tra cả khi không có mouseup cũ, tọa độ hover, UI, thao tác chạm và lần bấm đầu. Đây là đề xuất chưa triển khai.
+
+### Chủ dự án chơi thử
+
+1. Dùng cổng 8493, bấm Chơi một lần. Chọn nhanh xe đỏ dưới cùng, xanh dưới cùng rồi đỏ tiếp theo. Bãi phải thành đỏ, đỏ, xanh. Chọn đỏ còn lại, kiểm tra ghép và dồn xe xanh.
+2. Bấm Chơi lại khi xe còn chạy. Kiểm tra bãi sạch, HUD và popup không bị phiên cũ tác động.
+3. Thử hai tình huống nhả chuột ngoài tab ở bảng trên bằng chuột vật lý. Ghi trình duyệt, vị trí con trỏ đầu tiên sau khi về game và số xe còn lại. Trong lúc chờ sửa, nhả chuột trong game trước khi đổi tab.
+4. Kiểm tra độ rõ màu, chữ và ô đỗ ở màn 5 tại cửa sổ nhỏ, sau đó đổi kích thước và thử toàn màn hình. Ghi cảm nhận về tốc độ và độ khó từng màn.
+
+Giữ nguyên develop, main, RC cũ, R02, R03 và BUF. Bản này chỉ dành cho đánh giá cục bộ.

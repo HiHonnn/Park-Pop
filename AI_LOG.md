@@ -14,8 +14,8 @@
 | R01 và A02 | Codex, Unity, Chrome, Edge | Sửa resize Web, gắn CarVisual và dựng font Car Match Round bằng mã | So ảnh và mã băm font, kiểm tra bảy nhãn tiếng Việt. Đối chiếu 98 lượt trên mỗi trình duyệt từ bằng chứng Release. |
 | Q02 | Codex, Unity | Tăng độ rõ chữ trên canvas 640×308 | So ảnh trước và sau, thử 10 vòng resize. Sửa phép thử focus để báo sự kiện cho cả Input System và UGUI. |
 | E01 | Codex, Unity, Mono | Tạo Level Editor cho bản nháp và chặn ghi đè | Bổ sung 12 test. Mở cửa sổ từ menu trong batch, kiểm tra sửa ô, lưu, nạp lại, giải và replay. |
-| Chuẩn bị R02 | Codex, Git, Node.js | Kiểm tra clone, tài nguyên, lịch sử và cấu hình HTTP | Sửa mẫu quét khớp nhầm YAML, chạy lại và đối chiếu mã băm của năm tệp Web đợt 6. |
-| Hồi quy bản ứng viên | Codex, Unity Test Framework | Chạy lại trên bản sao từ `aadf1fc` | So từng tên test với đợt 6. Đủ 173/173 EditMode và 6/6 Play Mode. Kiểm tra ảnh và tám chuỗi thao tác. |
+| Chuẩn bị R02 và hồi quy RC | Codex, Git, Node.js, Unity | Kiểm tra clone, tài nguyên, lịch sử, HTTP và test tại `aadf1fc` | Sửa nhận nhầm YAML, so năm mã băm Web đợt 6 và ảnh tám chuỗi. Đối chiếu tên, đạt 173 EditMode và 6 Play Mode. |
 | Đóng gói Web và R03 | Codex, Unity, Chrome, Edge | Build từ cùng SHA, điều chỉnh tọa độ thử theo Q02, tạo ZIP và soạn README | QA đối chiếu 196 trạng thái khay và năm mã băm. Kiểm tra bảy liên kết README và 25 cặp nước ở màn 5. Còn cảnh báo WebGL, chưa thử host công khai. |
+| [UPGRADE 01](Docs/UPGRADE_01_REPORT.md) | Codex, công cụ sinh ảnh, Unity, Chrome và Edge | Tạo hình Start, xe và bãi 3D, điều phối nhiều xe và đổi đích | Sửa nhịp phát input ảo. Đạt 223 EditMode và 21 Play Mode. Build Web hai lần để sửa lỗi sau đổi tab. Vẫn có thể tự chọn xe khi nhả chuột ở tab khác. |
 
 Các lượt kiểm tra tự động do Codex thực hiện. Chưa có số liệu playtest trực tiếp của chủ dự án.
