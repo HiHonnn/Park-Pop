@@ -1,5 +1,7 @@
 # Kế hoạch kiểm chứng
 
+> **Upgrade 03** · Áp dụng [kế hoạch mục 3–12](CARMATCH_UPGRADE_03.md), [API 1.3](API_CONTRACT.md) và [phân công](UPGRADE_03_STATUS.md). Tính giờ từ lệnh hợp lệ đầu tới xe cuối vào ô, giữ sao cũ, thêm màn Nhường đường bằng JSON. Giao thông chỉ điều phối hiển thị. Kiểm T01–T26 trước bàn giao. Chỉ 00 tích hợp vào upgrade/03-integration. Các đợt dưới đây là lịch sử.
+
 > **Upgrade 02** · Áp dụng [kế hoạch II và III](CARMATCH_UPGRADE_02.md), [quyền ghi và tiến độ](UPGRADE_02_STATUS.md) cùng [hợp đồng 1.2](API_CONTRACT.md). Chơi vào sảnh. Sao theo lệnh thắng. Demo chỉ trong Editor. Các đợt trước là lịch sử. Chỉ 00 tích hợp vào upgrade/02-integration.
 
 > [UPGRADE 01](CARMATCH_UPGRADE_01.md) · K01–K11 là điều kiện bắt buộc trước Web. P01 kiểm tra chống lặp, nhận nhiều xe hợp lệ và phân xử đường. P05 đo bảy anchor thay vì pixel UI. Test bắt đầu bằng Chơi. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).

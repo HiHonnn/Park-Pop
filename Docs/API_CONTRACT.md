@@ -1,4 +1,28 @@
-# API Contract v1.2 · Car Match
+# API Contract v1.3 · Car Match
+
+## Upgrade 03
+
+[Thiết kế đã duyệt](CARMATCH_UPGRADE_03.md) mục 3–9 và phần này thay thế chấm bước, lưu lúc Win logic, cấu hình v1 và các quy ước cũ mâu thuẫn. Giữ luật puzzle, ID, BFS, DFS, 7 ô, giới hạn 120 ms, tối đa 7 lệnh chưa trình diễn, nhóm màu theo seq, bảo vệ đổi tab và một scene. [Trạng thái](UPGRADE_03_STATUS.md).
+
+### 02 và 04 · Luật theo dữ liệu
+
+- Trong CarMatch.Domain, hàm thuần static `long TimeStarPolicy.ToCentiseconds(long activeUs)` làm tròn gần nhất nửa lên, an toàn tới long.MaxValue. `int TimeStarPolicy.Calculate(GameStatus status, long scoreCs, int threeStarCs, int twoStarCs)` trả 0 nếu chưa thắng, 3 khi ≤ T3, 2 khi ≤ T2 còn lại 1. Từ chối thời gian âm, status không hợp lệ và ngưỡng ngoài 0 < T3 < T2 bằng ArgumentException hoặc lớp con. Không dùng StarScoring trong game.
+- CarMatch.Data cung cấp static `LevelRulesCatalog Parse(string starsJson, string trafficJson, IEnumerable<string> levelIds)` và `LevelRulesCatalog Load(IEnumerable<string> levelIds)` trên LevelRulesCatalog. Load đọc đích danh TextAsset Scoring/Stars và Scoring/Traffic. `LevelRules For(string levelId)` tra ordinal trong danh mục đã nạp. LevelRules bất biến có int ThreeStarCs, TwoStarCs, bool UsesDefault và TrafficConfig Traffic (null nếu ID không có lịch). TrafficConfig có int FirstWarningMs, WarningMs, CrossingMs, OpenAfterCrossingMs cùng string Vehicle, Direction. ID chuỗi "0" hợp lệ. Không suy ID từ chỉ số.
+- Schema đúng mục 6.1, Stars phiên bản 2, Traffic phiên bản 1. Không nhận tệp thiếu, khóa trùng, sai kiểu, trường lạ, ID trùng hoặc ngoài bộ, số ms không dương, enum ngoài Compact và LeftToRight. Lỗi cấu hình ném FormatException nêu tệp, trường và ID nếu có. Application báo lỗi và cho quay lại, không ghi điểm. Thiếu ngưỡng riêng cho ID mới thì dùng mặc định trong Stars và cảnh báo tại nơi dùng. Bảng thật đủ sáu ID, 01–05 giữ nguyên JSON màn. Dữ liệu thử 07 nằm ngoài Resources phát hành, kiểm cả có và không có lịch. Chuyển schema ở L và T, không đóng gói ở mốc trung gian.
+
+### 03 và 06 · Phiên, thời gian, lưu
+
+- GameController quản lý Ready → Running → Finishing → Result. RunClock nhận nguồn thời gian đơn điệu thay được khi test. Bắt đầu đúng lệnh hợp lệ đầu, không cộng thời gian ẩn. Tập lý do modal, mất focus, ẩn tab dừng chung chuyển động, lịch, cooldown và đồng hồ. Đặt lại mốc khi tiếp tục, bảo toàn MouseFocusGuard. Không làm tròn từng khung. Chia đoạn tại biên sự kiện kể cả khung dài. Cùng mốc lệnh sai khác tối đa một tick mô phỏng.
+- Đánh dấu một lần tới ô theo (generation, seq). Sau cả Win logic và sự kiện tới ô cuối mới chốt RunOutcome, trước hiệu ứng ghép. Chỉ chuyển sang cs một lần, cùng số để tính sao, hiển thị và lưu. Cho phép hủy trong Finishing. Lượt thua, bỏ, restart, callback cũ và demo không ghi. Trace chỉ khi thử theo mục 5. Để QA thay nguồn thời gian và kho lưu trong RAM, không đưa fixture vào player.
+- LevelProgress đọc CarMatch.Progress.v2 trước. Khi thiếu thì nhập CarMatch.Progress.v1 chỉ đọc, bảo toàn sao và quyền mở theo levelId. JSON v2 dùng version, lastWonId, dấu nhập v1 và records với levelId, won, preservedStars, hasTime, bestTimeCs (long), bestTimeStars. Kỷ lục mới độc lập với sao cũ. Lấy thời gian nhỏ nhất và sao cao nhất, không suy thời gian từ bước. Chưa có giờ thì hasTime=false. Kiểm đọc lại khi nhập. Bảo vệ bản v2 hỏng bằng bản sao trước phục hồi, nếu không thể bảo vệ thì chỉ lưu trong phiên và cảnh báo. Không đụng hồ sơ thật trong test.
+
+### 03, 07 và 05 · Làn, hình ảnh và Replay
+
+- TrafficCycle thuần trong Application dùng cùng thời gian hoạt động từ lệnh đầu. Cảnh báo vẫn cho qua. Đóng trước nếu đầu xe chạm vạch cùng lúc, đã vào thì giữ quyền đến khi đuôi rời. Chỉ cấp khi đảm bảo đường ra. Xe ngang chỉ vào khi trống, mở lại khi đuôi ra trước khi cấp quyền cùng mốc. Lịch tiếp từ thời điểm mở thật. Không cấp bù, không xuyên, không dựa vào collider. Dừng đợt mới khi hết nhu cầu, hoàn tất an toàn khi thua. Chờ không ảnh hưởng tính hợp lệ. Hoãn thay đổi đích gây cản đường theo mục 4.4.
+- 07 giao cụm đèn hai đầu, sprite nút và biển, xe ngang trung tính không collider. 03 giữ neo Body và hướng +Z, quản lý chuyển động, HUD, sảnh và kết quả theo mục 7–8. Không hiển thị bước. Giữ bảy ô và vạch đồng nhất.
+- Giữ API demo v1.2 dưới UNITY_EDITOR, không overload tên gọi reflection. Khi cần truyền cấu hình dùng tên riêng `void BeginDemoWithRules(LevelDefinition level, LevelRules rules)`. 05 xác thực nguồn màn và cấu hình đi kèm trước replay, vô hiệu khi đổi. 03 chạy thời gian mô phỏng, cùng hệ số cho xe và lịch. Pause dừng mọi tiến độ, Next Step hoàn tất đúng một bước kể cả thời gian chờ. Restart xóa lịch cũ, Stop hủy phiên. Không đọc ghi hồ sơ thật, không đưa demo vào Web. Giữ N và kiểm chứng lệnh tối thiểu trong công cụ, không suy ra thời gian tối ưu.
+
+## Lịch sử v1.2
 
 ## Upgrade 02
 

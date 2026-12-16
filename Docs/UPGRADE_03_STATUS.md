@@ -1,0 +1,25 @@
+# Upgrade 03 · Bảng điều phối
+
+Nhánh cục bộ `upgrade/03-integration` từ develop `9a0e10a9478340920294141e26c0b57ff988bf10`, trùng đầu nhánh Upgrade 02. Đã xác nhận nguồn Web `fabff2972ce8a3165bae25e278b90b01e81fde70` là tổ tiên và không có khác biệt Assets, Packages, ProjectSettings. Đã sao chép riêng [kế hoạch](CARMATCH_UPGRADE_03.md) tại 2fc695b. Giữ nguyên hai asset chưa commit tại develop, mọi checkout cũ, main b86ce59, RC và trạng thái R02, R03, BUF.
+
+[Hợp đồng 1.3](API_CONTRACT.md) · Quyền ghi theo mục 10.2, điều kiện nhận theo mục 11 và ma trận T01–T26 theo mục 12 của kế hoạch. 00 kiểm tra diff và bằng chứng trước khi tích hợp từng SHA. Clone tách biệt trong `E:/VNGGAME/CarMatch-<nhóm>/Builds/Upgrade03/Source`, bằng chứng ở thư mục cha. Một lượt Unity tại một thời điểm. Chỉ 01 được build Web sau Q và phê duyệt SHA của 00. Không phát hành.
+
+| Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng và giới hạn |
+|---|---|---|---|---|---|---|---|
+| U3-00 | 00 | — | Đúng nhánh, quyền, SHA, tra vị trí thật và chốt hợp đồng thời gian, giao thông, lưu, dữ liệu, Replay. | IN_PROGRESS | 9a0e10a | — | Đã đối chiếu Git, 7 thread, asmdef, GameController và LevelProgress. |
+| U3-Q0 | 06 | 00 | Ghi mốc 02, ca hồi quy, đồng hồ giả và hai nhánh màn 6 dự kiến. | TODO | — | — | Chưa kiểm chứng. |
+| U3-C | 02 | 00 | Bộ chấm sao và cấu hình qua test biên, dữ liệu cũ, mặc định màn mới và lỗi. | TODO | — | — | Chưa kiểm chứng. |
+| U3-A | 07 | 00 | Có visual hai cụm đèn, khung nút, biển, xe ngang. Sinh lại an toàn. | TODO | — | — | Chưa kiểm chứng. |
+| U3-L | 04 | C | Thêm 06, sao sáu màn và lịch giao thông. Đối chiếu 01–05 không đổi. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-S | 05 | L | Solve All và kiểm lại sáu lời giải, CSV, chuỗi thua 06, màn thứ bảy thử ngoài bản phát hành. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-T | 03 | C | RunClock, Finishing, lưu v2 và chuyển hồ sơ. Kiểm được bằng dữ liệu thử. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-G | 03 | T, L | Biển, quyền qua vạch, chờ an toàn, xe ngang, nhả hàng và lịch lặp chạy được với hình tạm hoặc art thật. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-V | 03 | G, A | Đèn trước/sau, góc cua, hãm và nhả, khói và visual giao thông hoàn chỉnh. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-H | 03 | V | HUD, kết quả, thẻ 06, viền nút, dấu gạch, trạng thái đợi và kiểm tra cuộn sảnh. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-R | 03 + 05 | H, S | Visual Replay đi qua đủ sáu màn, điều khiển tốt khi đóng đường và không ghi hồ sơ. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-B | 04 + 06 | H, S | Đo và cân chỉnh nhịp đợt, ngưỡng sao. Ghi số mẫu và mức tin cậy. Chạy lại kiểm tra nếu thay dữ liệu. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-Q | 06 | Q0, R, B | Tích hợp đúng SHA, EditMode và Play Mode, kiểm hình ảnh, hàng đợi, focus và hiệu năng. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-W | 01 + 06 | Q, 00 duyệt | Một bản Web chung, Chrome và Edge kiểm trực tiếp cùng iframe, đủ bằng chứng. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+| U3-END | 00 | W | Công bố tình trạng thực, SHA, cách thử, ảnh/clip, sai khác, giới hạn và việc còn lại. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
+
+TODO là sẵn sàng giao. IN_PROGRESS cần lượt xử lý thật. WAITING_DEPENDENCY chờ tích hợp. IMPLEMENTED chờ xác minh đầy đủ. VERIFIED có bằng chứng đạt. BLOCKED ghi trở ngại cụ thể. Mọi ngưỡng sao hiện là PROVISIONAL đến khi có đủ mẫu người chơi. Kết quả Upgrade 02 chỉ là mốc so sánh.
