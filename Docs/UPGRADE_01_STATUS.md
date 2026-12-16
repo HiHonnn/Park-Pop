@@ -5,13 +5,13 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | Task | Nhóm | Cần | Trạng thái | SHA gốc | Kết quả | Kiểm tra, bằng chứng và giới hạn |
 |---|---|---|---|---|---|---|
 | UPG-00 | 00 | — | VERIFIED | 8d79e9c | 805ea93 | HEAD, 8 worktree gốc, SHA-256 RC khớp, hợp đồng v1.1 |
-| UPG-L | 04 | 00 | RUNNING | 805ea93 | — | Đối chiếu hình học và replay |
-| UPG-C | 02 | 00 | RUNNING | 805ea93 | — | Geometry và đường đỗ, kiểm tra ngoài Unity |
-| UPG-A | 07 | 00 | RUNNING | 805ea93 | — | Minh họa và mã tạo visual, chờ lượt Unity |
-| UPG-M | 03 | 00 | RUNNING | 805ea93 | — | Start và kiểm tra Unity |
-| UPG-Q0 | 06 | 00 | RUNNING | 805ea93 | — | Lập ma trận K01–K11 |
-| UPG-P | 03 | M, L, C | TODO | — | — | Chưa chạy |
-| UPG-S | 05 | C, L | TODO | — | — | Chưa chạy |
+| UPG-L | 04 | 00 | INTEGRATED | 805ea93 | 2931a7f | 35/35 ô đáy trống, 693 đối chiếu đường. UPG-L/Routes.csv · merge 8cb01ef |
+| UPG-C | 02 | 00 | INTEGRATED | 805ea93 | 03335a7 | 168/168 NUnit, 107 trạng thái và 99 lượt. UPG-C/comparison.log · merge a2f0d02 |
+| UPG-A | 07 | 00 | RUNNING | 805ea93 | — | Đã đo PNG, đang xác minh bằng Unity |
+| UPG-M | 03 | 00 | INTEGRATED | 805ea93 | 65974ab | M/StartFinal.log 38/38, hình tạm chờ V · merge 0081784 |
+| UPG-Q0 | 06 | 00 | INTEGRATED | 805ea93 | 24b6426 | Ma trận 173+6, A–G và K01–11. Kiểm tra tĩnh, chưa chạy test · merge 9719b07 |
+| UPG-P | 03 | M, L, C | RUNNING | a2f0d02 | — | Bãi 3D và trình diễn chậm |
+| UPG-S | 05 | C, L | RUNNING | a2f0d02 | — | Preview E01 và replay |
 | UPG-F | 03 | P | TODO | — | — | Chưa chạy |
 | UPG-Q1 | 06 | P, Q0 | TODO | — | — | Chưa chạy |
 | UPG-V | 03 | F, A | TODO | — | — | Chưa chạy |
