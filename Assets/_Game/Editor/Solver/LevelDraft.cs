@@ -25,7 +25,7 @@ namespace CarMatch.Editor.Solver
         public string Id = "draft_01";
         public string DisplayName = "Màn mới";
         public int Order = 1;
-        public int Width = 5, Height = 5;
+        public int Width = 7, Height = 7;
         public List<Tile> Tiles = new List<Tile>();
 
         // ID mới tăng dần và bỏ qua mọi ID từ tệp gốc, kể cả xe đã xóa trong phiên.
@@ -121,13 +121,14 @@ namespace CarMatch.Editor.Solver
             return json;
         }
 
-        internal SolverResult Solve(SearchOptions options)
+        internal SolverResult Solve(SearchOptions options, Action<string> reportParkingIssue = null)
         {
             LevelDefinition level = Validate();
             var result = PuzzleSolver.Solve(level, PuzzleRules.CreateInitialState(level), options);
             if (result.Status == SolverStatus.Solvable)
             {
-                string error = SolverMenu.CheckReplay(level, result.SolutionCarIds, result.PeakHolderUsage);
+                string error = SolverMenu.CheckReplay(level, result.SolutionCarIds, result.PeakHolderUsage,
+                    reportParkingIssue);
                 if (error != null)
                     throw new InvalidDataException($"Replay thất bại · {error}");
             }
