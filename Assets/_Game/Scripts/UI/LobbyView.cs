@@ -68,12 +68,13 @@ namespace CarMatch.UI
             return label;
         }
 
-        internal static void Icon(Transform parent, HudIcon.Shape shape, float size, float x, float y, Color color)
+        internal static HudIcon Icon(Transform parent, HudIcon.Shape shape, float size, float x, float y, Color color)
         {
             var icon = Rect(parent, shape.ToString(), size, size, x, y).gameObject.AddComponent<HudIcon>();
             icon.Symbol = shape;
             icon.color = color;
             icon.raycastTarget = false;
+            return icon;
         }
 
         internal Button ActionButton(Transform parent, string name, string text, Color color,

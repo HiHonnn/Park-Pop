@@ -4,6 +4,7 @@ using UnityEngine.UI;
 namespace CarMatch.UI
 {
     // Ba biểu tượng không có trong CarMatchRound. Cùng mask với thẻ khi cuộn.
+    [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class HudIcon : MaskableGraphic
     {
         internal enum Shape { Star, Lock, Back }
