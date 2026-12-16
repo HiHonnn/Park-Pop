@@ -381,7 +381,7 @@ namespace CarMatch.Application
         private void ShowLobby()
         {
             phase = Phase.Lobby;
-            hud.ShowLobby(levels, progress);
+            hud.ShowLobby(levels, progress, catalog);
         }
 
         private void ChooseLevel(int index)
@@ -446,9 +446,9 @@ namespace CarMatch.Application
         {
             state = presentedState = PuzzleRules.CreateInitialState(Level);
             board.Build(Level, state);
-            hud.ShowLevel(levelIndex + 1, levels.Count);
-            hud.ShowRemaining(state.RemainingCarIds.Count);
             rules = catalog.For(Level.Id);
+            hud.ShowRemaining(state.RemainingCarIds.Count);
+            hud.ShowLevel(levelIndex + 1, levels.Count, rules);
             traffic = new TrafficCycle(rules.Traffic);
             if (traffic.Enabled)
             {
@@ -705,7 +705,7 @@ namespace CarMatch.Application
                     phase = Phase.Win;
                     clock.Finish();
                     hud.ShowWin(levelIndex + 1, levels.Count, ScoreCs, stars, progress.Stars(Level.Id),
-                        progress.BestTimeCs(Level.Id), progress.Warning);
+                        progress.BestTimeCs(Level.Id), progress.Warning, rules);
                     break;
                 case GameStatus.Lose:
                     clock.Finish();

@@ -964,6 +964,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CarMatch.UI.GameHud
   startPanel: {fileID: 253904478}
+  buttonFrame: {fileID: 21300000, guid: 797639038f6a5c84182a1c7ff7721977, type: 3}
   warningSign: {fileID: 21300000, guid: 6582bd407c15fe8498d88f8544d7db3a, type: 3}
   stopSign: {fileID: 21300000, guid: 4d11d8064e96120418a1688cd87521f8, type: 3}
   warningRing: {fileID: 21300000, guid: 7e1ef4ae6a322bf4db9dcef68168dc66, type: 3}

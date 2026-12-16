@@ -158,6 +158,14 @@ namespace CarMatch.Application
 
         private void ShowTraffic()
         {
+            if (clock.Phase == RunPhase.Finishing)
+            {
+                bool held = false;
+                if (traffic.Closed)
+                    foreach (var motion in pending)
+                        held |= motion.AtLine && motion.WaitReason == "Traffic";
+                hud.ShowParking(held);
+            }
             if (!traffic.Enabled)
                 return;
             board.RenderTraffic(traffic.Phase, TrafficProgress);
@@ -330,6 +338,7 @@ namespace CarMatch.Application
 #endif
             outcome = new RunOutcome(ActiveUs, rules);
             stars = outcome.Stars;
+            hud.ShowParking(false);
             hud.LockExit();
             if (trackProgress)
                 progress.RecordWin(Level.Id, stars, outcome.ScoreCs);
