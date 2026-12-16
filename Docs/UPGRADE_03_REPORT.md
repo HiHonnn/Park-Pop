@@ -53,3 +53,11 @@ Mốc T dùng bảng thử riêng và năm màn cũ. Các phép đo thành phầ
 Tại d97793c, Unity chạy 94/94 EditMode nhóm Solver. Dashboard qua menu Editor đạt 45 phép đối chiếu. Cả sáu màn đều có lời giải Win qua MoveResolver với 6, 9, 12, 18, 24, 18 lệnh. Tổng 87 gồm 69 lệnh cho năm màn cũ. CSV có SHA-256 nguồn màn và cấu hình. Khi nội dung màn, bảng sao hoặc lịch đổi, cần giải lại trước khi dùng kết quả. Xem `Solver/SVerify/Solver1.xml`, `Checks.txt`, `Release.csv`, `Trace.csv` và `Limit.csv`. Số lệnh tối thiểu không cho biết thời gian tối ưu.
 
 Fixture `qa_seven` có ID xe 42, 7, 81. Solver kiểm được cả ba biến thể trong RAM. Hai biến thể dùng ngưỡng 11 và 17 giây với lịch tắt hoặc lịch riêng 1000/500/900/2000 ms. Biến thể còn lại dùng ngưỡng dự phòng. Mỗi lần nạp lại Resources đều chỉ có sáu màn thật.
+
+## Giao diện và hồ sơ
+
+Tại 8f77d3d, kiểm tra 11 tệp khớp với bản thử. Unity 6000.3.10f1 thực hiện 1.664 phép đối chiếu trong 578 khung ở 640×308, 640×360, 1280×720, 360×640 và 390×648. Kiểm 98 ảnh và 478 sự kiện bằng `node Check.cjs Final` trong `Presentation/H`. Trong log khởi động vẫn có ngoại lệ UnityEditor.Search như trước. `Presentation/H/Play/play.xml` đạt 15/15 Play Mode chọn lọc. Số liệu này chỉ áp dụng cho Editor.
+
+- Trong `Presentation/H/Final`, mở `640x308-100min.png` để xem đồng hồ ba chữ số phút và bảy gạch, `640x308-warning6.png` để xem chín gạch và cảnh báo, `390x648-held.png` để xem xe chờ. Lúc hết xe trên sân, HUD phân biệt đang đỗ với đợi xe qua. Mũi tên vàng ở vị trí đỗ chỉ đích đến.
+- So `390x648-result1.png`, `390x648-result2.png`, `390x648-result3.png` và `390x648-record.png`. Ảnh `390x648-legacy5.png` cho thấy màn 1 vẫn có ba sao cũ sau lượt mới 16,50 giây. Các màn chưa lập kỷ lục có nhãn riêng.
+- Xem `390x648-manualDown.png`, `390x648-manualUp.png` và `trace.csv` để đối chiếu cuộn tới thẻ 9–10 và quay lại chọn màn 1. Luồng qua màn 5, nhấn Màn tiếp, thắng 06 rồi về sảnh có ảnh `390x648-next6.png`, `390x648-three6.png` và `390x648-six.png`. Bốn thẻ chờ chỉ dùng cho bố cục.
