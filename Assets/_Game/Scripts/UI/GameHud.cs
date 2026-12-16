@@ -115,9 +115,9 @@ namespace CarMatch.UI
         {
             string detail = reason switch
             {
-                LoseReason.HolderFull => "Khay đã đầy.",
+                LoseReason.HolderFull => "Bãi đỗ đã đầy.",
                 LoseReason.Deadlock => "Không còn xe nào có đường ra.",
-                _ => "Hết xe trên bàn nhưng khay vẫn còn xe."
+                _ => "Hết xe trên sân nhưng bãi đỗ vẫn còn xe."
             };
             ShowResult("Thua rồi!", detail, false, "Chơi lại");
         }

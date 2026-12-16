@@ -29,15 +29,16 @@ namespace CarMatch.Presentation
             if (!boardCamera || !canvasScaler || !boardArea || boardCamera.aspect <= 0f)
                 return;
 
-            // CanvasScaler ở chế độ Expand. BoardArea nằm giữa HUD và khay.
+            // BoardArea giãn theo Canvas (Expand), trừ vùng HUD và lề an toàn.
             Vector2 reference = canvasScaler.referenceResolution;
             float canvasHeight = Mathf.Max(reference.y, reference.x / boardCamera.aspect);
-            Vector2 area = boardArea.rect.size;
+            Vector2 area = new Vector2(canvasHeight * boardCamera.aspect, canvasHeight)
+                + boardArea.sizeDelta;
 
             // Bao trọn cả đáy viền và đỉnh xe ở hai hàng biên khi nhìn nghiêng.
             const float border = 0.32f;
             const float baseDepth = 0.30f;
-            const float carHeight = 0.45f;
+            const float carHeight = 0.55f;
             float width = gridSize.x + border;
             float height = (gridSize.y + border) * transform.up.z
                 + (carHeight + baseDepth) * transform.up.y;
@@ -47,7 +48,8 @@ namespace CarMatch.Presentation
 
             Vector3 center = new Vector3((gridSize.x - 1) * 0.5f,
                 (carHeight - baseDepth) * 0.5f, (gridSize.y - 1) * 0.5f);
-            Vector3 position = center - transform.forward * 20f;
+            Vector3 position = center - transform.forward * 20f
+                - transform.up * (boardArea.anchoredPosition.y * 2f * size / canvasHeight);
             if (transform.position != position)
                 transform.position = position;
         }

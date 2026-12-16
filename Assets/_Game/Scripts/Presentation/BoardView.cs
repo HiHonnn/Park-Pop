@@ -12,7 +12,6 @@ namespace CarMatch.Presentation
         [SerializeField] private Transform roadBase;
         [SerializeField] private Transform roadPrefab;
         [SerializeField] private Transform wallPrefab;
-        [SerializeField] private Transform exitPrefab;
         [SerializeField] private CarView carPrefab;
         [Tooltip("Theo thứ tự CarColor (Red, Blue, Green, Yellow, Purple)")]
         [SerializeField] private Material[] bodyColors;
@@ -24,7 +23,7 @@ namespace CarMatch.Presentation
 
         internal static Vector3 World(Cell cell) => new Vector3(cell.X, 0f, cell.Y);
         internal CarView GetCar(int id) => cars[id];
-        internal Color BodyColor(CarColor color) => bodyColors[(int)color].color;
+        internal ParkingBayView Bay { get; private set; }
 
         internal void RemoveCar(int id)
         {
@@ -34,7 +33,7 @@ namespace CarMatch.Presentation
             Destroy(car.gameObject);
         }
 
-        internal void Build(LevelDefinition level, PuzzleState state)
+        internal void Clear()
         {
             if (content)
             {
@@ -43,37 +42,49 @@ namespace CarMatch.Presentation
                 Destroy(content.gameObject);
             }
             cars.Clear();
+            Bay = null;
+            content = null;
+        }
+
+        internal void Build(LevelDefinition level, PuzzleState state)
+        {
+            Clear();
             content = new GameObject("BoardContent").transform;
             content.SetParent(transform, false);
 
-            int width = level.Width;
-            int height = level.Height;
+            var layout = new ParkingLayout(level.Width, level.Height);
+            int width = layout.Width;
+            int height = layout.Height;
             cameraFit.Fit(width, height);
             ResizeBase(rim, width, height, 0.28f);
             ResizeBase(roadBase, width, height, 0.04f);
 
+            Cell origin = layout.ToDisplay(new Cell(0, 0));
+            int firstSlot = layout.Slot(0).X;
+            int lastSlot = layout.Slot(ParkingBayView.Capacity - 1).X;
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
-                var tile = Instantiate(roadPrefab, World(new Cell(x, y)), Quaternion.identity, content);
+                Vector3 position = World(new Cell(x, y));
+                var tile = Instantiate(roadPrefab, position, Quaternion.identity, content);
                 tile.localScale = new Vector3(0.976f, 1f, 0.976f);
+                bool padding = y >= origin.Y && (x < origin.X || x >= origin.X + level.Width
+                    || y >= origin.Y + level.Height);
+                if (padding || (y == 0 && (x < firstSlot || x > lastSlot)))
+                    Instantiate(wallPrefab, position, Quaternion.identity, content);
             }
 
             foreach (Cell wall in level.Walls)
-                Instantiate(wallPrefab, World(wall), Quaternion.identity, content);
+                Instantiate(wallPrefab, World(layout.ToDisplay(wall)), Quaternion.identity, content);
 
-            foreach (Cell exit in level.Exits)
-            {
-                float yaw = exit.Y == 0 ? 180f : exit.Y == height - 1 ? 0f :
-                    exit.X == 0 ? -90f : 90f;
-                Instantiate(exitPrefab, World(exit), Quaternion.Euler(0f, yaw, 0f), content);
-            }
+            Bay = content.gameObject.AddComponent<ParkingBayView>();
+            Bay.Build(layout, roadPrefab.GetComponentInChildren<MeshRenderer>().sharedMaterial);
 
             foreach (int id in state.RemainingCarIds)
             {
                 CarDefinition car = level.GetCar(id);
                 CarView view = Instantiate(carPrefab, content);
-                view.Bind(car, bodyColors[(int)car.Color], OnCarPressed);
+                view.Bind(id, layout.ToDisplay(car.Position), bodyColors[(int)car.Color], OnCarPressed);
                 cars.Add(id, view);
             }
             Physics.SyncTransforms();
