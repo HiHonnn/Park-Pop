@@ -1,4 +1,28 @@
-# Kết quả thiết kế và replay năm màn · L01, L02 và UPG-L
+# Kết quả thiết kế, replay và chấm sao năm màn
+
+## U2-L · Ngưỡng sao theo ID · 16/12/2026
+
+**Với luật hiện hành, mọi lần thắng đều đạt 3 sao.** Gọi N là số xe ban đầu, S là số lệnh chọn xe hợp lệ được nhận trong riêng lần chơi này và M là số lệnh tối thiểu để thắng. Sau k lệnh còn N − k xe trên sân. Mỗi lệnh lấy đúng một xe, không sinh thêm xe. Muốn thắng phải dọn hết cả sân lẫn bãi. Replay thắng chứng minh mỗi màn dưới đây có lời giải, do đó **S = M = N**. Đỉnh bãi, thời gian, xe bị chặn và các lần chơi trước không tham gia tính điểm.
+
+[Stars.json](../Assets/_Game/Resources/Scoring/Stars.json) dùng `version = 1` theo [API v1.2](API_CONTRACT.md) và [mục II.D2](CARMATCH_UPGRADE_02.md). Tra theo `id` của màn, độc lập với `order`. Hai số nguyên `a` và `b` là mức dư so với M, thỏa `0 ≤ a < b`. Với lần thắng, `S − M` từ 0 đến a được 3 sao, trên a đến b được 2 sao, trên b được 1 sao. Thua hoặc bỏ lượt nhận 0 sao. Nếu thắng mà S khác N, cần báo lỗi đếm và không ghi kỷ lục.
+
+| ID | Thử thách thiết kế | M | (a, b) | S cho 3 sao | S cho 2 sao | S cho 1 sao | Replay thắng đã kiểm |
+|---|---|---:|---|---:|---:|---:|---|
+| `level_01` | Ghép ba cùng màu | 6 | (0, 1) | 6 | 7 | ≥ 8 | 6 bước · 3 sao |
+| `level_02` | Mở đường qua khe tường | 9 | (0, 1) | 9 | 10 | ≥ 11 | 9 bước · 3 sao |
+| `level_03` | Chọn màu khi bãi gần đầy | 12 | (0, 2) | 12 | 13–14 | ≥ 15 | 12 bước · 3 sao |
+| `level_04` | Phối hợp hai nhánh để ghép liên tiếp | 18 | (1, 3) | 18–19 | 20–21 | ≥ 22 | 18 bước · 3 sao |
+| `level_05` | Nhìn trước hai lượt với năm màu | 24 | (2, 4) | 24–26 | 27–28 | ≥ 29 | 24 bước · 3 sao |
+
+**Mọi giá trị S lớn hơn M trong bảng chỉ dùng để thử hàm quy đổi**, kể cả 19 bước ở màn 4 và 25–26 bước ở màn 5. Người chơi hiện không thể thắng với 1 hoặc 2 sao. Nếu thay đổi luật lấy xe, cần xác minh lại M.
+
+### Kiểm chứng U2-L
+
+Tại SHA gốc `27b4face75aa05fb965cae012a3d9645e49eec2f`, chạy `pwsh -NoProfile -File ../Checks/Verify.ps1` từ clone LevelDesign trong `Builds/Upgrade02/Source`. Biên dịch Domain và Data trong bộ nhớ. Bằng chứng cục bộ tại `Builds/Upgrade02/Checks/U2-L.log`.
+
+- **Dữ liệu thật.** Nạp bằng `LevelRepository.LoadFromJson`. Năm ID khớp một phần tử cấu hình mỗi ID. Đối chiếu thứ tự, số xe, SHA-256 của tệp và chuỗi lời giải với `U2-S.json` của Solver. Phát lại bằng `MoveResolver.TryApplyMove` từ trạng thái mới, kiểm tra số xe còn lại sau mỗi lệnh rồi gọi `StarScoring.Calculate`. Cả 5 chuỗi Solver thắng sau tổng cộng 69 lệnh, tương ứng 15/15 sao nếu người chơi thắng đủ bộ. Tám chuỗi P04 riêng khớp 99 lệnh. Ba nhánh `Lose/HolderFull` ở màn 3–5 đều được 0 sao.
+- **Dữ liệu giả lập.** Hàm chấm đúng 26 mẫu thắng từ S = M đến M + b + 2 trên năm cấu hình. Cả 20 mẫu sai đều bị từ chối, gồm S < M khi thắng, a âm, a = b và a > b. Mười mẫu `Playing` hoặc `Lose` trả 0. Hai mẫu thắng 12 bước với đỉnh bãi giả lập 3 và 5 đều được 3 sao.
+- **ID mới.** Khi thiếu ID trong bảng, dùng mặc định `(0, 1)`. Thử tra cứu trong bộ nhớ với `level_future`, M = 15 và S lần lượt 15, 16, 17 cho 3, 2, 1 sao. Không thêm màn giả. U2-T cần kiểm tra lại việc đọc `Scoring/Stars` bằng `JsonUtility`, áp dụng mặc định và lưu tiến độ trong game. U2-L chưa chạy Unity, Web hoặc DFS mới.
 
 ## UPG-L · Nối sân với bảy ô đỗ · 16/12/2026
 
