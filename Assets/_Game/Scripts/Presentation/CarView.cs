@@ -14,14 +14,21 @@ namespace CarMatch.Presentation
         [SerializeField] private MeshRenderer body;
 
         private Action<int> onPressed;
+        private const float ParkScale = .82f;
         internal int Id { get; private set; }
 
-        internal void Bind(CarDefinition car, Material color, Action<int> pressed)
+        internal void Bind(int id, Cell start, Material color, Action<int> pressed)
         {
-            Id = car.Id;
+            Id = id;
             body.sharedMaterial = color;
             onPressed = pressed;
-            transform.position = BoardView.World(car.Position);
+            transform.position = BoardView.World(start);
+        }
+
+        internal void DisableSelection()
+        {
+            onPressed = null;
+            GetComponent<BoxCollider>().enabled = false;
         }
 
         public void OnPointerDown(PointerEventData eventData)
@@ -46,7 +53,7 @@ namespace CarMatch.Presentation
 
         internal IEnumerator Follow(IReadOnlyList<Cell> path)
         {
-            // C02 trả cả ô xuất phát. Hoàn tất từng đoạn trước khi rẽ.
+            // Đường hiển thị gồm cả ô xuất phát. Chỉ thu nhỏ ở đoạn vào ô đỗ.
             const float unitsPerSecond = 7f;
             for (int i = 1; i < path.Count; i++)
             {
@@ -57,10 +64,26 @@ namespace CarMatch.Presentation
                 {
                     transform.position = Vector3.MoveTowards(transform.position, target,
                         unitsPerSecond * Time.deltaTime);
+                    if (i == path.Count - 1)
+                        transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f,
+                            Vector3.Distance(transform.position, target));
                     yield return null;
                 }
                 transform.position = target;
             }
+            transform.localScale = Vector3.one * ParkScale;
+        }
+
+        private MaterialPropertyBlock pulse;
+
+        internal void Pulse(float t)
+        {
+            pulse ??= new MaterialPropertyBlock();
+            float flash = Mathf.Sin(Mathf.PI * Mathf.Clamp01(t * 2f));
+            pulse.SetColor("_BaseColor", Color.Lerp(body.sharedMaterial.color, Color.white, flash * .9f));
+            body.SetPropertyBlock(pulse);
+            float scale = ParkScale * (1f + .12f * flash) * Mathf.SmoothStep(1f, 0f, t * 2f - 1f);
+            transform.localScale = Vector3.one * scale;
         }
     }
 }

@@ -11,15 +11,36 @@ namespace CarMatch.Application
     public sealed class GameController : MonoBehaviour
     {
         private enum Phase { Start, Loading, Playing, Resolving, Win, Lose, LoadError }
+        private enum Stage { Idle, Blocked, Shifting, Driving, Parked, Matching, Compacting }
+
+        private sealed class MovePlan
+        {
+            internal readonly int Session;
+            internal readonly int Seq;
+            internal readonly MoveResult Move;
+            internal readonly IReadOnlyList<Cell> Path;
+
+            internal MovePlan(int session, int seq, MoveResult move, IReadOnlyList<Cell> path)
+            {
+                Session = session;
+                Seq = seq;
+                Move = move;
+                Path = path;
+            }
+        }
 
         [SerializeField] private BoardView board;
-        [SerializeField] private HolderView holder;
         [SerializeField] private GameHud hud;
 
         private IReadOnlyList<LevelDefinition> levels;
         private int levelIndex;
         private LevelDefinition Level => levels[levelIndex];
         private PuzzleState state;
+        private PuzzleState presentedState;
+        private MovePlan activePlan;
+        private Stage stage;
+        private int seq;
+        private int presentedSeq;
         private Phase phase;
         private int generation;
 
@@ -31,7 +52,6 @@ namespace CarMatch.Application
             levels = null;
             state = null;
             levelIndex = 0;
-            holder.gameObject.SetActive(false);
             hud.ShowStart();
         }
 
@@ -46,8 +66,13 @@ namespace CarMatch.Application
         {
             phase = Phase.Loading;
             generation++;
-            // Mọi IEnumerator, kể cả của xe và khay, đều chạy trên controller này.
+            // Cả xe và bãi đỗ đều chạy coroutine trên controller này.
             StopAllCoroutines();
+            activePlan = null;
+            stage = Stage.Idle;
+            seq = presentedSeq = 0;
+            state = presentedState = null;
+            board.Clear();
         }
 
         private void Play()
@@ -80,12 +105,13 @@ namespace CarMatch.Application
 
         private void LoadLevels(LevelLoadResult result)
         {
+            if (phase != Phase.Loading)
+                CancelPresentation();
+
             if (!result.Success)
             {
                 levels = null;
-                state = null;
                 phase = Phase.LoadError;
-                holder.gameObject.SetActive(false);
                 Debug.LogWarning(string.Join("\n", result.Errors));
                 hud.ShowLoadError(result.Errors[0]);
                 return;
@@ -99,10 +125,8 @@ namespace CarMatch.Application
 
         private void StartLevel()
         {
-            state = PuzzleRules.CreateInitialState(Level);
+            state = presentedState = PuzzleRules.CreateInitialState(Level);
             board.Build(Level, state);
-            holder.gameObject.SetActive(true);
-            holder.ResetView(Level, state.HolderCarIds);
             hud.ShowLevel(levelIndex + 1, levels.Count);
             hud.ShowRemaining(state.RemainingCarIds.Count);
             PresentState();
@@ -123,40 +147,102 @@ namespace CarMatch.Application
                 return;
 
             MoveResult move = MoveResolver.TryApplyMove(Level, state, id);
-            if (!move.Valid && move.Failure != MoveFailure.Blocked)
+            if (!move.Valid)
+            {
+                if (move.Failure == MoveFailure.Blocked)
+                    StartCoroutine(Shake(id, generation));
                 return;
+            }
 
+            int slot = 0;
+            while (slot < move.HolderAfterInsert.Count && move.HolderAfterInsert[slot] != move.SelectedCarId)
+                slot++;
+            if (slot == move.HolderAfterInsert.Count || slot >= ParkingBayView.Capacity)
+            {
+                ParkingError($"Màn {Level.Id}, xe {id}, ô đỗ không hợp lệ.");
+                return;
+            }
+
+            PathResult path;
+            try
+            {
+                // Tìm đường trên state trước lệnh. Chưa cấp seq hay giữ chỗ nếu không nối được.
+                path = Pathfinder.FindParkingPath(Level, state, id, slot);
+            }
+            catch (System.InvalidOperationException error)
+            {
+                ParkingError(error.Message);
+                return;
+            }
+            if (!path.Found)
+            {
+                ParkingError($"Màn {Level.Id}, xe {id}, ô {slot + 1}: {path.Failure}");
+                return;
+            }
+
+            activePlan = new MovePlan(generation, ++seq, move, path.Path);
             state = move.ResultingState;
             phase = Phase.Resolving;
-            StartCoroutine(Resolve(move, generation));
+            board.GetCar(id).DisableSelection();
+            board.Bay.Reserve(move.HolderAfterInsert);
+            hud.ShowRemaining(state.RemainingCarIds.Count);
+            StartCoroutine(Resolve(activePlan));
         }
 
-        private IEnumerator Resolve(MoveResult move, int session)
+        private void ParkingError(string detail)
         {
+            phase = Phase.LoadError;
+            Debug.LogWarning(detail);
+            hud.ShowLoadError("Không có đường nối tới bãi đỗ.");
+        }
+
+        private IEnumerator Shake(int id, int session)
+        {
+            phase = Phase.Resolving;
+            stage = Stage.Blocked;
+            yield return board.GetCar(id).Shake();
+            if (session != generation || stage != Stage.Blocked)
+                yield break;
+            stage = Stage.Idle;
+            phase = Phase.Playing;
+        }
+
+        private IEnumerator Resolve(MovePlan plan)
+        {
+            MoveResult move = plan.Move;
+            ParkingBayView bay = board.Bay;
             CarView car = board.GetCar(move.SelectedCarId);
-            if (move.Valid)
-            {
-                yield return car.Follow(move.Path);
-                if (session != generation)
-                    yield break;
+            stage = Stage.Shifting;
+            yield return bay.AlignParked(board);
+            stage = Stage.Driving;
+            yield return car.Follow(plan.Path);
+            if (plan.Session != generation)
+                yield break;
 
-                Vector3 exit = car.transform.position;
-                board.RemoveCar(move.SelectedCarId);
-                hud.ShowRemaining(state.RemainingCarIds.Count);
-                yield return holder.Play(move, exit);
-            }
-            else
+            bay.Arrive(car);
+            stage = Stage.Parked;
+            if (move.MatchedCarIds.Count > 0)
             {
-                yield return car.Shake();
+                yield return new WaitForSeconds(.10f);
+                stage = Stage.Matching;
+                yield return bay.Match(board, move.MatchedCarIds);
+                bay.Reserve(move.ResultingState.HolderCarIds);
+                stage = Stage.Compacting;
+                yield return bay.AlignParked(board);
             }
 
-            if (session == generation)
-                PresentState();
+            if (plan.Session != generation)
+                yield break;
+            presentedState = move.ResultingState;
+            presentedSeq = plan.Seq;
+            activePlan = null;
+            stage = Stage.Idle;
+            PresentState();
         }
 
         private void PresentState()
         {
-            switch (state.Status)
+            switch (presentedState.Status)
             {
                 case GameStatus.Playing:
                     phase = Phase.Playing;
@@ -167,7 +253,7 @@ namespace CarMatch.Application
                     break;
                 case GameStatus.Lose:
                     phase = Phase.Lose;
-                    hud.ShowLoss(state.LoseReason);
+                    hud.ShowLoss(presentedState.LoseReason);
                     break;
             }
         }
