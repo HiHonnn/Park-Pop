@@ -24,6 +24,30 @@ namespace CarMatch.Tests.PlayMode
         string violation, lastStage, captureLabel, evidence;
         float closest;
 
+        // Quan sát cả hai renderer thật. So độ sáng tương đối để tách phanh
+        // khỏi hiệu ứng tăng sáng chung khi xe vừa sẵn sàng.
+        float CheckLitEnds(int id)
+        {
+            var lights = Field<GameObject>(Cars[id], "readyLights");
+            Assert.That(lights.activeInHierarchy, Is.True, $"ReadyLights car {id}");
+            var front = lights.GetComponent<MeshRenderer>();
+            var rear = lights.transform.Find("RearLights").GetComponent<MeshRenderer>();
+            var block = new MaterialPropertyBlock();
+            float Alpha(MeshRenderer lamp)
+            {
+                Assert.That(lamp.enabled && lamp.gameObject.activeInHierarchy, Is.True, lamp.name);
+                lamp.GetPropertyBlock(block);
+                float alpha = block.GetColor("_BaseColor").a;
+                Assert.That(alpha, Is.Positive, $"car {id} {lamp.name}");
+                return alpha;
+            }
+
+            float head = Alpha(front);
+            float tail = Alpha(rear);
+            Debug.Log($"U3-V f={Time.frameCount} id={id} front={head:F3} rear={tail:F3} waiting={Waiting(id)}");
+            return tail / head;
+        }
+
         void StartRecording()
         {
             previous.Clear();

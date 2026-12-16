@@ -292,11 +292,14 @@ namespace CarMatch.Tests.PlayMode
         public IEnumerator K08_CorridorShorterFollowerWaitsAndEntersInOrder()
         {
             yield return Fixture(NarrowBoard());
+            float readyRatio = CheckLitEnds(B);
             yield return Pick(A);
             yield return Pick(B, true);
             yield return Until(() => Waiting(B), "shorter follower waits");
             Assert.That(Field<bool>(Cars[B], "emitting"), Is.False);
-            Assert.That(Field<GameObject>(Cars[B], "readyLights").activeSelf, Is.False);
+            Assert.That(CheckLitEnds(B), Is.GreaterThan(readyRatio), "Rear brake lights while waiting");
+            Assert.That(Car(B).GetComponent<BoxCollider>().enabled, Is.False);
+            Capture("K08-braking");
             Assert.That(Parked(B), Is.False);
             while (Presented == 0 && !Parked(B))
             {

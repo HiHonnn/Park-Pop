@@ -290,10 +290,12 @@ namespace CarMatch.Tests.PlayMode
         public IEnumerator G03_ThreeRapidCommandsRetargetWithoutExtraSteps()
         {
             Assert.That(Field<float>(controller, "pressInterval"), Is.EqualTo(.12f));
+            CheckLitEnds(0);
             yield return Pick(0);
+            CheckLitEnds(0);
             yield return Pick(3, true);
             Assert.That(Moving(0), Is.True);
-            Assert.That(Field<GameObject>(Cars[0], "readyLights").activeSelf, Is.False);
+            CheckLitEnds(0);
             var exhaust = Field<ParticleSystem>(Cars[0], "exhaust");
             Assert.That(exhaust.transform.name, Is.EqualTo("Exhaust"));
             Assert.That(exhaust.transform.IsChildOf(Car(0)), Is.True);
