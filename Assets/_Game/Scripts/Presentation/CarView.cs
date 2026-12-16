@@ -36,6 +36,11 @@ namespace CarMatch.Presentation
             GetComponent<BoxCollider>().enabled = false;
         }
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [System.Runtime.InteropServices.DllImport("__Internal", EntryPoint = "CarMatch_TakeMousePress")]
+        internal static extern int TakeMousePress();
+#endif
+
         public void OnPointerDown(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left)
@@ -47,6 +52,11 @@ namespace CarMatch.Presentation
                 if (!mouse.leftButton.wasPressedThisFrame || (touch != null &&
                     (touch.press.isPressed || touch.press.wasReleasedThisFrame)))
                     return;
+#if UNITY_WEBGL && !UNITY_EDITOR
+                // Sau đổi tab, Unity có thể báo nhấn dù DOM chỉ nhận mousemove.
+                if (TakeMousePress() == 0)
+                    return;
+#endif
             }
             onPressed?.Invoke(Id);
         }
