@@ -313,6 +313,11 @@ namespace CarMatch.Application
 
         private void LateUpdate()
         {
+#if UNITY_WEBGL && !UNITY_EDITOR
+            // EventSystem đã xử lý xong. Không giữ lần nhấn lên UI hoặc nền cho xe.
+            if (Mouse.current?.leftButton.wasPressedThisFrame == true)
+                CarView.TakeMousePress();
+#endif
             if (waitForRelease && !lostFocus &&
                 Mouse.current?.leftButton.isPressed != true && Touchscreen.current?.press.isPressed != true)
                 waitForRelease = false;
