@@ -6,10 +6,10 @@ Nhánh cục bộ `upgrade/03-integration` từ develop `9a0e10a9478340920294141
 
 | Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng và giới hạn |
 |---|---|---|---|---|---|---|---|
-| U3-00 | 00 | — | Đúng nhánh, quyền, SHA, tra vị trí thật và chốt hợp đồng thời gian, giao thông, lưu, dữ liệu, Replay. | IN_PROGRESS | 9a0e10a | — | Đã đối chiếu Git, 7 thread, asmdef, GameController và LevelProgress. |
-| U3-Q0 | 06 | 00 | Ghi mốc 02, ca hồi quy, đồng hồ giả và hai nhánh màn 6 dự kiến. | TODO | — | — | Chưa kiểm chứng. |
-| U3-C | 02 | 00 | Bộ chấm sao và cấu hình qua test biên, dữ liệu cũ, mặc định màn mới và lỗi. | TODO | — | — | Chưa kiểm chứng. |
-| U3-A | 07 | 00 | Có visual hai cụm đèn, khung nút, biển, xe ngang. Sinh lại an toàn. | TODO | — | — | Chưa kiểm chứng. |
+| U3-00 | 00 | — | Đúng nhánh, quyền, SHA, tra vị trí thật và chốt hợp đồng thời gian, giao thông, lưu, dữ liệu, Replay. | VERIFIED | 9a0e10a | 7b9f32d | Đã đối chiếu Git, 7 thread, asmdef, GameController và LevelProgress. diff --check sạch, không đổi cây game. |
+| U3-Q0 | 06 | 00 | Ghi mốc 02, ca hồi quy, đồng hồ giả và hai nhánh màn 6 dự kiến. | IN_PROGRESS | 7b9f32d | — | Codex 01a27fab-4876-70c3-b555-d3d60a109f5b |
+| U3-C | 02 | 00 | Bộ chấm sao và cấu hình qua test biên, dữ liệu cũ, mặc định màn mới và lỗi. | IN_PROGRESS | 7b9f32d | — | Codex 01a27fab-3599-7fb2-a03b-495e8a0071bd |
+| U3-A | 07 | 00 | Có visual hai cụm đèn, khung nút, biển, xe ngang. Sinh lại an toàn. | IN_PROGRESS | 7b9f32d | — | Codex 01a27fab-1feb-7121-aaa9-ace8e8f4538c |
 | U3-L | 04 | C | Thêm 06, sao sáu màn và lịch giao thông. Đối chiếu 01–05 không đổi. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
 | U3-S | 05 | L | Solve All và kiểm lại sáu lời giải, CSV, chuỗi thua 06, màn thứ bảy thử ngoài bản phát hành. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
 | U3-T | 03 | C | RunClock, Finishing, lưu v2 và chuyển hồ sơ. Kiểm được bằng dữ liệu thử. | WAITING_DEPENDENCY | — | — | Chưa kiểm chứng. |
