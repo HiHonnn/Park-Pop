@@ -49,6 +49,8 @@ namespace CarMatch.Application
         private int scoredSession = -1;
         private int stars;
         private double pausedAt;
+        private bool presentationPaused;
+        private float presentationSpeed = 1f;
 
         internal int PendingCount => pending.Count;
         internal int MatchCount { get; private set; }
@@ -137,6 +139,8 @@ namespace CarMatch.Application
         {
             phase = Phase.Loading;
             generation++;
+            presentationPaused = false;
+            presentationSpeed = 1f;
             StopAllCoroutines();
             pending.Clear();
             moving.Clear();
@@ -242,6 +246,7 @@ namespace CarMatch.Application
                 return;
             pausedAt = Time.unscaledTimeAsDouble;
             phase = Phase.ConfirmExit;
+            SetPresentationPlayback(true, presentationSpeed);
             hud.ConfirmExit(true);
         }
 
@@ -252,7 +257,16 @@ namespace CarMatch.Application
             nextPress += Time.unscaledTimeAsDouble - pausedAt;
             pressFrame = Time.frameCount;
             phase = Phase.Playing;
+            SetPresentationPlayback(false, presentationSpeed);
             hud.ConfirmExit(false);
+        }
+
+        // Đồng hồ cục bộ cho chuyển động và hiệu ứng, không đổi Time.timeScale.
+        private void SetPresentationPlayback(bool paused, float speed)
+        {
+            presentationPaused = paused;
+            presentationSpeed = speed;
+            board.SetPlayback(paused, speed);
         }
 
         private void ReturnToLobby()
@@ -360,6 +374,7 @@ namespace CarMatch.Application
             hud.ShowSteps(seq);
             CarView car = board.GetCar(id);
             car.DisableSelection();
+            board.RefreshReady(Level, state);
             pending.Add(new CarMotion(plan, car));
             if (PendingCount == 1)
             {
@@ -398,7 +413,7 @@ namespace CarMatch.Application
             shakes++;
             if (PendingCount == 0)
                 stage = Stage.Blocked;
-            yield return board.GetCar(id).Shake(() => phase == Phase.ConfirmExit);
+            yield return board.GetCar(id).Shake();
             if (session != generation)
                 yield break;
             shakes--;
@@ -417,8 +432,11 @@ namespace CarMatch.Application
                 Mouse.current?.leftButton.isPressed != true && Touchscreen.current?.press.isPressed != true)
                 waitForRelease = false;
 
-            if (phase == Phase.ConfirmExit)
+            if (presentationPaused)
                 return;
+            float delta = Time.deltaTime * presentationSpeed;
+            if (phase == Phase.Playing)
+                board.AnimateReady(delta);
             moving.Clear();
             if (PendingCount == 0 || activePlan.Session != generation)
                 return;
@@ -427,13 +445,13 @@ namespace CarMatch.Application
             // lệnh chèn mới, dịch cả hàng cùng xe vừa tới trước khi xác nhận.
             ParkingBayView bay = board.Bay;
             CarMotion head = pending[0];
-            bool aligned = !head.Entering && bay.AlignParked(board, SlideSpeed * Time.deltaTime, moving);
+            bool aligned = !head.Entering && bay.AlignParked(board, SlideSpeed * delta, moving);
             bool shifting = moving.Count > 0;
             bool arrivedBeforeStep = head.Arrived;
             for (int i = 0; i < PendingCount; i++)
             {
                 CarMotion motion = pending[i];
-                if (motion.Step(pending, i, bay, aligned, DriveSpeed * Time.deltaTime))
+                if (motion.Step(pending, i, bay, aligned, DriveSpeed * delta))
                     moving.Add(motion.Id);
             }
 
@@ -445,13 +463,13 @@ namespace CarMatch.Application
             }
             if (stage == Stage.Matching || stage == Stage.Parked)
             {
-                AdvanceMatch();
+                AdvanceMatch(delta);
                 return;
             }
             if (!arrivedBeforeStep || !aligned)
             {
                 stage = shifting ? Stage.Shifting : moving.Count > 0 ? Stage.Driving : Stage.Waiting;
-                CheckProgress();
+                CheckProgress(delta);
                 return;
             }
             if (activePlan.Move.MatchedCarIds.Count == 0)
@@ -463,9 +481,9 @@ namespace CarMatch.Application
             }
         }
 
-        private void AdvanceMatch()
+        private void AdvanceMatch(float delta)
         {
-            stageTime += Time.deltaTime;
+            stageTime += delta;
             if (stage == Stage.Parked)
             {
                 if (stageTime < .10f)
@@ -505,9 +523,9 @@ namespace CarMatch.Application
             stage = Stage.Driving;
         }
 
-        private void CheckProgress()
+        private void CheckProgress(float delta)
         {
-            stalled = moving.Count > 0 ? 0f : stalled + Time.deltaTime;
+            stalled = moving.Count > 0 ? 0f : stalled + delta;
             if (stalled < 2f)
                 return;
             foreach (var car in pending)
