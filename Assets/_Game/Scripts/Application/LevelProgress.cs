@@ -156,7 +156,8 @@ namespace CarMatch.Application
                     string.IsNullOrWhiteSpace(row.Value<string>("levelId")) ||
                     (minimum.TryGetValue(row.Value<string>("levelId"), out int count) && steps < count))
                 {
-                    Warning = "Thiếu dữ liệu tiến độ cũ";
+                    if (!memoryOnly)
+                        Warning = "Thiếu dữ liệu tiến độ cũ";
                     continue;
                 }
                 string id = row.Value<string>("levelId");
