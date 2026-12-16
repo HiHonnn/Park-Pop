@@ -51,7 +51,6 @@ namespace CarMatch.Tests.PlayMode
                 .Replace("\"x\":4,\"y\":28", "\"x\":9,\"y\":6");
         }
 
-        double accepted;
         IEnumerator Fixture(string json = LongBoard)
         {
             LoadFixture(LevelValidator.Parse("qa", json));
@@ -60,6 +59,18 @@ namespace CarMatch.Tests.PlayMode
             CheckFresh(1, 1);
             accepted = double.NegativeInfinity;
             Watch();
+        }
+
+        // Batch có thể mô phỏng hàng chục frame trong 150 ms thật.
+        // Chờ trong cùng frame để không chạy hết đường trước khi phát lệnh kế.
+        IEnumerator PaceBurst()
+        {
+            double remaining = .155 - (Time.unscaledTimeAsDouble - accepted);
+            if (remaining > 0)
+            {
+                System.Threading.Thread.Sleep((int)System.Math.Ceiling(remaining * 1000));
+                yield return null;
+            }
         }
 
         // Không gọi SelectCar. Đo theo frame nhấn thật mà EventSystem đã nhận.
@@ -72,8 +83,7 @@ namespace CarMatch.Tests.PlayMode
             var press = new MouseState { position = point };
             InputSystem.QueueStateEvent(mouse, press);
             yield return null;
-            // 5 frame ở 30 Hz tính từ lần nhận trước, gồm frame xử lý nhấn kế.
-            while (Time.unscaledTimeAsDouble - accepted < .13) yield return null;
+            yield return PaceBurst();
             InputSystem.QueueStateEvent(mouse, press.WithButton(MouseButton.Left));
             yield return null;
             double now = Time.unscaledTimeAsDouble;
@@ -160,6 +170,8 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Time.unscaledTimeAsDouble - accepted, Is.LessThan(.12));
             Assert.That(mouse.leftButton.isPressed, Is.True);
             yield return new WaitForSeconds(.35f);
+            yield return WaitForInputWindow();
+            Assert.That(Seq, Is.EqualTo(1));
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             yield return null;
             yield return Drain();
@@ -255,6 +267,9 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Reserved(G), Is.EqualTo(1));
             Assert.That(MoveResolver.TryApplyMove(Level, State, H).Valid, Is.True);
             yield return new WaitForSeconds(.2f);
+            // Loại trừ cooldown khi kiểm tra trần bảy lệnh.
+            yield return PaceBurst();
+            Assert.That(Time.unscaledTimeAsDouble - accepted, Is.GreaterThan(.12));
             Assert.That(Pending, Is.EqualTo(7));
             yield return Click(Center(H));
             Assert.That(Seq, Is.EqualTo(7));
@@ -292,7 +307,6 @@ namespace CarMatch.Tests.PlayMode
             yield return null;
             Watch();
             foreach (int id in Wins[2].Take(6)) yield return Move(id);
-            accepted = double.NegativeInfinity;
             yield return Pick(8);
             CheckTargets(0, 5, 8, 1, 4, 2, 3);
             Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 1, 4, 2, 3 }));
@@ -400,7 +414,7 @@ namespace CarMatch.Tests.PlayMode
             LoadFixture(LevelValidator.Parse(file.name, file.text));
             yield return null;
             foreach (int id in Losses[0].Take(6)) yield return Move(id);
-            yield return Click(Center(7));
+            yield return Click(Center(7), paced: true);
             Assert.That(State.LoseReason, Is.EqualTo(LoseReason.HolderFull));
             Assert.That(Pending, Is.EqualTo(1));
             Assert.That(panel.activeSelf, Is.False);

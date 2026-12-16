@@ -109,6 +109,7 @@ namespace CarMatch.Tests.PlayMode
         [UnitySetUp]
         public IEnumerator OpenGameplay()
         {
+            accepted = double.NegativeInfinity;
             oldDelta = Time.captureDeltaTime;
             Time.captureDeltaTime = 1f / 30;
             // Editor batch không có Game View được focus. Dùng bản sao trong RAM.
@@ -194,13 +195,24 @@ namespace CarMatch.Tests.PlayMode
             Assert.Fail($"Timeout {step} session={Session} seq={Seq}/{Presented} phase={Phase} stage={Stage}");
         }
 
-        IEnumerator Click(Vector2 point)
+        // captureDeltaTime chỉ cố định bước animation. Input dùng đồng hồ unscaled.
+        double accepted;
+
+        IEnumerator WaitForInputWindow()
+        {
+            while (Time.unscaledTimeAsDouble - accepted < .125) yield return null;
+        }
+
+        IEnumerator Click(Vector2 point, bool paced = false)
         {
             var state = new MouseState { position = point };
             InputSystem.QueueStateEvent(mouse, state);
             yield return null;
+            if (paced) yield return WaitForInputWindow();
+            int before = Seq;
             InputSystem.QueueStateEvent(mouse, state.WithButton(MouseButton.Left));
             yield return null;
+            if (Seq > before) accepted = Time.unscaledTimeAsDouble;
             Assert.That(mouse.leftButton.isPressed, Is.True, $"Mouse down {point}, read {mouse.position.ReadValue()}");
             InputSystem.QueueStateEvent(mouse, new MouseState { position = point });
             yield return null;
@@ -273,7 +285,7 @@ namespace CarMatch.Tests.PlayMode
             int seq = Seq;
             int matches = Matches;
             var instance = Car(id);
-            yield return Click(Center(id));
+            yield return Click(Center(id), paced: true);
             Assert.That(Seq, Is.EqualTo(seq + 1), $"car={id}");
             SameState(State, move.ResultingState);
             Assert.That(panel.activeSelf, Is.False);
@@ -376,14 +388,14 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Car(2).position, Is.EqualTo(start));
             yield return Move(0);
             yield return Move(3);
-            yield return Click(Center(1));
+            yield return Click(Center(1), paced: true);
             yield return Until(() => Stage == "Shifting" || Car(3).position.x > Anchors[1].position.x,
                 "blue shifts right");
             yield return Press("restart");
             yield return new WaitForSeconds(2f);
             CheckFresh(1, 5);
             foreach (int id in Wins[0].Take(5)) yield return Move(id);
-            yield return Click(Center(5));
+            yield return Click(Center(5), paced: true);
             yield return Until(() => Stage == "Matching", "last triple");
             Assert.That(State.Status, Is.EqualTo(GameStatus.Win));
             Assert.That(panel.activeSelf, Is.False);
@@ -405,6 +417,7 @@ namespace CarMatch.Tests.PlayMode
             var visual = Field<Transform>(Car(7).GetComponent("CarView"), "visualRoot");
             var start = visual.localPosition;
             var finger = new TouchState { touchId = 1, position = Center(7), phase = TouchPhase.Began };
+            yield return WaitForInputWindow();
             InputSystem.QueueStateEvent(touch, finger);
             yield return null;
             finger.phase = TouchPhase.Ended;
