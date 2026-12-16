@@ -1,0 +1,32 @@
+# Car Match · UPGRADE 01
+
+Nhánh `upgrade/01-integration` từ `8d79e9c6edc7626a8f742020cc21d8df050e7406`. [Bảng tiến độ](UPGRADE_01_STATUS.md) ghi nhánh gốc, nhiệm vụ và commit của từng nhóm. Các nhóm làm trên checkout riêng, Coordinator kiểm tra và tích hợp cục bộ. QA và Presentation dùng bản sao riêng trong Builds để giữ các thay đổi chưa commit ở checkout gốc. Không thay đổi R02, R03 và BUF.
+
+## Thay đổi người chơi nhìn thấy
+
+- Scene Gameplay mở ở màn hình Car Match. Nhả nút **Chơi** để vào màn 1. Chơi lại hủy chuyển động và các lệnh chờ của phiên cũ.
+- Có thêm làn ngang và bảy vị trí 3D giữa sân. Vạch chữ U, nét sáng và dấu hướng phân biệt ô trống với ô đã giữ. Xe vẫn hiện ở bãi sau khi đỗ. Đủ bộ ba, ba xe nháy rồi biến mất, các xe còn lại dồn trái.
+- Mỗi lệnh hợp lệ giữ chỗ ngay. Khoảng cách mặc định 120 ms, tối đa bảy lệnh chờ trình diễn. Xe đi song song trên đường độc lập, chờ nhau ở đoạn chung và vào làn theo thứ tự. Bấm đỏ, xanh, đỏ thì xe xanh nhường ô thứ hai, kể cả khi đang chạy.
+- Xe có thân vát, kính đậm, bánh và đèn riêng. Art dùng công cụ sinh ảnh AI tạo ảnh gốc StartHero 1774×887, đưa về 1024×512 RGBA. Nút Chơi dựng bằng mã, 512×160 RGBA, viền 40/32. Dùng vạch hình học và bỏ họa tiết mặt đường tùy chọn để giữ độ rõ ở màn 5.
+
+## Luật và dữ liệu
+
+[Hợp đồng 1.1](API_CONTRACT.md) thống nhất bố trí giữa game, Editor và test. MoveResolver và HolderRules tiếp tục quyết định luật. Solver dùng lại logic cũ. Chỉ lưu phần puzzle. Giữ nguyên năm JSON. Hai hàng tự sinh, tường bù ở mép và đường đến ô đỗ thuộc lớp bố trí.
+
+[Phân tích đường đi](LEVEL_RESULTS.md) ghi 35/35 ô đáy ban đầu trống. Trong tám chuỗi đối chiếu, màn 1 và 3 không chạm tâm biên. Màn 2 và 4 đôi lúc đi qua đó do có nhiều đường ngắn bằng nhau. Ở màn 5, 10/24 lượt thắng và 5/13 lượt thua buộc đi qua cửa giữa. Xe chạy tiếp qua cửa. Các số này khác với số xe đi ngang qua giữa làn mới.
+
+## Bằng chứng từng nhóm
+
+Các thư mục dưới đây tính từ `Builds/Upgrade01/` trong checkout tương ứng. Dữ liệu cục bộ không đưa vào gói chơi. Các lượt kiểm tra theo module dùng nguồn và phạm vi riêng, không cộng vào số test trên ứng viên cuối.
+
+| Nguồn | Bằng chứng |
+|---|---|
+| LevelDesign, CoreGameplay | UPG-L/Routes.csv và UPG-C/comparison.log. Đối chiếu 693 đường, 107 trạng thái và 99 lượt. |
+| ArtAsset | UPG-A/StartHero-prompt.txt, Original.png, UnitySummary.txt. Hai lần sinh lại giữ 53 tệp và 28 GUID. |
+| Presentation | M/StartFinal.log, P/Probe2, F/Probe3, F/Probe4, V/After/Checks.txt và V/P05. Probe3 ghi 1.869 khung có nhiều xe cùng đi. Probe4 có chuỗi 12 ảnh theo mốc thời gian. V kiểm tra 36 điều kiện và bốn tỉ lệ. |
+| Solver | Checks, kiểm tra preview, lưu và tải, giải và replay. 206 ca Mono ở bước S. |
+| Tích hợp | Review.html mở ngoại tuyến. So Web RC với ảnh Unity ở V, sau đó xem chậm hai chuỗi sự kiện ở F. Các ảnh có kích thước và thời điểm khác nhau. |
+
+## Kiểm tra tích hợp
+
+Lượt đầu ở `b49df146433bbb91b1f35078265b0d57e505ed30` trong QA/Q2-b49df14/Run đạt 223/223 EditMode và 8/21 Play Mode. Sau khi xử lý lỗi kết nối dịch vụ cấp phép ở bản sao đầu, Unity đã chạy cả hai bộ trên bản sao mới. Các bài thử dùng bước hoạt ảnh cố định 1/30 giây nhưng so thời điểm nhấn theo đồng hồ không chia tỉ lệ. Sáu ca ghi hai lần nhấn chỉ cách nhau khoảng 134–140 ms. Những ca khác bị bỏ lệnh hoặc không tạo được bảy lệnh cùng chờ. Giữ lại XML đầu và kiểm tra lại điều kiện 150–200 ms.
