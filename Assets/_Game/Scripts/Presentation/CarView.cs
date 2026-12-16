@@ -15,11 +15,18 @@ namespace CarMatch.Presentation
         [SerializeField] private MeshRenderer body;
 
         private Action<int> onPressed;
+        internal const float TurnStart = .58f;
         internal const float ParkScale = .82f;
         internal const double HalfLength = .41; // CarBody theo trục +Z, ô rộng 1.
         private bool shaking;
         private bool waiting;
         private float waitingTime;
+        private bool inTransit;
+        private MeshRenderer front, rear;
+        private MaterialPropertyBlock lampTint;
+        private float brightness, brake;
+        private float smokeDistance;
+        private Quaternion entryHeading;
         private MaterialPropertyBlock pulse;
         private Transform chassis;
         private Vector3 restPosition;
@@ -38,25 +45,61 @@ namespace CarMatch.Presentation
             transform.position = BoardView.World(start);
             chassis = body.transform;
             restPosition = chassis.localPosition;
-            readyLights = chassis.Find("ReadyLights").gameObject;
+            Transform lamps = chassis.Find("ReadyLights");
+            readyLights = lamps.gameObject;
+            front = lamps.GetComponent<MeshRenderer>();
+            rear = lamps.Find("RearLights").GetComponent<MeshRenderer>();
+            lampTint = new MaterialPropertyBlock();
+            visualRoot.rotation = Quaternion.LookRotation(Vector3.back);
             exhaust = visualRoot.Find("CarVisual/Exhaust").GetComponent<ParticleSystem>();
+            // Phát theo chiều dài đường của tâm xe, không theo chuyển động
+            // của ống xả lúc xoay, rung hoặc dồn ô.
+            var emission = exhaust.emission;
+            emission.rateOverTime = 0;
+            emission.rateOverDistance = 0;
             phaseOffset = (id % 997) * 2.399963f;
         }
 
         internal void SetReady(bool ready)
         {
-            if (readyLights.activeSelf == ready)
+            if (inTransit || readyLights.activeSelf == ready)
                 return;
             readyLights.SetActive(ready);
+            if (ready)
+                SetLights(.12f, 0f);
             if (ready && shaking)
                 visualRoot.localPosition = Vector3.zero;
             if (!ready)
                 chassis.localPosition = restPosition;
         }
 
-        internal void Vibrate(float angle)
+        private void SetLights(float intensity, float braking)
         {
-            chassis.localPosition = restPosition + Vector3.right * (.005f * Mathf.Sin(angle + phaseOffset));
+            if (intensity == brightness && braking == brake)
+                return;
+            Color tint = Color.white;
+            if (intensity != brightness)
+            {
+                tint.a = intensity;
+                lampTint.SetColor("_BaseColor", tint);
+                front.SetPropertyBlock(lampTint);
+            }
+            tint.a = intensity * Mathf.Lerp(.64f, 1f, braking);
+            lampTint.SetColor("_BaseColor", tint);
+            rear.SetPropertyBlock(lampTint);
+            brightness = intensity;
+            brake = braking;
+        }
+
+        internal void Vibrate(float angle, float delta)
+        {
+            SetLights(Mathf.MoveTowards(brightness, 1f, delta * 10f), 0f);
+            Idle(angle);
+        }
+
+        private void Idle(float angle)
+        {
+            chassis.localPosition = restPosition + Vector3.right * (.004f * Mathf.Sin(angle + phaseOffset));
         }
 
         private void Emit(bool value)
@@ -94,6 +137,7 @@ namespace CarMatch.Presentation
         internal void ClearEffects()
         {
             onPressed = null;
+            inTransit = false;
             SetReady(false);
             emitting = false;
             exhaust.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
@@ -101,7 +145,10 @@ namespace CarMatch.Presentation
 
         internal void DisableSelection()
         {
-            SetReady(false);
+            // Giữ nguyên đèn qua RefreshReady ngay trong khung nhận lệnh.
+            SetReady(true);
+            inTransit = true;
+            chassis.localPosition = restPosition;
             onPressed = null;
             visualRoot.localPosition = Vector3.zero;
             GetComponent<BoxCollider>().enabled = false;
@@ -155,32 +202,66 @@ namespace CarMatch.Presentation
 
         internal void ShowWaiting(bool value, float delta)
         {
-            if (!waiting && !value)
-                return;
-            waiting = value;
-            if (!value)
+            if (value)
+            {
+                Emit(false);
+                waitingTime += delta;
+                Idle(waitingTime * (5f * Mathf.PI));
+            }
+            else if (waiting)
             {
                 waitingTime = 0;
-                body.SetPropertyBlock(null);
-                return;
+                chassis.localPosition = restPosition;
             }
-            Emit(false);
-            waitingTime += delta;
-            Tint(.3f + .18f * Mathf.Sin(waitingTime * 8f));
+            waiting = value;
+            SetLights(Mathf.MoveTowards(brightness, 1f, delta * 10f),
+                Mathf.MoveTowards(brake, value ? 1f : 0f, delta * 10f));
         }
 
-        internal void Advance(Cell origin, Cell destination, float fraction)
+        internal void BeginEdge() => entryHeading = visualRoot.rotation;
+
+        internal void Advance(Cell origin, Cell destination, Cell following, float fraction, bool stopping)
         {
             Vector3 target = BoardView.World(destination);
-            Vector3 before = BoardView.World(origin);
-            visualRoot.rotation = Quaternion.LookRotation(target - before);
-            Vector3 after = fraction >= 1f ? target : before + (target - before) * fraction;
+            Vector3 direction = target - BoardView.World(origin);
+            Quaternion tangent = Quaternion.LookRotation(direction);
+            // Giữ tâm xe trên đường đã cấp. Chia góc quay cho hai phía đỉnh,
+            // lấy hướng thực ở đầu cạnh cả khi đích vừa đổi hoặc vừa nhả phanh.
+            Quaternion heading = Quaternion.Slerp(entryHeading, tangent, Mathf.Clamp01(fraction / (1f - TurnStart)));
+            if (following != destination && fraction > TurnStart)
+            {
+                Quaternion outgoing = Quaternion.LookRotation(BoardView.World(following) - target);
+                // Thẳng đầu xe trước khi tới vạch, kể cả đường vào từ bên hông.
+                float turn = stopping || (destination.Y == 2 && following.Y == 1) ? 1f : .5f;
+                heading = Quaternion.Slerp(tangent, outgoing, turn * ((fraction - TurnStart) / (1f - TurnStart)));
+            }
+            visualRoot.rotation = heading;
+            Vector3 after = target - direction * (1f - fraction);
+            float distance = (after - transform.position).magnitude;
             transform.position = after;
-            bool reached = after.Equals(target);
-            // Chỉ đường vào bãi gọi Advance. Dịch xe đã đỗ không bật lại khói.
-            Emit(!before.Equals(after) && !(reached && destination.Y == 0));
             if (destination.Y == 0)
                 transform.localScale = Vector3.one * Mathf.Lerp(ParkScale, 1f, after.z);
+
+            if (destination.Y == 0 && fraction >= 1f)
+            {
+                emitting = false;
+                exhaust.Stop(false, ParticleSystemStopBehavior.StopEmittingAndClear);
+                inTransit = false;
+                SetReady(false);
+                return;
+            }
+            if (distance > 0f)
+            {
+                Emit(true);
+                smokeDistance += distance;
+                const float spacing = .38f;
+                int count = (int)(smokeDistance / spacing);
+                if (count > 0)
+                {
+                    smokeDistance -= count * spacing;
+                    exhaust.Emit(count);
+                }
+            }
         }
 
 #if UNITY_EDITOR

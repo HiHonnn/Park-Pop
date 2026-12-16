@@ -26,6 +26,12 @@ namespace CarMatch.Application
             NextUs = config.FirstWarningMs * 1000L;
         }
 
+        // Dự báo ngắn tới vạch trong cạnh kế. Không cấp quyền trước.
+        internal bool ClosedAt(long arrival) =>
+            Phase == TrafficPhase.Warning && arrival >= NextUs ||
+            Phase == TrafficPhase.Draining ||
+            Phase == TrafficPhase.Crossing && arrival < NextUs;
+
         internal float Progress(long now)
         {
             if (Phase == TrafficPhase.Crossing)
