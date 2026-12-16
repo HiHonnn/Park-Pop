@@ -1,5 +1,7 @@
 # Thiết kế game — Car Match Prototype
 
+> **Upgrade 02** · Áp dụng [kế hoạch II và III](CARMATCH_UPGRADE_02.md), [quyền ghi và tiến độ](UPGRADE_02_STATUS.md) cùng [hợp đồng 1.2](API_CONTRACT.md). Chơi vào sảnh. Sao theo lệnh thắng. Demo chỉ trong Editor. Các đợt trước là lịch sử. Chỉ 00 tích hợp vào upgrade/02-integration.
+
 > [UPGRADE 01](CARMATCH_UPGRADE_01.md) · R07 và dòng trình tự bên dưới mô tả MVP. Đợt này vào Start trước màn 1. Chấp nhận liên tiếp theo state dự kiến, giữ chỗ ngay trong bãi 3D. Ghép và trình diễn theo thứ tự đã chốt, cho phép nhiều xe di chuyển theo mục 4 của đề bài. R01–R06, R08–R09 không đổi. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
 
 ## Phạm vi và căn cứ

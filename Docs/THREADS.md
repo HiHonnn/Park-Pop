@@ -1,5 +1,7 @@
 # Phân công và prompt bàn giao
 
+> **Upgrade 02** · Áp dụng [kế hoạch II và III](CARMATCH_UPGRADE_02.md), [quyền ghi và tiến độ](UPGRADE_02_STATUS.md) cùng [hợp đồng 1.2](API_CONTRACT.md). Chơi vào sảnh. Sao theo lệnh thắng. Demo chỉ trong Editor. Các đợt trước là lịch sử. Chỉ 00 tích hợp vào upgrade/02-integration.
+
 > [UPGRADE 01](CARMATCH_UPGRADE_01.md) · Chỉ dùng phân công tại mục 2 và 6 của đề bài. Tích hợp duy nhất vào upgrade/01-integration. Các prompt cũ và quyền Overnight đã hết hiệu lực. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
 
 ## Cách bắt đầu

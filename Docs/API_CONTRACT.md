@@ -1,4 +1,14 @@
-# API Contract v1.1 · Car Match
+# API Contract v1.2 · Car Match
+
+## Upgrade 02
+
+[Quyết định đã duyệt](CARMATCH_UPGRADE_02.md) thay phần vào màn 1, HUD, tiến độ và demo dưới đây. Giữ luật, DFS, ID và một scene Gameplay. Chơi mở Sảnh. Bảng xác nhận rời tạm ngừng đúng phiên, hủy thì tiếp tục. Thắng đã chốt ưu tiên luồng kết quả. Dùng Pathfinder.GetLegalMoves khi đổi trạng thái, không tính lại mỗi khung.
+
+- 02 cung cấp `CarMatch.Domain.StarScoring.Calculate(GameStatus status, int steps, int minimum, int a, int b)` trả int 0–3 theo D2. Sai tham số hoặc Win mà S < M báo ArgumentException hoặc lớp con. 04 cung cấp duy nhất Resources/Scoring/Stars.json dạng `{"version":1,"levels":[{"id":"level_01","a":0,"b":1}]}` với đủ năm ID theo D2. 03 đọc bằng JsonUtility, ID lạ dùng (0,1), chặn cấu hình sai. Không đặt cấu hình trong Levels.
+- 03 dùng seq của phiên làm S ngay khi chấp nhận lệnh. Thắng cần S = N = số xe ban đầu. Chụp kết quả và lưu một lần khi logic thắng. Sai số liệu phải cảnh báo và không ghi kỷ lục. Chỉ hiện kết quả sau khi trình diễn xong. Dùng PlayerPrefs khóa CarMatch.Progress.v1, JSON version 1 gồm lastWonId và danh sách records theo levelId, bestStars, bestSteps, won. Thứ tự hiển thị và mở khóa theo danh mục thật. Lỗi lưu vẫn cho chơi trong RAM. QA dùng dữ liệu riêng, không ghi đè tiến độ thật.
+- 05 giữ Solver Editor-only. Bản giải gắn levelId, dấu SHA-256 nội dung, phiên bản luật carmatch-v1 và chuỗi ID đã replay logic. Chỉ chứng nhận M khi replay Win và S = N. Dashboard không gọi lại DFS mỗi lần vẽ. Phiên demo chỉ trong Editor, bỏ qua input thường và toàn bộ lưu.
+- Application nằm trong Assembly-CSharp. Để tránh phụ thuộc ngược, 03 cung cấp trên GameController dưới UNITY_EDITOR các thành viên public sau cho 05 gọi qua reflection. `void BeginDemo(LevelDefinition level)`, `bool TryDemoMove(int id)`, `void HighlightDemo(int id)` (-1 để bỏ), `void SetDemoPlayback(bool paused, float speed)`, `void EndDemo()`. Thuộc tính chỉ đọc `bool DemoReady` (đã ổn định và qua cooldown), `bool DemoSettled` (kể cả cuối), `PuzzleState DemoState`, `int DemoStep`, `int DemoSession`. 03 chặn stale session và dùng chung nhận lệnh, chỉ đổi tốc độ cục bộ. 05 điều khiển bước, pause giữa bước, kết quả, kiểm tra state với replay từng bước, lỗi và vòng đời Play Mode. Không thay scene đang sửa, không tự thoát Play Mode của người dùng. Không đưa điểm nối demo vào Web.
+- 07 giữ Body, VisualRoot, hướng +Z, bổ sung neo Exhaust và cụm ReadyLights mặc định tắt. 03 chỉ rung phần hình con. Khói giới hạn số hạt, chỉ bật khi gốc đang chạy thật tới bãi, dừng khi chờ hoặc dồn và dọn khi đổi phiên. Giao diện asset chi tiết theo bàn giao 07.
 
 ## 0. Hợp đồng UPGRADE 01 · v1.1
 

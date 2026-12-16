@@ -1,0 +1,38 @@
+# Upgrade 02 · tiến độ
+
+Nhánh cục bộ `upgrade/02-integration` từ develop `d9083456d47e6808f4ea47a5a90ceada1593880f`. Tiền nhiệm 2d679e4, chỉ khác hai tài liệu. Assets, ProjectSettings và Packages trùng mốc Web 225c19b. Main b86ce59. Chín checkout trước khi tạo worktree này. Bảo toàn tài liệu chưa được Git theo dõi của chủ dự án và các thay đổi tại Presentation, QA, Solver. Không thay đổi RC, R02, R03, BUF.
+
+[Đề bài](CARMATCH_UPGRADE_02.md) · [Hợp đồng](API_CONTRACT.md) · [Hướng dẫn phân công](THREADS.md). 00 nhận kết quả qua thread Codex hiện có, kiểm tra diff và tích hợp. Các nhóm có thể dùng clone cục bộ trong Builds/Upgrade02/Source để không đổi checkout gốc. Chỉ một nhóm dùng Unity tại mỗi thời điểm.
+
+| Task | Nhóm | Cần | Phạm vi | Trạng thái | Gốc | Kết quả | Bằng chứng, giới hạn |
+|---|---|---|---|---|---|---|---|
+| U2-00 | 00 | — | Chốt giao diện, quyền và mốc | VERIFIED | d908345 | commit mở đợt | Kiểm tra Git, asmdef, API và quyền ghi |
+| U2-F | 03 | 00 | P1 đổi tab | TODO | — | — | NOT RUN |
+| U2-C | 02 | 00 | Lệnh và điểm sao | TODO | — | — | NOT RUN |
+| U2-S | 05 | 00 | Bằng chứng Solver | TODO | — | — | NOT RUN |
+| U2-A | 07 | 00 | Đèn, neo, khói | TODO | — | — | NOT RUN |
+| U2-Q0 | 06 | 00 | Ma trận kiểm thử | TODO | — | — | NOT RUN |
+| U2-M | 05 | S | Chứng minh số lượt | TODO | — | — | NOT RUN |
+| U2-D | 05 | S, M | Dashboard | TODO | — | — | NOT RUN |
+| U2-L | 04 | C, M | Cấu hình sao | TODO | — | — | NOT RUN |
+| U2-H | 03 | F | Sảnh và tiến độ | TODO | — | — | NOT RUN |
+| U2-V | 03 | H, C, A | Trạng thái xe | TODO | — | — | NOT RUN |
+| U2-T | 03 | H, C, L | Bước, sao, kết quả | TODO | — | — | NOT RUN |
+| U2-R | 03 + 05 | D, H, V, T | Visual Replay | TODO | — | — | NOT RUN |
+| U2-Q | 06 | Q0, R, F | Kiểm thử tích hợp | TODO | — | — | NOT RUN |
+| U2-W | 01 + 06 | Q và 00 duyệt | Web chung | TODO | — | — | NOT RUN |
+| U2-END | 00 | W có kết quả | Bàn giao | TODO | — | — | NOT RUN |
+
+## Quyền ghi
+
+Đường dẫn Unity tính từ Assets/_Game. Bao gồm .meta tương ứng. 00 quản lý tài liệu điều phối, hợp đồng và nhật ký AI. Không thay đổi năm JSON. Nhánh task dùng upgrade/02-<task>. Chỉ tích hợp tại 00.
+
+- 03 · Scripts/Application, Presentation, UI, Scenes, Prefabs trừ Art
+- 02 · Scripts/Domain, Data và Tests/EditMode/Domain, Data
+- 05 · Scripts/Solver, Editor/Solver, Tests/EditMode/Solver
+- 07 · Editor/Art, Art/Generated, Prefabs/Art
+- 06 · Tests/EditMode/Integration, Tests/PlayMode, Docs/QA_REPORT.md
+- 04 · Resources/Scoring, Docs/LEVEL_RESULTS.md
+- 01 · Builds/Upgrade02/<SHA> tại Release
+
+G01–G19 và K01–K11 bắt đầu ở NOT RUN. Chỉ cấp một lượt build khi U2-Q đạt và có bản sửa focus đã kiểm tra sơ bộ. Chỉ đóng P1 sau kiểm tra độc lập cả hai trình duyệt.

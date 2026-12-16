@@ -1,5 +1,7 @@
 # Kiến trúc kỹ thuật
 
+> **Upgrade 02** · Áp dụng [kế hoạch II và III](CARMATCH_UPGRADE_02.md), [quyền ghi và tiến độ](UPGRADE_02_STATUS.md) cùng [hợp đồng 1.2](API_CONTRACT.md). Chơi vào sảnh. Sao theo lệnh thắng. Demo chỉ trong Editor. Các đợt trước là lịch sử. Chỉ 00 tích hợp vào upgrade/02-integration.
+
 > [UPGRADE 01](CARMATCH_UPGRADE_01.md) · GameController quản lý phiên, thứ tự lệnh, state dự kiến và phiên bản đã trình diễn. Presentation điều phối quyền chiếm ô, đường đi và đích. Domain cung cấp ParkingLayout và đường hiển thị, giữ nguyên luật. Bãi đỗ 3D thay HolderView Canvas. Mục Đồng thời bên dưới là lịch sử MVP. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
 
 ## Các module
