@@ -1,5 +1,68 @@
 # Kết quả thiết kế, replay và chấm sao sáu màn
 
+## U3-B · Nhóm 04 · Đo thời gian bằng Mono · 17/12/2026
+
+**PROVISIONAL · 0 mẫu người chơi trên từng màn 01–06.** Giữ nguyên ngưỡng sao và lịch giao thông. Cả sáu màn đều đạt được ba mức sao trên cùng lời giải. Màn 06 có lượt đạt 3 sao sau đúng một đợt phải đợi. Đây là kết quả mô phỏng theo [§3.5](CARMATCH_UPGRADE_03.md) tại `9b5054a4f3889581484c460ebcd8d3ff3d9acc39`. Chưa đủ căn cứ kết luận độ khó với người mới.
+
+### Cùng lời giải, chỉ đổi thời điểm chọn xe cuối
+
+Tính từ lệnh hợp lệ đầu tại giây 0. Với `base`, chọn mỗi giây một xe. Với `atT3` và `atT2`, giữ nguyên tất cả lệnh trước xe cuối, chủ động đợi đến đúng giây T3 hoặc T2 mới bấm xe cuối. Đồng hồ vẫn chạy trong lúc đợi. Ba cột kết quả là giây chốt khi xe cuối đỗ, làm tròn tới 0,01 giây theo [API 1.3](API_CONTRACT.md). Mỗi ca có 0 lần bấm sai và 0 lần bị từ chối.
+
+| ID | Xe | T3 / T2 (giây) | `base` · 3 sao | `atT3` · 2 sao | `atT2` · 1 sao |
+|---|---:|---:|---:|---:|---:|
+| `level_01` | 6 | 8 / 14 | 6,00 | 9,00 | 15,00 |
+| `level_02` | 9 | 12 / 20 | 9,14 | 13,14 | 21,14 |
+| `level_03` | 12 | 16 / 26 | 13,03 | 17,71 | 27,71 |
+| `level_04` | 18 | 23 / 36 | 18,86 | 24,86 | 37,86 |
+| `level_05` | 24 | 32 / 48 | 25,27 | 33,43 | 49,43 |
+| `level_06` | 18 | 28 / 42 | 20,43 | 30,00 | 44,00 |
+
+[Stars.json](../Assets/_Game/Resources/Scoring/Stars.json) v2 khai báo riêng sáu ID. Hai ca biên bổ sung ở 01 bấm xe cuối lúc 7,00 và 7,01 giây, chốt đúng 8,00 và 8,01 giây, lần lượt 3 và 2 sao.
+
+| ID | Chuỗi thắng từ `Release.csv` của U3-S đã chạy lại | Đỉnh bãi sau ghép |
+|---|---|---:|
+| `level_01` | `0 1 2 3 4 5` | 2 |
+| `level_02` | `0 1 2 3 4 5 7 6 8` | 6 |
+| `level_03` | `0 1 2 3 4 5 8 6 7 9 10 11` | 6 |
+| `level_04` | `0 1 2 3 4 5 8 6 7 9 10 11 12 13 14 15 16 17` | 6 |
+| `level_05` | `0 1 2 3 4 5 7 6 8 10 9 11 14 12 13 16 15 17 18 19 20 21 22 23` | 6 |
+| `level_06` | `0 1 2 3 4 5 8 6 7 9 10 11 12 13 14 15 16 17` | 6 |
+
+**Nhánh thua 06** dùng `0 1 2 3 4 5 6` ở nhịp 1 giây. Lượt 7 lúc 6,00 giây chọn 6 thay cho 8, bãi `0 4 1 5 2 6 3` đầy 7 ô, còn 11 xe trên sân. Kết quả `Lose/HolderFull`, 0 sao, không ghi hồ sơ. Đã có một cảnh báo, chưa có xe cắt ngang.
+
+### Màn 06 · Chờ ở vạch và thời điểm chốt
+
+[Traffic.json](../Assets/_Game/Resources/Scoring/Traffic.json) v1 chỉ bật cho 06. Xe `Compact` đi `LeftToRight`. Báo lần đầu sau 5 giây, cảnh báo 2 giây, cắt ngang 1,4 giây khi làn trống, mở 6 giây trước cảnh báo tiếp theo. Màn 01–05 không có đợt hay thời gian chờ giao thông.
+
+Đếm riêng sự kiện cảnh báo, lần xe ngang thực sự vào làn và đợt có xe phải đợi. Một cảnh báo có thể kết thúc sớm khi xe cuối đã vào làn. Thời gian chờ giao thông là hợp các khoảng từ `Waiting` với lý do `Traffic` tại vạch đến `CrossExit`. Hai xe đợi đồng thời chỉ tính một lần. Cột xe 17 tính riêng phần chờ giao thông của xe cuối. Số giây chờ dưới đây làm tròn đến mili giây.
+
+| Ca | Cảnh báo | Xe ngang | Đợt có chờ | Chờ chung (s) | Xe 17 (s) | Giây chốt / sao |
+|---|---:|---:|---:|---:|---:|---:|
+| `base` | 2 | 2 | 2 | 1,803 | 0,030 | 20,43 / 3 |
+| `atT3` | 3 | 3 | 2 | 1,803 | 0 | 30,00 / 2 |
+| `atT2` | 5 | 4 | 2 | 1,803 | 0 | 44,00 / 1 |
+| `oneWait` | 2 | 2 | 1 | 0,773 | 0 | 20,90 / 3 |
+| `before` | 3 | 2 | 2 | 2,359 | 0 | 26,60 / 3 |
+| `after` | 3 | 3 | 3 | 3,603 | 1,244 | 28,04 / 2 |
+
+- **Chờ đồng thời.** Trong `base`, xe 6 chờ từ 8,012858 đến 8,785785 giây. Đợt hai, xe 16 đợi từ 17,155715 và xe 17 từ 18,155715 đến khi mở lúc 18,185785. Xe 17 còn xếp hàng đến 19,581499. Tổng thời gian của xe 17 tại vạch là 1,425784 giây, trong đó 0,030070 giây do đóng đường. Thắng logic lúc 17,000000, chốt và ghi điểm khi đỗ lúc 20,425784.
+- **Một đợt có chờ.** Trong `oneWait`, chọn 16 xe đầu như `base`, lùi hai lệnh cuối đến giây 17,50 và 18,50. Chỉ xe 6 phải nhường đường ở đợt đầu. Đợt hai không làm xe nào phải chờ. Vẫn đạt 3 sao.
+- **Vào sớm tránh một đợt.** Trong `before` và `after`, chọn 17 xe đầu cách nhau 1,40 giây. Chọn xe 17 ở giây 24,60 thì vào làn lúc 25,755715, trước khi đóng lúc 25,80 theo lịch. Chọn ở giây 24,80 thì tới vạch lúc 25,955715, chờ tới 27,20 và đỗ lúc 28,044285. Chỉ đổi một lệnh 0,20 giây làm thời gian chốt tăng 1,444285 giây.
+
+### Khuyến nghị và độ tin cậy
+
+- Giữ ngưỡng 01 để thử với người mới. Cùng lời giải ở nhịp 1,50 giây/lệnh chốt 8,50 giây được 2 sao, nhịp 2,50 giây/lệnh chốt 13,50 giây vẫn được 2 sao. Cần quan sát lượt đầu để đánh giá khả năng đạt 3 sao.
+- Với 06, thử 20 nhịp từ 0,60 đến 2,50 giây, cách nhau 0,10 giây. Cả 20 đều phát cảnh báo và có xe phải chờ. Ở 0,60 và 0,70 giây, hàng đợi đủ 7 lệnh nên lần lượt từ chối 3 và 1 lần bấm mỗi lượt. Thử lại cùng ID ở nhịp kế tiếp đều thắng. Nhịp 1,40 giây chốt 25,80 giây (3 sao), 1,50 giây chốt 28,09 giây (2 sao). Đây là nhịp đặt trước, chưa biết phân bố nhịp bấm của người chơi.
+- Kết quả lặp lại ở hai tần số mô phỏng. Độ tin cậy về trải nghiệm người chơi còn thấp. Khi có thể, thu ít nhất 5 lượt thắng thật mỗi màn, gồm lần đầu, bình thường và nhanh. Ghi SHA, cỡ cửa sổ, lệnh sai, đợt thấy, khoảng chờ và kết quả. Tách lượt đợi chủ đích. Nếu người chơi thường xuyên bị dồn chờ, thử kéo dài pha mở trước khi nới ngưỡng và chỉ đổi một biến mỗi lần.
+
+### Căn cứ và giới hạn
+
+Từ clone Level Design, chạy `pwsh -NoProfile -File ../U3-B-level/Run.ps1`. Mono 6.13 và Roslyn đi kèm Unity 6000.3.10f1 chạy mã Domain, Data, Application, CarView, BoardView và ParkingBayView tại SHA trên. Dùng phần khởi tạo và đối tượng giả của nhóm 03 trong `H/FinalMono` cho Unity, HUD, đọc JSON từ đĩa và hồ sơ RAM. Chọn bằng ID qua GameController, kiểm từng lượt với MoveResolver. Không có cửa sổ, không đo tốc độ render hoặc thời gian tìm xe bằng mắt.
+
+58 kịch bản × 2 tần số mô phỏng (30 và 60 Hz) cho 116 lượt, 114 thắng và 2 thua chủ đích, 1.766 lệnh được nhận. Cả 58 cặp khớp chuỗi sự kiện và thời gian. Đối chiếu sáu mã băm cấu hình theo ID và sáu JSON màn với CSV của nhóm 05 sau khi quy về CRLF trong bộ nhớ. Bản 06 trong clone dùng LF. Giữ nguyên tệp trên đĩa.
+
+Bằng chứng cục bộ trong `Builds/Upgrade03/U3-B-level/` gồm `Run.log`, `Inputs.csv`, `Solutions.txt`, `Samples.csv`, `Trace.csv`, `Rounds.csv` và `Waits.csv`. Nhóm 04 chưa chạy Unity Editor, Web hoặc DFS trong lượt này. Nhóm 06 kiểm Unity độc lập, 00 đối chiếu trong báo cáo chung.
+
 ## U3-L · Nhường đường và sao theo thời gian · 16/12/2026
 
 **PROVISIONAL · 0 lượt thắng của người chơi ở từng màn 01–06.** Số liệu dưới đây đến từ cấu hình và replay logic trên Core U3-C tại `67c5f8710768a2f4074771d34225af9a38f1347d`. Chưa đo thời gian chơi, số đợt gặp hoặc thời gian chờ. Các mục từ U2-L trở xuống lưu kết quả của các phiên bản trước.
