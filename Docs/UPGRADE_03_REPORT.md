@@ -104,3 +104,16 @@ Cả hai XML ở `QA/Q-010c072/Final/Run` không có ca bỏ qua. Lần đầu 9
 **Hiệu năng trong Editor.** Probe riêng ghi 2.880 khoảng khung ở bốn cỡ với camera render vào texture. Xem `QA/Q-010c072/Final/G10/Comparison.csv`. Với màn 05 tĩnh, trung vị 2,664–3,223 ms và p95 3,572–4,734 ms. Cấp phát trung vị của cả phép đo tăng 8.626 → 9.578 byte mỗi khung. Màn 06 khi chờ và nhả hàng có p95 3,529–4,558 ms. Không khoảng nào vượt 16,67 ms. Chưa tách phần cấp phát riêng của game khỏi chi phí đo trong Editor.
 
 **Clip giao thông.** Mở `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Lane-06.apng` trong trình duyệt. 139 ảnh Unity từ 4,80 đến 11,70 giây, cách nhau 50 ms mô phỏng. 00 kiểm dữ liệu nén của từng khung trùng với ảnh gốc trong `Final/G10/Images`. Xem positions.csv cùng thư mục. Lệnh 2 đã giữ làn lúc 6,80 giây. Khi đường đóng lúc 7 giây, xe đang trong làn tiếp tục đi. Lúc 7,35 giây thấy xe ngang và các lệnh 5–7 được nhận trong lúc đóng. Lúc 8,75 giây đã thấy lệnh 3 vào làn. Mốc trong ảnh có độ phân giải 50 ms.
+
+## Gói Web dùng chung
+
+- Nguồn đã duyệt `030010f42d5a6d8036e0461f804fa3229bd6d51a`. Thư mục kết quả `E:/VNGGAME/CarMatch-Release/Builds/Upgrade03/030010f42d5a6d8036e0461f804fa3229bd6d51a/`. Thư mục Web chứa nội dung chạy. Tệp `CarMatch-Upgrade03-030010f.zip` có SHA-256 `937CCD37643279D5CCAC0C80729A5183162A8A281FBB9C8CAA5EAA64619527C1`.
+- **Hai lần gọi BuildPlayer, một gói hoàn chỉnh.** Lần đầu bị ngắt trong lúc tối ưu WebAssembly, chỉ còn Web.data.br. Hai tiến trình 59024 và 2648 đã kết thúc, không có mã thoát thành công hoặc gói có thể chạy. Xem Interrupted/Web.log, Interrupted/one-call.txt và Interrupted/Web. Lần tiếp tục giữ cùng mã và cache Bee, đối chiếu lại 395 tệp từ archive. Xem Interrupted/verified-files.txt, one-call.txt, Web.log và report.txt. Lần này Unity thoát 0, Succeeded, 0 lỗi và 0 cảnh báo, 11 phút 37,65 giây theo BuildReport. Không sửa game giữa hai lần.
+- **Kiểm tra độc lập của 00.** So SHA-256 cả năm tệp ZIP, đĩa và HTTP thô. WebAssembly.validate đạt. Đọc 92 khối UnityFS, đối chiếu sáu JSON màn và hai bảng với Git sau chuẩn hóa xuống dòng. Đúng một scene Gameplay theo BuildReport. Trong 111 assembly, các assembly game là Assembly-CSharp, CarMatch.Domain và CarMatch.Data. Không có Solver, Editor hoặc test. Không thấy fixture, các hàm điều khiển demo hoặc SampleScene. Script và log tại `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/` gồm Preflight.ps1, PreWeb.log, WebAudit.mjs, Package.ps1 và Package-proof.log.
+- **Chơi trên máy này.** Khi máy chủ chạy, mở [trang trực tiếp](http://127.0.0.1:8693/) hoặc [iframe cùng nguồn](http://127.0.0.1:8693/embed.html). Nếu chưa chạy, dùng lệnh sau trong PowerShell và giữ cửa sổ này mở. Dừng bằng Ctrl+C. Script chỉ phục vụ các tệp của gói và trang thử trên loopback. Không mở trực tiếp index.html từ đĩa.
+
+```powershell
+node "E:/VNGGAME/CarMatch-Release/Builds/Upgrade03/030010f42d5a6d8036e0461f804fa3229bd6d51a/host.mjs"
+```
+
+Cổng 8693 là origin thử riêng. Hồ sơ lưu ở nguồn Web khác không tự xuất hiện ở đây. Không xóa hồ sơ cá nhân để kiểm tra.
