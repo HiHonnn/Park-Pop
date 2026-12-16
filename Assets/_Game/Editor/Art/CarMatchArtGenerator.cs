@@ -4,6 +4,7 @@ using System.IO;
 using UnityEditor;
 using UnityEditor.SceneManagement;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
@@ -24,6 +25,7 @@ namespace CarMatch.Editor.Art
 
             EnsureFolder("Materials");
             EnsureFolder("Meshes");
+            EnsureFolder("Textures");
 
             Material Paint(string name, Color32 color) =>
                 LoadOrCreate($"{Generated}/Materials/{name}.mat", () =>
@@ -66,6 +68,9 @@ namespace CarMatch.Editor.Art
                 mesh.Face(ShapeBuilder.Ring(.345f, .407f, 0, .003f, .124f)));
             var tile = Shape("RoadTile", mesh => mesh.Shell(.5f, .5f, 0, -.05f, 0, .025f, .009f));
             var block = Shape("WallBlock", mesh => mesh.Shell(.47f, .47f, 0, 0, .29f, .086f, .055f));
+            var readyMesh = LoadOrCreate($"{Generated}/Meshes/ReadyLights.asset", BuildReadyLights);
+            var ready = EffectMaterial("ReadyLights", "Universal Render Pipeline/Unlit", true);
+            var smoke = EffectMaterial("ExhaustSmoke", "Universal Render Pipeline/Particles/Unlit", false);
             var cube = Resources.GetBuiltinResource<Mesh>("Cube.fbx");
             var cylinder = Resources.GetBuiltinResource<Mesh>("Cylinder.fbx");
             if (!cube || !cylinder)
@@ -73,8 +78,15 @@ namespace CarMatch.Editor.Art
 
             CreatePrefab("CarVisual", root =>
             {
-                Part(root, "Body", body, red, Vector3.zero, Vector3.one);
-                Part(root, "CabinGlass", cabin, windows, Vector3.zero, Vector3.one);
+                // Body là neo rung của phần thân. Bánh, bóng và bô giữ nguyên theo gốc.
+                var chassis = Part(root, "Body", body, red, Vector3.zero, Vector3.one);
+                Part(chassis, "CabinGlass", cabin, windows, Vector3.zero, Vector3.one);
+                var lights = Part(chassis, "ReadyLights", readyMesh, ready, Vector3.zero, Vector3.one);
+                var glow = lights.GetComponent<MeshRenderer>();
+                glow.shadowCastingMode = ShadowCastingMode.Off;
+                glow.receiveShadows = false;
+                lights.gameObject.SetActive(false);
+                AddExhaust(root, smoke);
                 var contact = Part(root, "ContactShadow", shadow, tire, Vector3.zero, Vector3.one);
                 var renderer = contact.GetComponent<MeshRenderer>();
                 renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -86,9 +98,9 @@ namespace CarMatch.Editor.Art
                 foreach (int side in new[] { -1, 1 })
                 {
                     string suffix = side < 0 ? "Left" : "Right";
-                    Part(root, "Headlight" + suffix, lamp, glass,
+                    Part(chassis, "Headlight" + suffix, lamp, glass,
                         new(side * .162f, .214f, .373f), Vector3.one);
-                    Part(root, "TailLight" + suffix, lamp, rear,
+                    Part(chassis, "TailLight" + suffix, lamp, rear,
                         new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
                     foreach (int end in new[] { -1, 1 })
                     {
@@ -121,6 +133,102 @@ namespace CarMatch.Editor.Art
                 image.raycastTarget = false;
             }, ui: true);
             Debug.Log("Car Match hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
+        }
+
+        // Một mesh cho hai quầng sáng. Mặt nghiêng theo góc nhìn, nằm gọn trong ô.
+        private static Mesh BuildReadyLights()
+        {
+            var vertices = new List<Vector3>();
+            var uv = new List<Vector2>();
+            foreach (float x in new[] { -.162f, .162f })
+            {
+                vertices.Add(new(x - .124f, .295f, .21f));
+                vertices.Add(new(x - .124f, .443f, .409f));
+                vertices.Add(new(x + .124f, .443f, .409f));
+                vertices.Add(new(x + .124f, .295f, .21f));
+                uv.AddRange(new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right });
+            }
+            var mesh = new Mesh { name = "ReadyLights" };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uv);
+            mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 }, 0);
+            mesh.RecalculateNormals();
+            mesh.RecalculateBounds();
+            return mesh;
+        }
+
+        private static Material EffectMaterial(string name, string shaderName, bool glow)
+        {
+            var shader = Shader.Find(shaderName);
+            if (!shader) throw new InvalidOperationException($"Thiếu shader {shaderName}.");
+            var texture = LoadOrCreate($"{Generated}/Textures/{name}.asset", () =>
+            {
+                const int size = 32;
+                var mask = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                    { name = name, wrapMode = TextureWrapMode.Clamp };
+                for (int y = 0; y < size; y++)
+                for (int x = 0; x < size; x++)
+                {
+                    float r = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f;
+                    var color = glow ? Color.Lerp(new Color(1, 1, .82f), new Color(1, .68f, .04f),
+                        Mathf.InverseLerp(.22f, .55f, r)) : Color.white;
+                    color.a = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(glow ? .42f : .6f, 1, r));
+                    mask.SetPixel(x, y, color);
+                }
+                mask.Apply(false);
+                return mask;
+            });
+            return LoadOrCreate($"{Generated}/Materials/{name}.mat", () =>
+            {
+                var material = new Material(shader) { name = name, renderQueue = (int)RenderQueue.Transparent };
+                material.SetTexture("_BaseMap", texture);
+                material.SetOverrideTag("RenderType", "Transparent");
+                material.SetFloat("_Surface", 1);
+                material.SetFloat("_ZWrite", 0);
+                material.SetFloat("_SrcBlend", (int)BlendMode.SrcAlpha);
+                material.SetFloat("_DstBlend", (int)BlendMode.OneMinusSrcAlpha);
+                material.SetFloat("_DstBlendAlpha", (int)BlendMode.OneMinusSrcAlpha);
+                material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+                material.SetShaderPassEnabled("ShadowCaster", false);
+                return material;
+            });
+        }
+
+        private static void AddExhaust(Transform root, Material smoke)
+        {
+            var nozzle = new GameObject("Exhaust").transform;
+            nozzle.SetParent(root, false);
+            nozzle.localPosition = new(.115f, .115f, -.41f);
+            nozzle.localRotation = Quaternion.Euler(0, 180, 0);
+            var particles = nozzle.gameObject.AddComponent<ParticleSystem>();
+            particles.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            var main = particles.main;
+            main.playOnAwake = false;
+            main.loop = true;
+            main.maxParticles = 6;
+            main.startLifetime = .24f;
+            main.startSpeed = .52f;
+            main.startSize = new ParticleSystem.MinMaxCurve(.12f, .19f);
+            main.startColor = (Color)new Color32(228, 239, 246, 185);
+            // Hạt cũ ở lại đường khi xe rẽ. Chỉ hạt mới đi theo hướng bô.
+            main.simulationSpace = ParticleSystemSimulationSpace.World;
+            main.cullingMode = ParticleSystemCullingMode.AlwaysSimulate;
+            var shape = particles.shape;
+            shape.shapeType = ParticleSystemShapeType.Cone;
+            shape.radius = .018f;
+            shape.angle = 12f;
+            var emission = particles.emission;
+            emission.rateOverTime = 18f;
+            var fade = particles.colorOverLifetime;
+            fade.enabled = true;
+            var gradient = new Gradient();
+            gradient.SetKeys(new[] { new GradientColorKey(Color.white, 0), new GradientColorKey(Color.white, 1) },
+                new[] { new GradientAlphaKey(1, 0), new GradientAlphaKey(.65f, .45f), new GradientAlphaKey(0, 1) });
+            fade.color = gradient;
+            var renderer = nozzle.GetComponent<ParticleSystemRenderer>();
+            renderer.sharedMaterial = smoke;
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
         }
 
         private static void EnsureFolder(string name)
