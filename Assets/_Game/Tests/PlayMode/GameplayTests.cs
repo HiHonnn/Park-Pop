@@ -21,7 +21,7 @@ namespace CarMatch.Tests.PlayMode
     public partial class GameplayTests
     {
         // Scene và controller nằm trong Assembly-CSharp. Chỉ quan sát các trường
-        // nội bộ và nạp fixture qua LoadLevels. Mọi thao tác chơi đi qua Input System.
+        // nội bộ, cô lập lưu và nạp fixture. Thao tác chơi đi qua Input System.
         const BindingFlags Private = BindingFlags.Instance | BindingFlags.NonPublic;
         const string Scene = "Assets/_Game/Scenes/Gameplay.unity";
         static readonly int[][] Wins =
@@ -125,6 +125,7 @@ namespace CarMatch.Tests.PlayMode
             yield return null;
             camera = Camera.main;
             controller = GameObject.Find("Board").GetComponent("GameController");
+            InstallStorage(new MemoryProgress());
             hud = Field<Component>(controller, "hud");
             panel = Field<GameObject>(hud, "resultPanel");
             results = panel.AddComponent<ResultCounter>();
@@ -161,10 +162,13 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Phase, Is.EqualTo("Start"));
             Assert.That(Seq, Is.Zero);
             InputSystem.QueueStateEvent(mouse, new MouseState { position = play.position });
-            yield return Until(() => Phase == "Playing", "release Play");
+            yield return Until(() => Phase == "Lobby", "release Play opens Lobby");
             yield return null;
             Assert.That(Session, Is.EqualTo(generation + 1));
             Assert.That(start.activeSelf, Is.False);
+            CheckLobby(0, 5);
+            Assert.That(storage.Reads, Is.EqualTo(1));
+            yield return Choose(1);
             Assert.That(Field<GameObject>(hud, "header").activeInHierarchy, Is.True);
             CheckFresh(1, 5);
         }
@@ -273,6 +277,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Seq, Is.Zero);
             Assert.That(Matches, Is.Zero);
             Assert.That(Index, Is.EqualTo(number - 1));
+            CheckSteps(0);
             Assert.That(Label("level"), Is.EqualTo($"Màn {number}/{total}"));
             CheckView(PuzzleRules.CreateInitialState(Level));
         }
@@ -287,6 +292,7 @@ namespace CarMatch.Tests.PlayMode
             var instance = Car(id);
             yield return Click(Center(id), paced: true);
             Assert.That(Seq, Is.EqualTo(seq + 1), $"car={id}");
+            CheckSteps(seq + 1);
             SameState(State, move.ResultingState);
             Assert.That(panel.activeSelf, Is.False);
             Assert.That(Pending, Is.EqualTo(1));
@@ -318,10 +324,14 @@ namespace CarMatch.Tests.PlayMode
         IEnumerator Replay(int[] ids, bool win, int peak, int total)
         {
             int count = results.Count;
+            int writes = storage.Writes;
             int high = 0;
             for (int i = 0; i < ids.Length; i++)
             {
                 yield return Move(ids[i]);
+                CheckSteps(i + 1);
+                Assert.That(State.RemainingCarIds.Count, Is.EqualTo(Level.Cars.Count - i - 1));
+                Assert.That(storage.Writes, Is.EqualTo(writes + (win && i == ids.Length - 1 ? 1 : 0)));
                 high = Math.Max(high, State.HolderCarIds.Count);
                 if (Level.Id == "level_03" && i == 6)
                 {
@@ -336,8 +346,25 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(State.RemainingCarIds.Count, Is.EqualTo(Level.Cars.Count - ids.Length));
             bool last = Index + 1 == total;
             Assert.That(Label("title"), Is.EqualTo(!win ? "Thua rồi!" : last ? "Hoàn thành!" : $"Qua màn {Index + 1}!"));
-            if (!win) Assert.That(Label("message"), Is.EqualTo("Bãi đỗ đã đầy."));
-            if (last && win) Assert.That(Label("message"), Is.EqualTo($"Bạn đã vượt qua cả {total} màn."));
+            if (!win)
+            {
+                Assert.That(Label("message"), Is.EqualTo("Bãi đỗ đã đầy."));
+                Assert.That(Field<GameObject>(hud, "starRow").activeInHierarchy, Is.False);
+                Assert.That(Field<Text>(hud, "record").gameObject.activeInHierarchy, Is.False);
+            }
+            Assert.That(Field<int>(controller, "stars"), Is.EqualTo(win ? 3 : 0));
+            Assert.That(Button("resultLobby").gameObject.activeInHierarchy, Is.True);
+            if (win)
+            {
+                Assert.That(Seq, Is.EqualTo(Level.Cars.Count));
+                CheckWinDetails($"Kỷ lục 3 sao · {Seq} bước");
+                CheckRecord(Level.Id, Seq);
+            }
+            if (last && win)
+            {
+                Assert.That(Index + 1, Is.EqualTo(total));
+                Assert.That(storage.Records().Length, Is.EqualTo(total));
+            }
             Assert.That(Button("next").gameObject.activeInHierarchy, Is.EqualTo(win && !last));
             yield return new WaitForSeconds(0.5f);
             Assert.That(results.Count, Is.EqualTo(count + 1));
@@ -365,9 +392,18 @@ namespace CarMatch.Tests.PlayMode
                 if (i < 4) yield return Press("next");
             }
             Assert.That(results.Count, Is.EqualTo(8));
+            Assert.That(storage.Writes, Is.EqualTo(5));
+            Assert.That(storage.Records().Sum(r => r.bestSteps), Is.EqualTo(69));
+            Assert.That(storage.Records().Sum(r => r.bestStars), Is.EqualTo(15));
             yield return Press("retry");
             CheckFresh(5, 5);
-            Debug.Log("Q1 P04 complete once, Next hidden, Retry on level 5");
+            yield return Click(ButtonCenter("back"));
+            yield return Press("leave");
+            CheckLobby(5, 5);
+            yield return ReloadProgress();
+            CheckLobby(5, 5);
+            yield return ContinueFromLobby(5);
+            Debug.Log("U2 G07/G19 complete once, Retry and persisted Continue on level 5");
         }
 
         [UnityTest]
@@ -396,6 +432,10 @@ namespace CarMatch.Tests.PlayMode
             CheckFresh(1, 5);
             foreach (int id in Wins[0].Take(5)) yield return Move(id);
             yield return Click(Center(5), paced: true);
+            Assert.That(Phase, Is.EqualTo("Resolving"));
+            Assert.That(Button("back").interactable, Is.False);
+            CheckRecord("level_01", 6);
+            Assert.That(storage.Writes, Is.EqualTo(1));
             yield return Until(() => Stage == "Matching", "last triple");
             Assert.That(State.Status, Is.EqualTo(GameStatus.Win));
             Assert.That(panel.activeSelf, Is.False);
@@ -403,6 +443,8 @@ namespace CarMatch.Tests.PlayMode
             yield return new WaitForSeconds(2f);
             CheckFresh(1, 5);
             Assert.That(results.Count, Is.Zero);
+            CheckRecord("level_01", 6);
+            Assert.That(storage.Writes, Is.EqualTo(1));
             yield return Move(0);
         }
 
@@ -416,6 +458,7 @@ namespace CarMatch.Tests.PlayMode
             var state = State;
             var visual = Field<Transform>(Car(7).GetComponent("CarView"), "visualRoot");
             var start = visual.localPosition;
+            Assert.That(Field<GameObject>(Cars[7], "readyLights").activeSelf, Is.False);
             var finger = new TouchState { touchId = 1, position = Center(7), phase = TouchPhase.Began };
             yield return WaitForInputWindow();
             InputSystem.QueueStateEvent(touch, finger);
@@ -429,7 +472,21 @@ namespace CarMatch.Tests.PlayMode
             yield return new WaitForSeconds(.3f);
             Assert.That(visual.localPosition, Is.EqualTo(start));
             CheckView(state);
+            yield return Click(Center(7), paced: true);
+            CheckSteps(2);
+            CheckView(state);
+            yield return Until(() => Field<int>(controller, "shakes") == 0, "blocked shake finished");
             yield return Move(5);
+            Assert.That(Pathfinder.GetLegalMoves(Level, State), Does.Contain(7));
+            var chassis = Field<Transform>(Cars[7], "chassis");
+            Assert.That(Field<GameObject>(Cars[7], "readyLights").activeInHierarchy, Is.True);
+            var atRest = Car(7).position;
+            var initial = chassis.localPosition;
+            yield return Until(() => chassis.localPosition != initial, "ready vibration");
+            Assert.That(Car(7).position, Is.EqualTo(atRest));
+            Assert.That(Car(7).GetComponent<BoxCollider>().enabled, Is.True);
+            Capture("G02-unlocked-7");
+            yield return null;
             yield return Move(7);
             Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 5 }));
             Debug.Log("Q1 P02 touch 7 blocked, shake restored, 5 unlocks 7");
@@ -576,8 +633,13 @@ namespace CarMatch.Tests.PlayMode
                 {""id"":7,""color"":""Green"",""x"":1,""y"":2},
                 {""id"":81,""color"":""Green"",""x"":2,""y"":2}]}");
             var six = LevelRepository.LoadFromJson(sources);
-            LoadFixture(six);
+            Assert.That(six.Success, Is.True);
             Assert.That(six.Levels.Count, Is.EqualTo(6));
+            yield return ReloadProgress(six);
+            CheckLobby(0, 6);
+            Assert.That(Hint(6), Is.EqualTo("Vượt màn 5"));
+            Assert.That(Hint(7), Is.EqualTo("Sắp ra mắt"));
+            yield return Choose(1);
             yield return null;
             for (int i = 0; i < 5; i++)
             {
@@ -587,11 +649,24 @@ namespace CarMatch.Tests.PlayMode
             }
             CheckFresh(6, 6);
             Assert.That(Level.Id, Is.EqualTo("qa_six"));
+            yield return Click(ButtonCenter("back"));
+            yield return Press("leave");
+            CheckLobby(5, 6);
+            Assert.That(Hint(6), Is.EqualTo("Chơi"));
+            yield return Choose(6);
+            CheckFresh(6, 6);
+            Assert.That(Level.Id, Is.EqualTo("qa_six"));
             yield return Move(42);
             yield return Press("restart");
             CheckFresh(6, 6);
             yield return Replay(new[] { 42, 7, 81 }, true, 2, 6);
+            yield return Press("resultLobby");
+            CheckLobby(6, 6);
+            Assert.That(storage.Writes, Is.EqualTo(6));
             Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(5));
+            yield return ReloadProgress();
+            CheckLobby(5, 5);
+            Assert.That(Hint(6), Is.EqualTo("Sắp ra mắt"));
         }
     }
 }
