@@ -10,7 +10,7 @@ namespace CarMatch.Application
 {
     public sealed class GameController : MonoBehaviour
     {
-        private enum Phase { Loading, Playing, Resolving, Win, Lose, LoadError }
+        private enum Phase { Start, Loading, Playing, Resolving, Win, Lose, LoadError }
 
         [SerializeField] private BoardView board;
         [SerializeField] private HolderView holder;
@@ -26,14 +26,19 @@ namespace CarMatch.Application
         private void OnEnable()
         {
             board.CarPressed += SelectCar;
-            hud.Bind(Restart, Next);
-            Restart();
+            hud.Bind(Play, Restart, Next);
+            phase = Phase.Start;
+            levels = null;
+            state = null;
+            levelIndex = 0;
+            holder.gameObject.SetActive(false);
+            hud.ShowStart();
         }
 
         private void OnDisable()
         {
             board.CarPressed -= SelectCar;
-            hud.Unbind(Restart, Next);
+            hud.Unbind(Play, Restart, Next);
             CancelPresentation();
         }
 
@@ -45,8 +50,27 @@ namespace CarMatch.Application
             StopAllCoroutines();
         }
 
+        private void Play()
+        {
+            if (phase != Phase.Start)
+                return;
+
+            CancelPresentation();
+            StartCoroutine(StartAfterClick());
+        }
+
+        private IEnumerator StartAfterClick()
+        {
+            // Button.onClick chạy khi nhả. Giữ màn phủ đến khi EventSystem xử lý hết frame đó.
+            yield return null;
+            LoadLevels(LevelRepository.LoadAll());
+        }
+
         private void Restart()
         {
+            if (phase == Phase.Start)
+                return;
+
             CancelPresentation();
             if (levels == null)
                 LoadLevels(LevelRepository.LoadAll());
@@ -59,7 +83,9 @@ namespace CarMatch.Application
             if (!result.Success)
             {
                 levels = null;
+                state = null;
                 phase = Phase.LoadError;
+                holder.gameObject.SetActive(false);
                 Debug.LogWarning(string.Join("\n", result.Errors));
                 hud.ShowLoadError(result.Errors[0]);
                 return;
@@ -75,6 +101,7 @@ namespace CarMatch.Application
         {
             state = PuzzleRules.CreateInitialState(Level);
             board.Build(Level, state);
+            holder.gameObject.SetActive(true);
             holder.ResetView(Level, state.HolderCarIds);
             hud.ShowLevel(levelIndex + 1, levels.Count);
             hud.ShowRemaining(state.RemainingCarIds.Count);

@@ -7,6 +7,8 @@ namespace CarMatch.UI
 {
     public sealed class GameHud : MonoBehaviour
     {
+        [SerializeField] private GameObject startPanel;
+        [SerializeField] private Button play;
         [SerializeField] private GameObject header;
         [SerializeField] private Text level;
         [SerializeField] private Text remaining;
@@ -62,22 +64,32 @@ namespace CarMatch.UI
             layoutScale = scale;
         }
 
-        internal void Bind(UnityAction onRestart, UnityAction onNext)
+        internal void Bind(UnityAction onPlay, UnityAction onRestart, UnityAction onNext)
         {
+            play.onClick.AddListener(onPlay);
             restart.onClick.AddListener(onRestart);
             retry.onClick.AddListener(onRestart);
             next.onClick.AddListener(onNext);
         }
 
-        internal void Unbind(UnityAction onRestart, UnityAction onNext)
+        internal void Unbind(UnityAction onPlay, UnityAction onRestart, UnityAction onNext)
         {
+            play.onClick.RemoveListener(onPlay);
             restart.onClick.RemoveListener(onRestart);
             retry.onClick.RemoveListener(onRestart);
             next.onClick.RemoveListener(onNext);
         }
 
+        internal void ShowStart()
+        {
+            header.SetActive(false);
+            resultPanel.SetActive(false);
+            startPanel.SetActive(true);
+        }
+
         internal void ShowLevel(int number, int count)
         {
+            startPanel.SetActive(false);
             resultPanel.SetActive(false);
             header.SetActive(true);
             level.text = $"Màn {number}/{count}";
@@ -112,6 +124,7 @@ namespace CarMatch.UI
 
         private void ShowResult(string heading, string detail, bool canAdvance, string action)
         {
+            startPanel.SetActive(false);
             title.text = heading;
             message.text = detail;
             header.SetActive(false);
