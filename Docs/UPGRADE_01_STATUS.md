@@ -12,9 +12,9 @@ Tích hợp cục bộ trên `upgrade/01-integration` từ `8d79e9c6edc7626a8f74
 | UPG-Q0 | 06 | 00 | INTEGRATED | 805ea93 | 24b6426 | Ma trận 173+6, A–G và K01–11. Kiểm tra tĩnh, chưa chạy test · merge 9719b07 |
 | UPG-P | 03 | M, L, C | INTEGRATED | a2f0d02 | 84e6392 | P/Probe2 238 kiểm tra trong 3.413 khung, nhánh 7 và 8 · merge 952f09a |
 | UPG-S | 05 | C, L | INTEGRATED | a2f0d02 | ee364fd | Preview và Solver, Mono 206/206. Xem Solver/Builds/Upgrade01/Checks · merge fa8a7ff |
-| UPG-F | 03 | P | RUNNING | 952f09a | — | Đang kiểm tra chuyển động, phiên, thứ tự lệnh |
-| UPG-Q1 | 06 | P, Q0 | RUNNING | 952f09a | — | Test tích hợp và Play Mode, chờ F và V để chạy đầy đủ |
-| UPG-V | 03 | F, A | TODO | — | — | Chưa chạy |
+| UPG-F | 03 | P | INTEGRATED | 952f09a | 6399196 | F/Probe3 và Probe4, 114 + 13 kiểm tra, 213 EditMode · merge caf1f82 |
+| UPG-Q1 | 06 | P, Q0 | INTEGRATED | 952f09a | fdd99dc | 10 ca Integration và 15 ca Play Mode mới, chờ Q2 · merge bcba608 |
+| UPG-V | 03 | F, A | RUNNING | caf1f82 | — | Ghép sprite và kiểm tra sân, camera, HUD |
 | UPG-Q2 | 06 | V, Q1, S | TODO | — | — | Chưa chạy |
 | UPG-W | 01 và 06 | Q2 | TODO | — | — | Chưa chạy |
 | UPG-END | 00 | W | TODO | — | — | Chưa chạy |
