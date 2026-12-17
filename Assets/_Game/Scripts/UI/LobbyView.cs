@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using CarMatch.Application;
-using CarMatch.Data;
 using CarMatch.Domain;
 using UnityEngine;
 using UnityEngine.UI;
@@ -104,6 +103,7 @@ namespace CarMatch.UI
 
     internal sealed class LobbyView
     {
+        private const int MinimumCardSlots = 10;
         private readonly HudElements ui;
         private readonly Action<int> choose;
         private readonly RectTransform page;
@@ -153,7 +153,7 @@ namespace CarMatch.UI
             Root.SetActive(false);
         }
 
-        internal void Show(IReadOnlyList<LevelDefinition> levels, LevelProgress progress, LevelRulesCatalog catalog)
+        internal void Show(IReadOnlyList<LevelDefinition> levels, LevelProgress progress)
         {
             scroll.StopMovement();
             foreach (Button old in cards)
@@ -169,7 +169,7 @@ namespace CarMatch.UI
             resume.GetComponentInChildren<Text>(true).text =
                 progress.Completed == levels.Count ? "Chơi lại" : "Tiếp tục";
 
-            for (int i = 0; i < Mathf.Max(10, levels.Count); i++)
+            for (int i = 0; i < Mathf.Max(MinimumCardSlots, levels.Count); i++)
             {
                 int index = i;
                 bool future = i >= levels.Count;
@@ -186,32 +186,24 @@ namespace CarMatch.UI
                     card.onClick.AddListener(() => choose(index));
 
                 Color ink = open ? HudElements.Ink : new Color32(72, 99, 103, 255);
-                ui.Label(card.transform, "Number", $"Màn {i + 1}", 32, 181, open ? 0 : -18, best > 0 ? 40 : 27, ink);
-                if (!open)
-                    HudElements.Icon(card.transform, HudIcon.Shape.Lock, 34, 86, 26, ink);
-
-                if (best > 0)
+                // Bỏ 5/96 chiều cao bóng ButtonFrame. Khóa nằm riêng ngoài vùng tiêu đề.
+                float height = card.image.rectTransform.rect.height;
+                float face = height * (91f / 96f);
+                float numberY = height * .5f - face * .30f;
+                float detailY = height * .5f - face * .68f;
+                ui.Label(card.transform, "Number", $"Màn {i + 1}", 32, 156, 0, numberY, ink);
+                if (open)
                 {
-                    long? time = progress.BestTimeCs(levels[i].Id);
-                    bool legacy = time.HasValue && progress.KeepsLegacyStars(levels[i].Id);
-                    if (legacy)
-                        ui.Label(card.transform, "Legacy", "Sao cũ", 21, 78, -76, -2);
-                    var row = ui.Panel(card.transform, "Best", HudElements.Ink, 144, 42, legacy ? 39 : 0, -2);
-                    row.raycastTarget = false;
+                    var row = HudElements.Rect(card.transform, "Best", 144, 42, 0, detailY);
                     for (int k = 0; k < 3; k++)
-                        HudElements.Icon(row.transform, HudIcon.Shape.Star, 33, 43 * (k - 1), 0,
-                            k < best ? HudElements.Gold : Color.gray);
-                    string detail = time.HasValue ? $"Kỷ lục {GameHud.FormatTime(time.Value)}" : "Chưa có kỷ lục thời gian";
-                    var mark = ui.Label(card.transform, "BestTime", detail, time.HasValue ? 22 : 19, 226, 0, -42);
-                    mark.resizeTextForBestFit = true;
-                    mark.resizeTextMinSize = 26;
-                    mark.resizeTextMaxSize = mark.fontSize;
+                        HudElements.Icon(row, HudIcon.Shape.Star, 40, 48 * (k - 1), 0, HudElements.Gold)
+                            .SetRating(k < best);
                 }
                 else
                 {
-                    string hint = future ? "Sắp ra mắt" : !open ? $"Vượt màn {i}" :
-                        catalog == null ? "Thử lại" : $"3 sao trong {GameHud.FormatTime(catalog.For(levels[i].Id).ThreeStarCs)}";
-                    ui.Label(card.transform, "Hint", hint, open ? 23 : 26, 236, 0, -26, ink);
+                    HudElements.Icon(card.transform, HudIcon.Shape.Lock, 32, 94, numberY, ink);
+                    string hint = future ? "Sắp ra mắt" : $"Vượt màn {i}";
+                    ui.Label(card.transform, "Hint", hint, 26, 236, 0, detailY, ink);
                 }
             }
             resetScroll = true;

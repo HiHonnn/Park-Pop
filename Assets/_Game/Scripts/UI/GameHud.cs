@@ -96,12 +96,13 @@ namespace CarMatch.UI
         // Giữ tên steps cho phép đo của QA. Nội dung là thời gian.
         private Text steps, parkingStatus, improvement;
         private HudIcon clockIcon;
-        private RectTransform background, shadow;
+        private RectTransform background, shadow, boardArea;
         private RectTransform resultCard, resultShadow;
         private GameObject starRow;
         private readonly HudIcon[] rating = new HudIcon[3];
         private Text record;
         private bool? wide;
+        private float headerScale;
         private GameObject focusCover;
 
         internal void ClearTraffic()
@@ -182,6 +183,7 @@ namespace CarMatch.UI
             Transform bar = header.transform;
             background = (RectTransform)bar.Find("Background");
             shadow = (RectTransform)bar.Find("Shadow");
+            boardArea = (RectTransform)transform.Find("BoardArea");
             foreach (Transform child in bar)
                 if (child.name == "Stripe" || child.name == "Divider")
                     child.gameObject.SetActive(false);
@@ -206,7 +208,7 @@ namespace CarMatch.UI
             var card = (RectTransform)title.transform.parent;
             resultCard = card;
             resultShadow = (RectTransform)resultPanel.transform.Find("Shadow");
-            starRow = ui.Panel(card, "Rating", HudElements.Ink, 230, 66, 0, 104).gameObject;
+            starRow = HudElements.Rect(card, "Rating", 230, 66, 0, 104).gameObject;
             for (int i = 0; i < rating.Length; i++)
                 rating[i] = HudElements.Icon(starRow.transform, HudIcon.Shape.Star, 53, (i - 1) * 66, 1, HudElements.Gold);
             record = ui.Label(card, "Record", "", 24, 480, 0, 0);
@@ -233,18 +235,22 @@ namespace CarMatch.UI
             float factor = singleRow ? Mathf.Min(scale, Mathf.Min(width / 920, 1.48f))
                 : Mathf.Min(scale, Mathf.Min(1.05f, width / 578));
             header.transform.localScale = Vector3.one * factor;
-            if (singleRow == wide)
+            if (singleRow == wide && Mathf.Approximately(factor, headerScale))
                 return;
 
             wide = singleRow;
-            // Giữ năm thành phần ở nguyên chỗ. Lời nhắc chỉ chiếm phần lề
-            // phía trên sân, không thay số xe hoặc che đồng hồ khi đang chơi.
-            notice.rectTransform.sizeDelta = new Vector2(singleRow ? 1712 : 1104, 78);
-            notice.rectTransform.anchoredPosition = Vector2.down * (singleRow ? 39 : 62);
+            headerScale = factor;
             background.sizeDelta = shadow.sizeDelta = ((RectTransform)header.transform).sizeDelta =
                 singleRow ? new Vector2(886, 80) : new Vector2(552, 116);
             background.anchoredPosition = Vector2.up * 13;
             shadow.anchoredPosition = Vector2.up * 9;
+            // BoardCameraFit dành ít nhất nửa lề trên cho khoảng từ tâm HUD
+            // tới sân. Cả hướng dẫn và cảnh báo dùng cùng một hàng trong khe này.
+            float belowShadow = -shadow.offsetMin.y;
+            float available = -boardArea.offsetMax.y * .5f / factor - belowShadow;
+            float halfLine = Mathf.Min(19f, available * .5f);
+            notice.rectTransform.sizeDelta = new Vector2(singleRow ? 1712 : 1104, halfLine * 4f);
+            notice.rectTransform.anchoredPosition = Vector2.down * (belowShadow + halfLine);
             ((RectTransform)back.transform).anchoredPosition = singleRow ? new Vector2(-358, 13) : new Vector2(-189, 33);
             ((RectTransform)restart.transform).anchoredPosition = singleRow ? new Vector2(354, 13) : new Vector2(185, 33);
             level.rectTransform.anchoredPosition = singleRow ? new Vector2(-198, 14) : new Vector2(0, 34);
@@ -352,7 +358,7 @@ namespace CarMatch.UI
             confirmPanel.SetActive(false);
             resultPanel.SetActive(false);
             startPanel.SetActive(false);
-            lobby.Show(levels, progress, catalog);
+            lobby.Show(levels, progress);
             FitLabels();
         }
 
@@ -377,7 +383,7 @@ namespace CarMatch.UI
             back.interactable = true;
             ShowTime(0);
             busyTime = 0f;
-            ShowNotice($"3 sao trong {FormatTime(rules.ThreeStarCs)}");
+            ShowNotice(null);
             startPanel.SetActive(false);
             resultPanel.SetActive(false);
             header.SetActive(true);
@@ -436,7 +442,7 @@ namespace CarMatch.UI
             improvement.text = stars > 0 && stars < 3 && gap > 0
                 ? $"Nhanh hơn {gap / 100},{gap % 100:00} giây để đạt {stars + 1} sao" : "";
             for (int i = 0; i < rating.Length; i++)
-                rating[i].color = i < stars ? HudElements.Gold : Color.gray;
+                rating[i].SetRating(i < stars);
             ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", detail, number < count,
                 "Chơi lại", won: true);
         }
