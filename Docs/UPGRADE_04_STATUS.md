@@ -9,10 +9,10 @@ Thư mục Input được dựng lại ở `E:/VNGGAME/CarMatch/Builds/Upgrade04
 | Task | Nhóm | Cần | Nội dung | Trạng thái | Gốc | Kết quả | Kiểm chứng |
 |---|---|---|---|---|---|---|---|
 | U4-00 | 00 | — | Mốc và trách nhiệm | VERIFIED | 8558047 | b1b74c0 | Đã đối chiếu Git, 8 ảnh, renderer và 4 nhóm. |
-| U4-Q0 | 06 | 00 | Mốc ảnh trước, hồ sơ thử | TODO | — | — | — |
-| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | TODO | — | — | — |
-| U4-H | 03 UI | 00 | Thẻ, HUD, popup và sao | TODO | — | — | — |
-| U4-C | 03 | 00 | Thử cắt xe và bóng hai mép | TODO | — | — | — |
+| U4-Q0 | 06 | 00 | Mốc ảnh trước, hồ sơ thử | IN_PROGRESS | 1c71353 | — | 06 chuẩn bị hồ sơ, ma trận và probe. Chờ lượt Unity sau C. |
+| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | IN_PROGRESS | 1c71353 | — | 07 kiểm neo và texture, chuẩn bị bộ sinh và probe. Chờ lượt Unity. |
+| U4-H | 03 UI | 00 | Thẻ, HUD, popup và sao | IN_PROGRESS | 1c71353 | — | 03 UI làm riêng Scripts/UI trong clone UI. |
+| U4-C | 03 | 00 | Thử cắt xe và bóng hai mép | IN_PROGRESS | 1c71353 | — | 03 nhận lượt Unity đầu. Đo ảnh cùng pha và đối chiếu bóng. |
 | U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | WAITING_DEPENDENCY | — | — | — |
 | U4-S | 03 | — | Âm thanh và nút loa | SKIPPED_BY_SCOPE | — | — | S01, S02, S03, S04 đều SKIPPED_BY_SCOPE. Không nhập hoặc thử âm. |
 | U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | WAITING_DEPENDENCY | — | — | — |
