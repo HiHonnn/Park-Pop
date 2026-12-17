@@ -8,6 +8,6 @@
     {"levelId": "level_03", "threeStarCs": 1600, "twoStarCs": 2600},
     {"levelId": "level_04", "threeStarCs": 2300, "twoStarCs": 3600},
     {"levelId": "level_05", "threeStarCs": 3200, "twoStarCs": 4800},
-    {"levelId": "level_06", "threeStarCs": 2800, "twoStarCs": 4200}
+    {"levelId": "level_06", "threeStarCs": 1800, "twoStarCs": 3000}
   ]
 }

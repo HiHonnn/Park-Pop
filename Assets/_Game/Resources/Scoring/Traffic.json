@@ -5,8 +5,8 @@
       "levelId": "level_06",
       "firstWarningMs": 5000,
       "warningMs": 2000,
-      "crossingMs": 1400,
-      "openAfterCrossingMs": 6000,
+      "crossingMs": 2000,
+      "openAfterCrossingMs": 8000,
       "vehicle": "Compact",
       "direction": "LeftToRight"
     }

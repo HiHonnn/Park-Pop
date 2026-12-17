@@ -16,7 +16,7 @@ namespace CarMatch.Tests.EditMode.Data
         [TestCase(3, "0 1 2 3 4 5 8 7 11 9 6 10", 6, 0, 4)]
         [TestCase(3, "0 1 2 3 4 5 7", 7, 5, 4)]
         [TestCase(4, "0 1 2 3 4 5 8 6 7 10 9 12 11 14 13 15 16 17", 6, 0, 2)]
-        [TestCase(4, "0 1 2 3 4 5 8 6 7 11", 7, 8, 2)]
+        [TestCase(4, "0 1 2 3 4 5 8 6 7 11 10 14 15", 7, 5, 2)]
         [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 11 14 13 16 12 22 23 21 18 15 17 19 20", 6, 0, 3)]
         [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 13 11", 7, 11, 3)]
         public void K01_K02_K04_AllSlotsPreserveLegalMovesAndReplay(

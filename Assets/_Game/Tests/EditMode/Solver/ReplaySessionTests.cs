@@ -255,7 +255,7 @@ namespace CarMatch.Tests.EditMode.Solver
             replay = new ReplaySession(restored, new DemoController(typeof(Game), game));
             replay.Restart();
             Assert.That(game.Rules.Traffic.FirstWarningMs, Is.EqualTo(5000));
-            Assert.That(game.Rules.ThreeStarCs, Is.EqualTo(2800));
+            Assert.That(game.Rules.ThreeStarCs, Is.EqualTo(1800));
         }
 
         [TestCase(0.5f)]
@@ -313,7 +313,7 @@ namespace CarMatch.Tests.EditMode.Solver
                 {
                     replay.Restart();
                     Assert.That(game.Rules.ThreeStarCs, Is.EqualTo(1100));
-                    Assert.That(game.Rules.Traffic.CrossingMs, Is.EqualTo(1400));
+                    Assert.That(game.Rules.Traffic.CrossingMs, Is.EqualTo(2000));
                     replay.Play();
                     replay.Tick();
                     replay.Pause();
@@ -323,7 +323,12 @@ namespace CarMatch.Tests.EditMode.Solver
                 else if (when == "waiting")
                     File.WriteAllText(stars, File.ReadAllText(stars).Replace("1100", "1101"));
                 else
-                    File.WriteAllText(traffic, File.ReadAllText(traffic).Replace("1400", "1401"));
+                {
+                    var original = File.ReadAllText(traffic);
+                    var changed = original.Replace("\"crossingMs\": 2000", "\"crossingMs\": 2001");
+                    Assert.That(changed, Is.Not.EqualTo(original));
+                    File.WriteAllText(traffic, changed);
+                }
                 if (when == "waiting")
                     replay.Tick(true);
                 else

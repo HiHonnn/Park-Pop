@@ -91,7 +91,7 @@ namespace CarMatch.Tests.EditMode.Solver
             Assert.That(LevelRepository.LoadAll().Levels.Count, Is.EqualTo(6));
         }
 
-        [TestCase("Stars", "2800", "2801")]
+        [TestCase("Stars", "1800", "1801")]
         [TestCase("Traffic", "5000", "5001")]
         [TestCase("Traffic", "level_06", "level_01")]
         [TestCase("Traffic", "Compact", "Unknown")]
@@ -112,7 +112,7 @@ namespace CarMatch.Tests.EditMode.Solver
                 catalog.Start(Budget, row);
                 catalog.Advance();
                 var solution = catalog.PrepareReplay(row);
-                Assert.That(solution.Rules.ThreeStarCs, Is.EqualTo(2800));
+                Assert.That(solution.Rules.ThreeStarCs, Is.EqualTo(1800));
                 Assert.That(solution.Rules.Traffic.FirstWarningMs, Is.EqualTo(5000));
                 Assert.That(solution.ConfigSha256.Length, Is.EqualTo(64));
                 var other = catalog.Rows.Single(r => r.Level.Id == "level_05");

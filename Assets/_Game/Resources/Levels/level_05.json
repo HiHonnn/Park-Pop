@@ -40,9 +40,9 @@
     {"id": 17, "color": "Blue", "x": 8, "y": 7},
     {"id": 18, "color": "Yellow", "x": 2, "y": 7},
     {"id": 19, "color": "Green", "x": 6, "y": 7},
-    {"id": 20, "color": "Green", "x": 6, "y": 6},
+    {"id": 20, "color": "Blue", "x": 6, "y": 6},
     {"id": 21, "color": "Red", "x": 2, "y": 6},
-    {"id": 22, "color": "Blue", "x": 2, "y": 5},
+    {"id": 22, "color": "Green", "x": 2, "y": 5},
     {"id": 23, "color": "Red", "x": 6, "y": 5}
   ]
 }

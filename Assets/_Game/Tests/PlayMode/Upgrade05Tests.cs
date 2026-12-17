@@ -124,8 +124,8 @@ namespace CarMatch.Tests.PlayMode
                 Advance(8000000);
                 Only();
                 for (int i = 0; i < SixthTimes.Length; i++)
-                    yield return AcceptAt(Wins[5][i], SixthTimes[i], fps);
-                ToUs(17800000, fps);
+                    yield return AcceptAt(Wins[5][i], LastWaitTime(i), fps);
+                ToUs(20400000, fps);
                 Assert.That(Waiting(17), Is.True);
                 Assert.That(CueCount("level_win"), Is.Zero);
                 Assert.That(CueCount("level_lose"), Is.Zero);
@@ -339,62 +339,65 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(solutions.Sum(s => Property<IReadOnlyList<int>>(s, "Ids").Count), Is.EqualTo(87));
             foreach (var item in solutions)
                 Debug.Log($"U5-SOLVE {Property<LevelDefinition>(item, "Level").Id} {string.Join(",", Property<IReadOnlyList<int>>(item, "Ids"))}");
-            var solution = solutions.Single(s => Property<LevelDefinition>(s, "Level").Id == "level_06");
-            var request = Tool("ReplayRequest").GetMethod("From", System.Reflection.BindingFlags.NonPublic |
-                System.Reflection.BindingFlags.Static).Invoke(null, new[] { solution });
-            var player = New("DemoController", controller.GetType(), controller);
-            var replay = New("ReplaySession", request, player);
-            string Mode() => Property<object>(replay, "Mode").ToString();
             var behaviour = (Behaviour)controller;
             behaviour.enabled = false;
             behaviour.enabled = true;
             int reads = storage.ReadKeys.Count;
             int writes = storage.Writes;
-            Call(replay, "Restart");
-            try
+            foreach (var solution in solutions)
             {
-                Assert.That(Mode(), Is.EqualTo("Paused"));
-                Call(replay, "Next");
-                for (int i = 0; i < 180 && Mode() == "SingleStep"; i++)
+                int order = Property<LevelDefinition>(solution, "Level").Order;
+                var request = Tool("ReplayRequest").GetMethod("From", System.Reflection.BindingFlags.NonPublic |
+                    System.Reflection.BindingFlags.Static).Invoke(null, new[] { solution });
+                var player = New("DemoController", controller.GetType(), controller);
+                var replay = New("ReplaySession", request, player);
+                string Mode() => Property<object>(replay, "Mode").ToString();
+                Call(replay, "Restart");
+                try
                 {
-                    Call(replay, "Tick", false);
-                    yield return null;
-                }
-                Assert.That(Mode(), Is.EqualTo("Paused"));
-                Assert.That(Seq, Is.EqualTo(1));
-                Capture("U5-replay-next");
-                yield return null;
-                Call(replay, "Play");
-                bool paused = false;
-                for (int i = 0; i < 2000 && Mode() == "Playing"; i++)
-                {
-                    Call(replay, "Tick", false);
-                    if (!paused && Signal == "Crossing")
+                    Assert.That(Mode(), Is.EqualTo("Paused"));
+                    Call(replay, "Next");
+                    for (int i = 0; i < 180 && Mode() == "SingleStep"; i++)
                     {
-                        Call(replay, "Pause");
-                        long time = ActiveUs;
-                        Vector3 stopped = Crossing.position;
-                        Capture("U5-replay-pause");
+                        Call(replay, "Tick", false);
                         yield return null;
-                        yield return null;
-                        Assert.That(ActiveUs, Is.EqualTo(time));
-                        Assert.That(Crossing.position, Is.EqualTo(stopped));
-                        Call(replay, "Play");
-                        paused = true;
                     }
+                    Assert.That(Mode(), Is.EqualTo("Paused"));
+                    Assert.That(Seq, Is.EqualTo(1));
+                    Capture($"U5-replay-{order}-next");
                     yield return null;
+                    Call(replay, "Play");
+                    bool paused = false;
+                    for (int i = 0; i < 2000 && Mode() == "Playing"; i++)
+                    {
+                        Call(replay, "Tick", false);
+                        if (!paused && Signal == "Crossing")
+                        {
+                            Call(replay, "Pause");
+                            long time = ActiveUs;
+                            Vector3 stopped = Crossing.position;
+                            Capture("U5-replay-pause");
+                            yield return null;
+                            yield return null;
+                            Assert.That(ActiveUs, Is.EqualTo(time));
+                            Assert.That(Crossing.position, Is.EqualTo(stopped));
+                            Call(replay, "Play");
+                            paused = true;
+                        }
+                        yield return null;
+                    }
+                    Assert.That(Property<string>(replay, "Error"), Is.Null);
+                    Assert.That(Mode(), Is.EqualTo("Win"));
+                    Assert.That(Seq, Is.EqualTo(Property<IReadOnlyList<int>>(solution, "Ids").Count));
+                    Assert.That(paused, Is.EqualTo(order == 6));
+                    Capture($"U5-replay-{order}-win");
+                    yield return null;
+                    Debug.Log($"U5 R02 Replay {order} Win, seq={Seq}, pause={paused}");
                 }
-                Assert.That(Property<string>(replay, "Error"), Is.Null);
-                Assert.That(Mode(), Is.EqualTo("Win"));
-                Assert.That(Seq, Is.EqualTo(18));
-                Assert.That(paused, Is.True);
-                Capture("U5-replay-win");
-                yield return null;
-                Debug.Log("U5 R02 Dashboard 6/6, 87 lệnh, Next, Pause khi Crossing và Win 18/18.");
-            }
-            finally
-            {
-                Call(replay, "Stop");
+                finally
+                {
+                    Call(replay, "Stop");
+                }
             }
             Assert.That(storage.ReadKeys.Count, Is.EqualTo(reads));
             Assert.That(storage.Writes, Is.EqualTo(writes));

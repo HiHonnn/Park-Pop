@@ -24,7 +24,7 @@ namespace CarMatch.Tests.EditMode.Integration
 
         // Mỗi số hex là tập ID hợp lệ ngay TRƯỚC lệnh, bit i cho xe i.
         // Mốc Domain 805ea93, chỉ dùng cho 5 màn thật có ID 0..23.
-        // Tổng số cạnh tới đích lúc nhận lấy từ bảng UPG-L trong LEVEL_RESULTS.
+        // Đếm cạnh tới ô được cấp lúc nhận. Màn 4A và 5A đổi đích do đổi màu.
         [TestCase(1, "0 1 2 3 4 5", 2, 36,
             "3F 3E 3C 38 30 20")]
         [TestCase(2, "0 3 5 7 1 8 2 4 6", 3, 55,
@@ -33,11 +33,11 @@ namespace CarMatch.Tests.EditMode.Integration
             "F 1E 3C 78 F0 1E0 3C0 2C0 A40 240 40 400")]
         [TestCase(3, "0 1 2 3 4 5 7", 7, 53,
             "F 1E 3C 78 F0 1E0 3C0")]
-        [TestCase(4, "0 1 2 3 4 5 8 6 7 10 9 12 11 14 13 15 16 17", 6, 182,
+        [TestCase(4, "0 1 2 3 4 5 8 6 7 10 9 12 11 14 13 15 16 17", 6, 180,
             "3 6 C 18 30 E0 3C0 12C0 1680 1E00 5A00 7800 16800 1E000 1A000 38000 30000 20000")]
-        [TestCase(4, "0 1 2 3 4 5 8 6 7 11", 7, 96,
-            "3 6 C 18 30 E0 3C0 12C0 1680 1E00")]
-        [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 11 14 13 16 12 22 23 21 18 15 17 19 20", 6, 226,
+        [TestCase(4, "0 1 2 3 4 5 8 6 7 11 10 14 15", 7, 135,
+            "3 6 C 18 30 E0 3C0 12C0 1680 1E00 9600 D200 9200")]
+        [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 11 14 13 16 12 22 23 21 18 15 17 19 20", 6, 224,
             "7 E 1C 38 70 E0 1C0 C00540 C00700 C00E00 C02A00 C03800 C07000 C23000 C31000 C21000 C28000 A28000 328000 168000 128000 120000 180000 100000")]
         [TestCase(5, "0 1 2 3 4 5 7 6 8 10 9 13 11", 7, 99,
             "7 E 1C 38 70 E0 1C0 C00540 C00700 C00E00 C02A00 C03800 C11800")]
@@ -203,12 +203,40 @@ namespace CarMatch.Tests.EditMode.Integration
             Assert.That(state.HolderCarIds, Is.Empty);
         }
 
-        [TestCase(28000000L, 2800, 3)]
-        [TestCase(28004000L, 2800, 3)]
-        [TestCase(28005000L, 2801, 2)]
-        [TestCase(28010000L, 2801, 2)]
-        [TestCase(42000000L, 4200, 2)]
-        [TestCase(42010000L, 4201, 1)]
+        [TestCase(4, "0 2 4 6 7 10", 1, 11)]
+        [TestCase(5, "1 2 4 5 7 22 23 20 19 17 14 21 18", 15, 8)]
+        public void SameColorChoicesCanLeaveDifferentSolutions(int order, string prefix, int safe, int trap)
+        {
+            var level = levels[order - 1];
+            var parent = PuzzleRules.CreateInitialState(level);
+            foreach (int id in prefix.Split(' ').Select(int.Parse))
+            {
+                var step = MoveResolver.TryApplyMove(level, parent, id);
+                Assert.That(step.Valid, Is.True);
+                parent = step.ResultingState;
+            }
+            Assert.That(level.GetCar(safe).Color, Is.EqualTo(level.GetCar(trap).Color));
+            foreach (int id in new[] { safe, trap })
+            {
+                var step = MoveResolver.TryApplyMove(level, parent, id);
+                Assert.That(step.Valid, Is.True);
+                Assert.That(step.Status, Is.EqualTo(GameStatus.Playing));
+                Assert.That(step.MatchedCarIds.Count, Is.EqualTo(order == 4 ? 3 : 0));
+                var result = PuzzleSolver.Solve(level, step.ResultingState, new SearchOptions(100000, 5000));
+                Assert.That(result.Status, Is.EqualTo(id == safe ? SolverStatus.Solvable : SolverStatus.Unsolvable));
+            }
+        }
+
+        [TestCase(17990000L, 1799, 3)]
+        [TestCase(18000000L, 1800, 3)]
+        [TestCase(18004000L, 1800, 3)]
+        [TestCase(18005000L, 1801, 2)]
+        [TestCase(18010000L, 1801, 2)]
+        [TestCase(29990000L, 2999, 2)]
+        [TestCase(30000000L, 3000, 2)]
+        [TestCase(30004000L, 3000, 2)]
+        [TestCase(30005000L, 3001, 1)]
+        [TestCase(30010000L, 3001, 1)]
         public void T02_T03_SameSixthWinDifferentActiveTimes(long us, int cs, int stars)
         {
             ReplayWin(levels[5], SixWin);
@@ -276,13 +304,13 @@ namespace CarMatch.Tests.EditMode.Integration
         {
             var ids = levels.Select(l => l.Id).ToArray();
             var catalog = LevelRulesCatalog.Load(ids);
-            Assert.That(ids.Select(id => catalog.For(id).ThreeStarCs), Is.EqualTo(new[] { 800, 1200, 1600, 2300, 3200, 2800 }));
-            Assert.That(ids.Select(id => catalog.For(id).TwoStarCs), Is.EqualTo(new[] { 1400, 2000, 2600, 3600, 4800, 4200 }));
+            Assert.That(ids.Select(id => catalog.For(id).ThreeStarCs), Is.EqualTo(new[] { 800, 1200, 1600, 2300, 3200, 1800 }));
+            Assert.That(ids.Select(id => catalog.For(id).TwoStarCs), Is.EqualTo(new[] { 1400, 2000, 2600, 3600, 4800, 3000 }));
             Assert.That(ids.All(id => !catalog.For(id).UsesDefault), Is.True);
             Assert.That(ids.Where(id => catalog.For(id).Traffic != null), Is.EqualTo(new[] { "level_06" }));
             var cfg = catalog.For("level_06").Traffic;
             Assert.That(new[] { cfg.FirstWarningMs, cfg.WarningMs, cfg.CrossingMs, cfg.OpenAfterCrossingMs },
-                Is.EqualTo(new[] { 5000, 2000, 1400, 6000 }));
+                Is.EqualTo(new[] { 5000, 2000, 2000, 8000 }));
             Assert.That(cfg.Vehicle, Is.EqualTo("Compact"));
             Assert.That(cfg.Direction, Is.EqualTo("LeftToRight"));
             string stars = Asset("Scoring/Stars"), road = Asset("Scoring/Traffic");

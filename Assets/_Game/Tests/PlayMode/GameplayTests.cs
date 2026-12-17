@@ -36,7 +36,7 @@ namespace CarMatch.Tests.PlayMode
         static readonly int[][] Losses =
         {
             new[] { 0, 1, 2, 3, 4, 5, 7 },
-            new[] { 0, 1, 2, 3, 4, 5, 8, 6, 7, 11 },
+            new[] { 0, 1, 2, 3, 4, 5, 8, 6, 7, 11, 10, 14, 15 },
             new[] { 0, 1, 2, 3, 4, 5, 7, 6, 8, 10, 9, 13, 11 },
             new[] { 0, 1, 2, 3, 4, 5, 6 }
         };
@@ -361,6 +361,13 @@ namespace CarMatch.Tests.PlayMode
             for (int i = 0; i < ids.Length; i++)
             {
                 yield return Move(ids[i]);
+                if (!win && Level.Id == "level_04" && i == 9)
+                {
+                    // Lệnh 11 từng làm đầy bãi. Nay ghép 1, 2, 11 và chơi tiếp.
+                    Assert.That(State.Status, Is.EqualTo(GameStatus.Playing));
+                    Assert.That(State.HolderCarIds, Is.EqualTo(new[] { 3, 6, 4, 7 }));
+                    Debug.Log($"Q1 4A old loss activeUs={ActiveUs} matches={Matches}");
+                }
                 CheckSteps(i + 1);
                 Assert.That(State.RemainingCarIds.Count, Is.EqualTo(Level.Cars.Count - i - 1));
                 Assert.That(storage.Writes, Is.EqualTo(writes + (win && i == ids.Length - 1 ? 1 : 0)));
@@ -416,7 +423,8 @@ namespace CarMatch.Tests.PlayMode
             Capture($"{Level.Id}-{State.Status}");
             yield return null;
             Debug.Log($"Q1 {Level.Id}/{total} [{string.Join(" ", ids)}] {State.Status}/{State.LoseReason} " +
-                      $"peak={high} board={State.RemainingCarIds.Count} holder={State.HolderCarIds.Count} panel={results.Count}");
+                      $"peak={high} board={State.RemainingCarIds.Count} holder={State.HolderCarIds.Count} panel={results.Count} " +
+                      $"activeUs={ActiveUs} cs={ScoreCs} stars={Field<int>(controller, "stars")} matches={Matches}");
         }
 
         [UnityTest]
@@ -449,7 +457,7 @@ namespace CarMatch.Tests.PlayMode
             yield return ReloadProgress();
             CheckLobby(6, 6);
             yield return ContinueFromLobby(6);
-            Debug.Log("T21 87 win + 37 loss commands, Retry and persisted Continue on level 6");
+            Debug.Log("T21 87 win + 40 loss commands, Retry and persisted Continue on level 6");
         }
 
         [UnityTest]
