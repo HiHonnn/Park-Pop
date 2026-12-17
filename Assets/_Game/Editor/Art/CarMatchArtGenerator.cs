@@ -44,6 +44,8 @@ namespace CarMatch.Editor.Art
             Paint("CarBody_Yellow", new Color32(255, 211, 78, 255));
             Paint("CarBody_Purple", new Color32(172, 112, 229, 255));
             var glass = Paint("Glass", new Color32(220, 232, 243, 255));
+            // Kính khi tắt cần tối hơn lõi trắng ngay cả khi mỗi đèn chỉ còn vài pixel.
+            var headlightLens = Paint("HeadlightLens", new Color32(105, 135, 164, 255));
             var windows = Paint("TintedGlass", new Color32(26, 66, 91, 255));
             var rear = Paint("TailLamp", new Color32(183, 37, 55, 255));
             var tire = Paint("Tire", new Color32(52, 59, 81, 255));
@@ -136,7 +138,7 @@ namespace CarMatch.Editor.Art
                 foreach (int side in new[] { -1, 1 })
                 {
                     string suffix = side < 0 ? "Left" : "Right";
-                    Part(chassis, "Headlight" + suffix, lamp, glass, HeadlightPosition(side), Vector3.one);
+                    Part(chassis, "Headlight" + suffix, lamp, headlightLens, HeadlightPosition(side), Vector3.one);
                     Part(chassis, "TailLight" + suffix, lamp, rear,
                         new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
                 }
@@ -226,7 +228,7 @@ namespace CarMatch.Editor.Art
                         Mathf.InverseLerp(.19f, .48f, r)),
                     _ => Color.white
                 };
-                float inner = effect == Effect.Headlights ? .48f : .6f;
+                float inner = effect == Effect.Headlights ? .62f : .6f;
                 color.a = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(inner, 1, r));
                 mask.SetPixel(x, y, color);
             }
