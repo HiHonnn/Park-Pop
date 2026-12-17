@@ -318,6 +318,57 @@ namespace CarMatch.Tests.PlayMode
             yield return ContinueFromLobby(6);
         }
 
+        [UnityTest]
+        public IEnumerator Lobby_InspectorChangesCardAndTrafficSignWithoutChangingCountdown()
+        {
+            // Chỉ sửa bản sao trong Play Mode, không ghi scene.
+            using var settings = new UnityEditor.SerializedObject(hud);
+            Assert.That(settings.FindProperty("theme.cardGap").intValue, Is.EqualTo(18));
+            Assert.That(settings.FindProperty("trafficSign.diameter").floatValue, Is.EqualTo(.82f));
+            Assert.That(settings.FindProperty("trafficSign.pulses").intValue, Is.EqualTo(2));
+            Assert.That(settings.FindProperty("trafficSign.amplitude").floatValue, Is.Zero);
+            Color cream = settings.FindProperty("theme.openCard").colorValue;
+            try
+            {
+                settings.FindProperty("theme.openCard").colorValue = Color.cyan;
+                settings.FindProperty("trafficSign.amplitude").floatValue = .2f;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                storage.Values[V1] = LegacyWins(5);
+                yield return ReloadProgress();
+                for (int i = 0; i < 6; i++)
+                    Assert.That(Cards[i].image.color, Is.EqualTo(Color.cyan));
+
+                yield return Choose(6);
+                var sign = Field<Image>(hud, "sign");
+                var ring = Field<Image>(hud, "ring");
+                var show = hud.GetType().GetMethod("ShowTraffic", Private);
+                var phase = Enum.Parse(show.GetParameters()[0].ParameterType, "Warning");
+                void Draw(float progress)
+                {
+                    show.Invoke(hud, new object[] { phase, progress, 1L, false });
+                    Canvas.ForceUpdateCanvases();
+                    Assert.That(ring.fillAmount, Is.EqualTo(1f - progress));
+                }
+                Draw(0f);
+                float scale = sign.rectTransform.localScale.x;
+                Draw(.25f);
+                Assert.That(sign.color.a, Is.EqualTo(.8f).Within(.0001f));
+                Assert.That(sign.rectTransform.localScale.x, Is.EqualTo(scale * .9f).Within(.0001f));
+                Draw(.5f);
+                Assert.That(sign.color.a, Is.EqualTo(1f).Within(.0001f));
+                CheckSteps(0);
+            }
+            finally
+            {
+                settings.Update();
+                settings.FindProperty("theme.openCard").colorValue = cream;
+                settings.FindProperty("trafficSign.amplitude").floatValue = 0;
+                settings.ApplyModifiedPropertiesWithoutUndo();
+            }
+            yield return ReloadProgress();
+            CheckLobby(5, 6, 15);
+        }
+
         Vector2 UiCenter(Button button)
         {
             var rect = (RectTransform)button.transform;

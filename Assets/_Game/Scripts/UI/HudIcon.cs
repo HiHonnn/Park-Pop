@@ -9,12 +9,13 @@ namespace CarMatch.UI
     {
         internal enum Shape { Star, Lock, Back, Clock, Speaker, Muted }
         internal Shape Symbol;
+        internal HudTheme Theme;
         private Color32 starOutline;
 
         internal void SetRating(bool earned)
         {
-            color = earned ? HudElements.Gold : HudElements.Cream;
-            starOutline = earned ? new Color32(146, 86, 12, 255) : new Color32(70, 88, 108, 255);
+            color = earned ? Theme.gold : Theme.emptyStar;
+            starOutline = earned ? Theme.earnedOutline : Theme.emptyOutline;
             SetVerticesDirty();
         }
 
@@ -63,8 +64,8 @@ namespace CarMatch.UI
                         Triangle(-end - edge, -end + edge, end + edge, tint);
                         Triangle(end + edge, end - edge, -end - edge, tint);
                     }
-                    Slash(.17f, HudElements.Cream);
-                    Slash(.09f, new Color32(194, 43, 53, 255));
+                    Slash(.17f, Theme.soundFace);
+                    Slash(.09f, Theme.muteSlash);
                 }
                 else
                 {

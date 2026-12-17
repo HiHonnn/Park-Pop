@@ -10,6 +10,13 @@ namespace CarMatch.UI
 {
     public sealed class GameHud : MonoBehaviour
     {
+        [Header("Giao diện")]
+        [Tooltip("Kiểu của phần giao diện sinh khi chạy. Chỉnh trước khi vào Play.")]
+        [SerializeField] private HudTheme theme = new HudTheme();
+        [Tooltip("Hiển thị biển báo. Lịch và thời lượng cảnh báo vẫn theo Traffic.json.")]
+        [SerializeField] private TrafficSignStyle trafficSign = new TrafficSignStyle();
+
+        [Header("Thành phần trong scene")]
         [SerializeField] private GameObject startPanel;
         [SerializeField] private Button play;
         [SerializeField] private GameObject header;
@@ -23,10 +30,14 @@ namespace CarMatch.UI
         [SerializeField] private Text retryLabel;
         [SerializeField] private Button next;
 
+        [Header("Hình ảnh")]
+        [Tooltip("Khung nút cắt chín phần, cao 96 px gồm 5 px bóng. Đổi sai kích thước sẽ lệch hiệu ứng nhấn.")]
         [SerializeField] private Sprite buttonFrame;
+        [Tooltip("Hình cảnh báo, biển dừng và vòng đếm ngược. Dùng sprite vuông, giữ phần trong suốt.")]
         [SerializeField] private Sprite warningSign, stopSign, warningRing;
         private Camera roadCamera;
         private Image sign, ring;
+        private float signPulse;
         private Text notice;
         private string trafficHint;
         private readonly HashSet<string> introduced = new HashSet<string>();
@@ -48,11 +59,13 @@ namespace CarMatch.UI
                 sign.transform.SetSiblingIndex(header.transform.GetSiblingIndex());
                 ring = HudElements.Rect(sign.transform, "Ring", 64, 64).gameObject.AddComponent<Image>();
                 ring.sprite = warningRing;
-                ring.color = HudElements.Ink;
+                ring.color = theme.ink;
                 ring.raycastTarget = false;
                 ring.type = Image.Type.Filled;
                 ring.fillMethod = Image.FillMethod.Radial360;
             }
+            signPulse = 0;
+            sign.color = Color.white;
             sign.sprite = warningSign;
             ring.fillAmount = 0;
             sign.gameObject.SetActive(true);
@@ -70,6 +83,11 @@ namespace CarMatch.UI
             {
                 sign.sprite = ready || warning ? warningSign : stopSign;
                 ring.fillAmount = warning ? 1f - progress : 0;
+                // Dùng cùng tiến độ với vòng đếm. Nhịp dừng theo màn chơi, không có đồng hồ riêng.
+                signPulse = warning && trafficSign.amplitude > 0
+                    ? trafficSign.amplitude * .5f * (1f - Mathf.Cos(2f * Mathf.PI * trafficSign.pulses * progress))
+                    : 0f;
+                sign.color = new Color(1, 1, 1, 1f - signPulse);
             }
             if (!ready)
                 ShowNotice(teachTraffic && warning && round == 1 ? "Sắp có xe chạy ngang" : null);
@@ -119,8 +137,8 @@ namespace CarMatch.UI
         {
             if (!focusCover && visible)
             {
-                var ui = new HudElements(level.font, backing, buttonFrame);
-                var cover = ui.Panel(transform, "FocusCover", HudElements.Ink, 0, 0);
+                var ui = new HudElements(level.font, backing, buttonFrame, theme);
+                var cover = ui.Panel(transform, "FocusCover", theme.ink, 0, 0);
                 // Không giữ lần nhấn thật đầu khi quay lại iframe.
                 cover.raycastTarget = false;
                 focusCover = cover.gameObject;
@@ -139,12 +157,12 @@ namespace CarMatch.UI
         {
             if (!demoBar)
             {
-                var ui = new HudElements(level.font, backing, buttonFrame);
-                demoBar = ui.Panel(transform, "DemoHUD", HudElements.Ink, 552, 82).rectTransform;
+                var ui = new HudElements(level.font, backing, buttonFrame, theme);
+                demoBar = ui.Panel(transform, "DemoHUD", theme.ink, 552, 82).rectTransform;
                 demoBar.anchorMin = demoBar.anchorMax = new Vector2(.5f, 1f);
-                demoLevel = ui.Label(demoBar, "Level", "", 26, 142, -190, 0, HudElements.Mint);
+                demoLevel = ui.Label(demoBar, "Level", "", 26, 142, -190, 0, theme.mint);
                 demoSteps = ui.Label(demoBar, "Steps", "", 29, 210, -12, 0, Color.white);
-                var target = ui.Panel(demoBar, "Highlight", HudElements.Gold, 162, 56, 180, 0);
+                var target = ui.Panel(demoBar, "Highlight", theme.gold, 162, 56, 180, 0);
                 demoTarget = ui.Label(target.transform, "Target", "", 26, 154, 0, 0);
                 demoTarget.resizeTextForBestFit = true;
                 demoTarget.resizeTextMinSize = 24;
@@ -177,7 +195,7 @@ namespace CarMatch.UI
             canvas = GetComponent<Canvas>();
             labels = GetComponentsInChildren<Text>(true);
             backing = retry.image.sprite;
-            var ui = new HudElements(level.font, backing, buttonFrame);
+            var ui = new HudElements(level.font, backing, buttonFrame, theme);
             ui.Style(restart);
             ui.Style(retry);
             ui.Style(next);
@@ -193,8 +211,8 @@ namespace CarMatch.UI
                 if (child.name == "Stripe" || child.name == "Divider")
                     child.gameObject.SetActive(false);
 
-            back = ui.ActionButton(bar, "BackToLobby", null, HudElements.Mint, 146, 62, 0, 0);
-            HudElements.Icon(back.transform, HudIcon.Shape.Back, 26, -38, 2, HudElements.Ink);
+            back = ui.ActionButton(bar, "BackToLobby", null, theme.mint, 146, 62, 0, 0);
+            ui.Icon(back.transform, HudIcon.Shape.Back, 26, -38, 2, theme.ink);
             ui.Label(back.transform, "Label", "Sảnh", 27, 88, 17, 2);
             notice = ui.Label(bar, "Notice", "", 24, 832, 0, 0);
             notice.resizeTextForBestFit = true;
@@ -202,7 +220,7 @@ namespace CarMatch.UI
             notice.resizeTextMaxSize = 48;
             parkingStatus = ui.Label(bar, "ParkingStatus", "", 26, 166, 0, 0, remaining.color);
             parkingStatus.gameObject.SetActive(false);
-            clockIcon = HudElements.Icon(bar, HudIcon.Shape.Clock, 29, 0, 0, HudElements.Ink);
+            clockIcon = ui.Icon(bar, HudIcon.Shape.Clock, 29, 0, 0, theme.ink);
             steps = ui.Label(bar, "Time", "", 28, 136, 0, 0);
             steps.resizeTextForBestFit = true;
             steps.resizeTextMinSize = 26;
@@ -215,20 +233,20 @@ namespace CarMatch.UI
             resultShadow = (RectTransform)resultPanel.transform.Find("Shadow");
             starRow = HudElements.Rect(card, "Rating", 230, 66, 0, 104).gameObject;
             for (int i = 0; i < rating.Length; i++)
-                rating[i] = HudElements.Icon(starRow.transform, HudIcon.Shape.Star, 53, (i - 1) * 66, 1, HudElements.Gold);
+                rating[i] = ui.Icon(starRow.transform, HudIcon.Shape.Star, theme.resultStarSize, (i - 1) * 66, 1, theme.gold);
             saveWarning = ui.Label(card, "SaveWarning", "", 24, 434, 0, -7);
             message.supportRichText = false;
-            resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 198, ActionHeight, 0, 0);
+            resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", theme.mint, 198, ActionHeight, 0, 0);
 
-            confirmPanel = ui.Panel(transform, "ConfirmExit", new Color(0.1f, .14f, .24f, .96f), 0, 0).gameObject;
+            confirmPanel = ui.Panel(transform, "ConfirmExit", theme.exitOverlay, 0, 0).gameObject;
             CopyPanel(resultShadow, "Shadow");
             var dialog = CopyPanel(resultCard, "Dialog");
             var question = ui.Label(dialog, "Question", "Về sảnh và bỏ lượt này?", 36, 446, 0, 45);
             question.resizeTextForBestFit = true;
             question.resizeTextMinSize = 54;
             question.resizeTextMaxSize = 72;
-            resume = ui.ActionButton(dialog, "Resume", "Tiếp tục", HudElements.Gold, 198, ActionHeight, 0, 0);
-            leave = ui.ActionButton(dialog, "Leave", "Về sảnh", HudElements.Mint, 198, ActionHeight, 0, 0);
+            resume = ui.ActionButton(dialog, "Resume", "Tiếp tục", theme.gold, 198, ActionHeight, 0, 0);
+            leave = ui.ActionButton(dialog, "Leave", "Về sảnh", theme.mint, 198, ActionHeight, 0, 0);
             PlacePair(resume, leave, -38f);
             confirmPanel.SetActive(false);
         }
@@ -251,8 +269,8 @@ namespace CarMatch.UI
 
         private void PlacePair(Button left, Button right, float y)
         {
-            float padding = compactDialog ? 30f : 42f;
-            float gap = compactDialog ? 18f : 26f;
+            float padding = theme.pairPadding - (compactDialog ? 12f : 0f);
+            float gap = theme.pairGap - (compactDialog ? 8f : 0f);
             float width = (DialogWidth - 2f * padding - gap) / 2f;
             float offset = (width + gap) / 2f;
             PlaceButton(left, width, -offset, y);
@@ -314,9 +332,9 @@ namespace CarMatch.UI
             {
                 Vector3 point = roadCamera.WorldToViewportPoint(new Vector3(-.5f, 0, 1));
                 float unit = size.y / (2 * roadCamera.orthographicSize);
-                float diameter = .82f * unit;
+                float diameter = trafficSign.diameter * unit;
                 float left = Mathf.Max(diameter * .55f, point.x * size.x - diameter * .55f);
-                sign.rectTransform.localScale = Vector3.one * (diameter / 60);
+                sign.rectTransform.localScale = Vector3.one * (diameter / 60 * (1f - .5f * signPulse));
                 sign.rectTransform.anchoredPosition = new Vector2(left - size.x * .5f, (point.y - .5f) * size.y);
             }
             float available = size.x / 600f;
@@ -441,7 +459,7 @@ namespace CarMatch.UI
 
         internal void ShowBusy()
         {
-            busyTime = .9f;
+            busyTime = theme.busySeconds;
             ShowNotice(trafficHint);
         }
 
@@ -513,13 +531,13 @@ namespace CarMatch.UI
             ((RectTransform)starRow.transform).anchoredPosition = Vector2.up * (75f + extra);
             title.rectTransform.anchoredPosition = Vector2.up * (won ? 142f + extra : height / 2f - 48f);
             message.rectTransform.anchoredPosition = Vector2.up * (won ? 18f + extra : 15f);
-            message.resizeTextMaxSize = message.fontSize = (won ? 32 : 24) * (layoutScale > 1f ? 2 : 1);
+            message.resizeTextMaxSize = message.fontSize = (won ? theme.timeSize : theme.detailSize) * (layoutScale > 1f ? 2 : 1);
             startPanel.SetActive(false);
             title.text = heading;
             message.text = detail;
             header.SetActive(false);
             retryLabel.text = action;
-            retry.image.color = canAdvance ? HudElements.Mint : HudElements.Gold;
+            retry.image.color = canAdvance ? theme.mint : theme.gold;
             next.gameObject.SetActive(canAdvance);
             if (won)
             {
