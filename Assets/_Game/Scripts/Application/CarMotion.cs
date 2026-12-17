@@ -36,6 +36,7 @@ namespace CarMatch.Application
         private int landingSlot;
         private long boundaryUs;
         private readonly bool gated;
+        private readonly int rate;
         internal bool AtLine => gated && Current.Y == 2 && Next.Y == 1 &&
             !PassedLine && edgeUs - remainingUs == boundaryUs;
         internal bool PassedLine { get; private set; }
@@ -55,9 +56,10 @@ namespace CarMatch.Application
             HoldLine(null);
         }
 
-        internal CarMotion(MovePlan plan, CarView car, bool gated)
+        internal CarMotion(MovePlan plan, CarView car, bool gated, int cellsPerSecond)
         {
             this.gated = gated;
+            rate = cellsPerSecond;
             Plan = plan;
             this.car = car;
             Current = Next = plan.Path[0];
@@ -115,8 +117,8 @@ namespace CarMatch.Application
         private bool turnStarted;
         internal int LandingSlot => landingSlot;
 
-        private static long EdgeDuration(int i) =>
-            ((i + 1L) * 1000000 + 3) / 7 - (i * 1000000L + 3) / 7;
+        private long EdgeDuration(int i) =>
+            ((i + 1L) * 1000000 + rate / 2) / rate - (i * 1000000L + rate / 2) / rate;
 
         // Hermite theo thời gian tuyệt đối. Đạo hàm ở hai đầu là tốc độ
         // vào/ra (ô mỗi microgiây nhân với thời gian cạnh), không phụ thuộc fps.
@@ -135,7 +137,7 @@ namespace CarMatch.Application
                 double rest = (elapsed - boundaryUs) / (double)(edgeUs - boundaryUs);
                 return Nose + (1 - Nose) * Curve(rest, launchFromLine ? 0 : 1, 1);
             }
-            double speed = edgeUs * .000007;
+            double speed = edgeUs * (rate / 1000000d);
             // Đoạn cuối 0,09 ô hãm đều trong 40 ms, nối cùng vận tốc tại tâm ô.
             double end = brakingToLine ? 2 * Nose * edgeUs / StopApproachUs : stop ? 0 : 1;
             return Curve(elapsed / (double)edgeUs, launch ? 0 : speed, end);

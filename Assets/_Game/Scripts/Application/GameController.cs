@@ -15,11 +15,22 @@ namespace CarMatch.Application
         private enum Stage { Idle, Blocked, Shifting, Driving, Waiting, Parked, Matching, Compacting }
         private const int MaxPending = 7;
 
-        [SerializeField] private BoardView board;
-        [SerializeField] private GameHud hud;
+        [Header("Liên kết")]
+        [SerializeField, Tooltip("Sân quản lý xe, làn và bãi. Giữ BoardView của scene.")]
+        private BoardView board;
+        [SerializeField, Tooltip("Giao diện của GameplayCanvas. Giữ GameHud của scene.")]
+        private GameHud hud;
         [SerializeField, InspectorName("Audio"), Tooltip("Nhạc, mức trộn và tệp âm dùng chung trên Board.")]
         private SfxPlayer sfx = new SfxPlayer();
-        [SerializeField, Min(0f)] private float pressInterval = .12f;
+        [Header("Chuyển động và chọn xe · áp dụng khi bắt đầu lại")]
+        [SerializeField, Range(4, 10), Tooltip("Tốc độ theo ô/giây, gồm rẽ và vào bãi. Tăng để xe tới nhanh hơn, có thể đổi thời gian và sao.")]
+        private int moveSpeed = 7;
+        [SerializeField, Range(50, 300), Tooltip("Khoảng dừng trước khi ghép ba, mili giây. Tăng để thấy xe vừa vào bãi lâu hơn, xe sau chờ lâu hơn.")]
+        private int matchDelayMs = 100;
+        [SerializeField, Range(200, 800), Tooltip("Tổng thời gian nháy và thu nhỏ khi ghép ba, mili giây. Tăng làm hiệu ứng chậm và có thể kéo dài hàng chờ.")]
+        private int matchDurationMs = 380;
+        [SerializeField, Range(.08f, .3f), Tooltip("Khoảng cách giữa hai lần chọn xe hợp lệ, giây. 0,12 là 120 ms. Giảm để chọn nhanh hơn, dễ dồn hàng.")]
+        private float pressInterval = .12f;
 
         private readonly List<CarMotion> pending = new List<CarMotion>(MaxPending);
         private readonly HashSet<int> moving = new HashSet<int>();
@@ -597,7 +608,7 @@ namespace CarMatch.Application
             }
 
             clock.Accept(move.Status);
-            nextPressUs = ActiveUs + (long)System.Math.Round(pressInterval * 1000000d);
+            nextPressUs = ActiveUs + pressUs;
             var plan = new MovePlan(generation, ++seq, move, path.Path);
             state = move.ResultingState;
             if (state.Status != GameStatus.Playing)
@@ -613,7 +624,7 @@ namespace CarMatch.Application
             CarView car = board.GetCar(id);
             car.DisableSelection();
             board.RefreshReady(Level, state);
-            pending.Add(new CarMotion(plan, car, traffic.Enabled));
+            pending.Add(new CarMotion(plan, car, traffic.Enabled, cellsPerSecond));
             if (PendingCount == 1)
             {
                 activePlan = plan;
@@ -716,7 +727,7 @@ namespace CarMatch.Application
             stageUs += deltaUs;
             if (stage == Stage.Parked)
             {
-                if (stageUs < ParkUs)
+                if (stageUs < parkUs)
                     return;
                 stage = Stage.Matching;
                 MatchCount++;
@@ -725,10 +736,10 @@ namespace CarMatch.Application
                 stageUs = 0;
             }
             MoveResult move = activePlan.Move;
-            if (stageUs < MatchUs)
+            if (stageUs < matchUs)
             {
                 foreach (int id in move.MatchedCarIds)
-                    board.GetCar(id).Pulse(stageUs / (float)MatchUs);
+                    board.GetCar(id).Pulse(stageUs / (float)matchUs);
                 return;
             }
             board.Bay.RemoveMatch(board, move.MatchedCarIds);

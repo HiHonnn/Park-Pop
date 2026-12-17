@@ -31,8 +31,8 @@ namespace CarMatch.Application
         private long stageUs;
         private Phase beforeModal;
         private bool hidden;
-        private const long ParkUs = 100000;
-        private const long MatchUs = 380000;
+        private int cellsPerSecond;
+        private long parkUs, matchUs, pressUs;
 
         internal long ActiveUs => clock.ActiveUs;
         internal string RunStage => clock.Phase.ToString();
@@ -70,6 +70,12 @@ namespace CarMatch.Application
 
         private void ResetRun()
         {
+            // Chơi thật và Visual Replay chốt cùng bộ tham số cho toàn lượt.
+            // Không thay vận tốc giữa hai cạnh hoặc khi đã đặt trước một chỗ.
+            cellsPerSecond = Mathf.Clamp(moveSpeed, 4, 10);
+            parkUs = Mathf.Clamp(matchDelayMs, 50, 300) * 1000L;
+            matchUs = Mathf.Clamp(matchDurationMs, 200, 800) * 1000L;
+            pressUs = (long)Math.Round(Mathf.Clamp(pressInterval, .08f, .3f) * 1000000d);
             arrivals.Clear();
             traffic = new TrafficCycle(null);
             deferredOrder = null;
@@ -259,7 +265,7 @@ namespace CarMatch.Application
             }
             long delta = slide > 0 ? Math.Min(budget, slide) : budget;
             if (stage == Stage.Parked || stage == Stage.Matching)
-                delta = Math.Min(delta, (stage == Stage.Parked ? ParkUs : MatchUs) - stageUs);
+                delta = Math.Min(delta, (stage == Stage.Parked ? parkUs : matchUs) - stageUs);
             for (int i = 0; i < PendingCount; i++)
             {
                 var motion = pending[i];
