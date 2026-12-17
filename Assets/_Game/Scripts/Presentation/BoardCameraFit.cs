@@ -6,10 +6,20 @@ namespace CarMatch.Presentation
     [ExecuteAlways, RequireComponent(typeof(Camera))]
     public sealed class BoardCameraFit : MonoBehaviour
     {
+        [Header("Căn sân tự động")]
+        [Tooltip("Lề thêm mỗi bên, tính theo ô. Tăng để thu nhỏ sân trong khung. Đặt 0 để xem lớn nhất mà vẫn giữ lề an toàn.")]
+        [SerializeField, Range(0f, 2f)] private float extraPadding;
+        [Tooltip("Khoảng cách dọc hướng nhìn, tính theo ô. Tăng để camera lùi xa. Với phép chiếu trực giao, chỉnh Extra Padding để thu phóng.")]
+        [SerializeField, Range(16f, 26f)] private float distance = 20f;
+
+        [Header("Tham chiếu bố cục")]
+        [Tooltip("Nguồn kích thước tham chiếu của giao diện. Giữ chế độ Expand.")]
         [SerializeField] private CanvasScaler canvasScaler;
+        [Tooltip("Vùng sân dưới HUD. Giảm chiều rộng hoặc chiều cao vùng này sẽ tăng lề tương ứng.")]
         [SerializeField] private RectTransform boardArea;
+        [Tooltip("Thanh HUD được đặt trong khoảng trống phía trên sân.")]
         [SerializeField] private RectTransform header;
-        [SerializeField] private Vector2Int gridSize = new Vector2Int(5, 5);
+        [SerializeField, HideInInspector] private Vector2Int gridSize = new Vector2Int(5, 5);
 
         private Camera boardCamera;
 
@@ -37,7 +47,7 @@ namespace CarMatch.Presentation
                 + boardArea.sizeDelta;
 
             // Bao trọn cả đáy viền và đỉnh xe ở hai hàng biên khi nhìn nghiêng.
-            const float border = 0.32f;
+            float border = .32f + Mathf.Max(0f, extraPadding) * 2f;
             const float baseDepth = 0.30f;
             const float carHeight = 0.55f;
             float width = gridSize.x + border;
@@ -58,7 +68,7 @@ namespace CarMatch.Presentation
 
             Vector3 center = new Vector3((gridSize.x - 1) * 0.5f,
                 (carHeight - baseDepth) * 0.5f, (gridSize.y - 1) * 0.5f);
-            Vector3 position = center - transform.forward * 20f
+            Vector3 position = center - transform.forward * distance
                 - transform.up * (boardArea.anchoredPosition.y * 2f * size / canvasHeight);
             if (transform.position != position)
                 transform.position = position;

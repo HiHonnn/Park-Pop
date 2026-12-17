@@ -8,12 +8,30 @@ namespace CarMatch.Presentation
 {
     public sealed class BoardView : MonoBehaviour
     {
+        [Header("Di chuyển trong bãi")]
+        [Tooltip("Tốc độ dồn theo lịch, tính bằng ô mỗi giây. Tăng để bãi sắp lại nhanh hơn. Áp dụng từ lượt chơi sau, có thể đổi thời gian chờ.")]
+        [SerializeField, Range(3, 10)] private int slideSpeed = 6;
+
+        [Header("Hình ảnh dùng chung")]
+        [Tooltip("Rung, lắc, đèn, khói và ghép ba xe. Màu đèn và kích thước khói nằm ở vật liệu và prefab.")]
+        [SerializeField] private CarView.Effects carEffects = new CarView.Effects();
+        [Tooltip("Gạch, viền, vạch đỗ, làn ngang và thanh chắn. Chơi lại để cập nhật toàn bộ sân.")]
+        [SerializeField] private ParkingBayView.Style bayStyle = new ParkingBayView.Style();
+
+        [Header("Tham chiếu sân và xe")]
+        [Tooltip("Camera căn tự động toàn sân theo màn và vùng trống dưới HUD.")]
         [SerializeField] private BoardCameraFit cameraFit;
+        [Tooltip("Mẫu xe ngang. Giữ kích thước, trục và cấu trúc mesh để cắt xe đúng hai mép làn.")]
         [SerializeField] private Transform crossTrafficPrefab;
+        [Tooltip("Viền ngoài sân trong scene. Chỉnh độ rộng trong Bay Style.")]
         [SerializeField] private Transform rim;
+        [Tooltip("Nền dưới các ô. Dùng vật liệu để chỉnh màu khe gạch.")]
         [SerializeField] private Transform roadBase;
+        [Tooltip("Mẫu gạch mặt đường và làn ngang. Giữ kích thước gốc một ô và tâm chuẩn.")]
         [SerializeField] private Transform roadPrefab;
+        [Tooltip("Mẫu tường. Giữ kích thước trong một ô và tâm chuẩn.")]
         [SerializeField] private Transform wallPrefab;
+        [Tooltip("Mẫu xe có collider và CarView. Chỉnh đèn và khói ở prefab CarVisual lồng bên trong.")]
         [SerializeField] private CarView carPrefab;
         [Tooltip("Theo thứ tự CarColor (Red, Blue, Green, Yellow, Purple)")]
         [SerializeField] private Material[] bodyColors;
@@ -80,7 +98,7 @@ namespace CarMatch.Presentation
         internal void AnimateReady(float delta)
         {
             const float cycle = 2f * Mathf.PI;
-            engineAngle = (engineAngle + delta * 2.5f * cycle) % cycle;
+            engineAngle = (engineAngle + delta * carEffects.idleHz * cycle) % cycle;
             foreach (CarView car in ready)
                 car.Vibrate(engineAngle, delta);
         }
@@ -134,7 +152,7 @@ namespace CarMatch.Presentation
             width = layout.Width;
             int height = layout.Height;
             cameraFit.Fit(width, height);
-            ResizeBase(rim, width, height, 0.28f);
+            ResizeBase(rim, width, height, bayStyle.rimWidth * 2f);
             ResizeBase(roadBase, width, height, 0.04f);
 
             Cell origin = layout.ToDisplay(new Cell(0, 0));
@@ -145,6 +163,7 @@ namespace CarMatch.Presentation
             var lane = Instantiate(roadPrefab, new Vector3((width - 1) * .5f, 0f, laneY),
                 Quaternion.identity, content);
             lane.localScale = new Vector3(width - .024f, 1f, .976f);
+            float tileSize = 1f - bayStyle.tileGap;
             for (int y = 0; y < height; y++)
             for (int x = 0; x < width; x++)
             {
@@ -152,7 +171,7 @@ namespace CarMatch.Presentation
                     continue;
                 Vector3 position = World(new Cell(x, y));
                 var tile = Instantiate(roadPrefab, position, Quaternion.identity, content);
-                tile.localScale = new Vector3(0.976f, 1f, 0.976f);
+                tile.localScale = new Vector3(tileSize, 1f, tileSize);
                 bool padding = y >= origin.Y && (x < origin.X || x >= origin.X + level.Width
                     || y >= origin.Y + level.Height);
                 if (padding || (y == 0 && (x < firstSlot || x > lastSlot)))
@@ -165,13 +184,13 @@ namespace CarMatch.Presentation
             Bay = content.gameObject.AddComponent<ParkingBayView>();
             var surface = lane.GetComponentInChildren<MeshRenderer>();
             laneBounds = surface.bounds;
-            Bay.Build(layout, surface);
+            Bay.Build(layout, surface, bayStyle, slideSpeed);
 
             foreach (int id in state.RemainingCarIds)
             {
                 CarDefinition car = level.GetCar(id);
                 CarView view = Instantiate(carPrefab, content);
-                view.Bind(id, layout.ToDisplay(car.Position), bodyColors[(int)car.Color], OnCarPressed);
+                view.Bind(id, layout.ToDisplay(car.Position), bodyColors[(int)car.Color], OnCarPressed, carEffects);
                 cars.Add(id, view);
             }
             RefreshReady(level, state);

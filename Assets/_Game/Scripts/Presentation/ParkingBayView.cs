@@ -14,7 +14,46 @@ namespace CarMatch.Presentation
         private readonly Dictionary<int, int> parked = new Dictionary<int, int>();
         // Tọa độ X theo phần triệu ô, giữ chính xác khi đổi đích giữa hai frame.
         private readonly Dictionary<int, long> parkedX = new Dictionary<int, long>();
-        private const int SlideSpeed = 6;
+        private int slideSpeed;
+        private Style style;
+
+        [System.Serializable]
+        internal sealed class Style
+        {
+            [Header("Sân và bãi đỗ")]
+            [Tooltip("Khe giữa hai viên gạch, tính theo ô. Tăng để gạch nhỏ hơn, tâm gạch và làn ngang giữ nguyên.")]
+            [Range(.012f, .04f)] public float tileGap = .024f;
+            [Tooltip("Bề rộng viền ngoài mỗi bên sân, tính theo ô. Tăng để thấy viền rõ hơn.")]
+            [Range(.06f, .14f)] public float rimWidth = .14f;
+            [Tooltip("Màu vạch ô trống và ô đã đỗ. Chọn màu sáng hơn nền.")]
+            [ColorUsage(false)] public Color outlineColor = new Color32(251, 235, 196, 255);
+            [Tooltip("Màu vạch đứt và mũi tên khi xe đang đến. Chọn màu khác vạch thường.")]
+            [ColorUsage(false)] public Color reservedColor = new Color32(255, 194, 40, 255);
+            [Tooltip("Hệ số độ dày nét cả hai loại vạch bãi. Tăng để nét đậm hơn.")]
+            [Range(.8f, 1.15f)] public float strokeScale = 1f;
+            [Tooltip("Màu bóng dưới xe đã đỗ. Chọn màu tối hơn mặt sân.")]
+            [ColorUsage(false)] public Color shadowColor = new Color32(32, 41, 61, 255);
+
+            [Header("Làn ngang")]
+            [Tooltip("Màu mặt đường ngang. Chọn màu tối để dễ thấy xe và vạch.")]
+            [ColorUsage(false)] public Color laneColor = new Color32(57, 67, 94, 255);
+            [Tooltip("Màu nét đứt giữa làn. Chọn màu sáng hơn mặt đường.")]
+            [ColorUsage(false)] public Color dashColor = new Color32(166, 180, 193, 255);
+            [Tooltip("Độ dài một nét, tính theo ô. Tăng để thu ngắn khoảng trống giữa hai nét.")]
+            [Range(.2f, .7f)] public float dashLength = .42f;
+            [Tooltip("Bề dày nét giữa làn, tính theo ô. Tăng để nét rõ hơn.")]
+            [Range(.04f, .1f)] public float dashThickness = .065f;
+
+            [Header("Thanh chắn")]
+            [Tooltip("Màu sọc thứ nhất. Giữ tương phản với sọc thứ hai.")]
+            [ColorUsage(false)] public Color stripeRed = new Color32(233, 77, 72, 255);
+            [Tooltip("Màu sọc thứ hai. Giữ tương phản với sọc thứ nhất.")]
+            [ColorUsage(false)] public Color stripeWhite = new Color32(255, 249, 237, 255);
+            [Tooltip("Chiều dài mục tiêu của một cặp sọc, tính theo ô. Tăng để được ít cặp và sọc rộng hơn.")]
+            [Range(.55f, 1.5f)] public float stripePairLength = .85f;
+            [Tooltip("Độ dày thanh, tính theo ô. Tăng để thanh rõ hơn, tránh che mép xe.")]
+            [Range(.08f, .17f)] public float barrierThickness = .14f;
+        }
         private readonly Dictionary<int, Slide> slides = new Dictionary<int, Slide>();
 
         // parkedX giữ lịch dồn. Nối đường cong từ vị trí và vận tốc thực
@@ -54,9 +93,9 @@ namespace CarMatch.Presentation
             mark.sharedMesh = stopPaint;
             var renderer = mark.GetComponent<MeshRenderer>();
             renderer.sharedMaterials = new[] { surface, surface };
-            tint.SetColor("_BaseColor", new Color32(233, 77, 72, 255));
+            tint.SetColor("_BaseColor", style.stripeRed);
             renderer.SetPropertyBlock(tint, 0);
-            tint.SetColor("_BaseColor", new Color32(255, 249, 237, 255));
+            tint.SetColor("_BaseColor", style.stripeWhite);
             renderer.SetPropertyBlock(tint, 1);
             stopLine = mark.gameObject;
             stopLine.SetActive(false);
@@ -68,19 +107,22 @@ namespace CarMatch.Presentation
                 stopLine.SetActive(closed);
         }
 
-        internal void Build(ParkingLayout layout, MeshRenderer lane)
+        internal void Build(ParkingLayout layout, MeshRenderer lane, Style settings, int speed)
         {
+            style = settings;
+            // Chốt cho cả lượt chơi, để lịch dồn và bước dịch thực luôn cùng tốc độ.
+            slideSpeed = Mathf.Clamp(speed, 3, 10);
             tint = new MaterialPropertyBlock();
             surface = lane.sharedMaterial;
             outline = Mark(false);
             signal = Mark(true);
-            tint.SetColor("_BaseColor", new Color32(57, 67, 94, 255));
+            tint.SetColor("_BaseColor", style.laneColor);
             lane.SetPropertyBlock(tint);
             lanePaint = LaneMark(layout.Width);
             var guide = AddSurface(transform, "LaneMark", .012f);
             guide.transform.position = lane.transform.position + Vector3.up * .012f;
             guide.sharedMesh = lanePaint;
-            SetColor(guide, new Color32(166, 180, 193, 255));
+            SetColor(guide, style.dashColor);
 
             for (int i = 0; i < Capacity; i++)
             {
@@ -131,7 +173,7 @@ namespace CarMatch.Presentation
             contact.sharedMesh = source.GetComponent<MeshFilter>().sharedMesh;
             contact.transform.localScale = new Vector3(1.10f, 1f, 1.06f);
             contact.transform.localPosition += Vector3.back * .035f;
-            SetColor(contact, new Color32(32, 41, 61, 255));
+            SetColor(contact, style.shadowColor);
             source.gameObject.SetActive(false);
         }
 
@@ -144,7 +186,7 @@ namespace CarMatch.Presentation
                 long target = (long)Target(pair.Key).x * 1000000;
                 farthest = System.Math.Max(farthest, System.Math.Abs(target - pair.Value));
             }
-            return (farthest + SlideSpeed - 1) / SlideSpeed;
+            return (farthest + slideSpeed - 1) / slideSpeed;
         }
 
         internal void AlignParked(BoardView board, long deltaUs, HashSet<int> moving)
@@ -159,7 +201,7 @@ namespace CarMatch.Presentation
                     continue;
                 moving.Add(pair.Key);
                 long from = x;
-                long distance = deltaUs * SlideSpeed;
+                long distance = deltaUs * slideSpeed;
                 x += System.Math.Sign(end - x) * System.Math.Min(System.Math.Abs(end - x), distance);
                 parkedX[pair.Key] = x;
                 Transform car = board.GetCar(pair.Key).transform;
@@ -193,7 +235,7 @@ namespace CarMatch.Presentation
         {
             MeshFilter mark = marks[index];
             mark.sharedMesh = reserved ? signal : outline;
-            SetColor(mark, reserved ? new Color32(255, 194, 40, 255) : new Color32(251, 235, 196, 255));
+            SetColor(mark, reserved ? style.reservedColor : style.outlineColor);
         }
 
         private MeshFilter AddSurface(Transform parent, string label, float height)
@@ -214,10 +256,10 @@ namespace CarMatch.Presentation
             filter.GetComponent<MeshRenderer>().SetPropertyBlock(tint);
         }
 
-        private static Mesh StripedLine(float length)
+        private Mesh StripedLine(float length)
         {
-            const float halfDepth = .07f;
-            int bands = 2 * Mathf.RoundToInt(length / .85f);
+            float halfDepth = style.barrierThickness * .5f;
+            int bands = 2 * Mathf.RoundToInt(length / Mathf.Clamp(style.stripePairLength, .55f, 1.5f));
             var vertices = new Vector3[2 * (bands + 1)];
             var red = new List<int>(bands * 3);
             var ivory = new List<int>(bands * 3);
@@ -244,32 +286,33 @@ namespace CarMatch.Presentation
             return mesh;
         }
 
-        private static Mesh LaneMark(int width)
+        private Mesh LaneMark(int width)
         {
             var paint = new Paint();
             int half = width / 2;
             for (int x = -half; x <= half; x++)
-                paint.Strip(x, 0f, .42f, .065f);
+                paint.Strip(x, 0f, style.dashLength, style.dashThickness);
             return paint.Finish("Lane");
         }
 
-        private static Mesh Mark(bool reserved)
+        private Mesh Mark(bool reserved)
         {
             var paint = new Paint();
-            paint.Strip(0f, -.417f, .89f, .078f);
+            float stroke = style.strokeScale;
+            paint.Strip(0f, -.417f, .89f, .078f * stroke);
             for (int side = -1; side <= 1; side += 2)
             {
                 float x = side * .41f;
-                paint.Strip(side * .34f, .36f, .215f, .08f);
+                paint.Strip(side * .34f, .36f, .215f, .08f * stroke);
                 if (reserved)
                 {
                     for (int i = 0; i < 3; i++)
-                        paint.Strip(x, -.30f + .29f * i, .095f, .19f);
+                        paint.Strip(x, -.30f + .29f * i, .095f * stroke, .19f);
                     for (int i = 0; i < 2; i++)
-                        paint.Strip(side * .11f, -.11f + .25f * i, .34f, .11f, side * 36f);
+                        paint.Strip(side * .11f, -.11f + .25f * i, .34f, .11f * stroke, side * 36f);
                 }
                 else
-                    paint.Strip(x, -.01f, .075f, .80f);
+                    paint.Strip(x, -.01f, .075f * stroke, .80f);
             }
             return paint.Finish(reserved ? "Reserved" : "Bay");
         }
