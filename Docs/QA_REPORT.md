@@ -1,3 +1,36 @@
+# Upgrade 05 · QA 06
+
+## U5-Q0 · Mốc trước khi thay bảng và nối âm
+
+Ngày 17/12/2026, nhánh `upgrade/05-integration`, nguồn test `926d704f1344e356ec8970a4e00c966c7e044862`. Đã đặt 9 tệp WAV chờ nhập trong worktree. Unity sinh metadata trong lượt này, 00 chốt phần nhập tại `d056bffd3b3bb4e6eb1e07a959716349ee0d3cec`. Chưa nối âm vào game trong mốc đối chiếu này.
+
+- Unity 6000.3.10f1 batch Play Mode đạt **6/6** ca chọn lọc, không bỏ qua. Xem thư mục cục bộ `Builds/Upgrade05/QA/Q0` trong worktree tích hợp, gồm `command.txt`, `Unity.log`, `Results.xml`. Đặt biến `CARMATCH_QA_EVIDENCE` trỏ tới thư mục `Before` của lượt thử. Có 45 PNG và 6 tệp `run.csv`. Mỗi ca sử dụng kho tiến độ trong RAM, không ghi hồ sơ người chơi.
+- Đã xem ảnh 500×800 trước sửa. Trong `Before/G06_Driving-*`, ảnh `*paused-Driving.png` có nền góc vuông và hai nút khác độ rộng. Trong `Before/P04_*`, ảnh `*level_03-Lose.png` có hai nút xếp dọc. Ảnh `*level_01-Win.png` và `*level_06-Win.png` còn dòng kỷ lục và gợi ý cải thiện.
+- `P04_*/run.csv` có 10 lượt, 87 lệnh trong sáu lượt thắng và 37 lệnh trong bốn lượt thua từ màn 3 đến 6. Màn 6 có hai nhánh sau 0–5, chọn 6 đầy bãi hoặc 8 rồi đi tiếp. Trong `T04_*/run.csv`, xe 17 chốt ở 18.917.684 µs cả ba lượt. `T12_*` kiểm bảy lệnh chờ. `T02_*` ghi cả hai phía của ngưỡng sao.
+- Ở nguồn cũ, `GameplayTests.cs` dòng 383, 397–398, `LobbyProgressTests.cs` dòng 164–171 và `RunTimeTests.cs` dòng 139, 228 phụ thuộc dòng kỷ lục trong bảng kết quả. Kỳ vọng U5 kiểm không còn hai dòng cũ, giữ giờ hiện tại, dữ liệu kỷ lục, sao và cảnh báo lỗi lưu. Mốc so sánh U4 là 425 EditMode và 49 Play Mode.
+
+## U5-Q · Nghiệm thu trong Editor
+
+**Đạt bộ kiểm Editor** ngày 17/12/2026 tại `4748512a2651edcd3416300ecc594413a840b06b`. 00 chạy tuần tự, 06 đọc kết quả, đối chiếu trace và xem ảnh. Unity 6000.3.10f1 EditMode **428/428**, Play Mode **56/56**, mỗi bộ đều không lỗi và không skip. So với U4 thêm 3 ca `SfxPlayerTests` và 7 ca `U5_*` trong `GameplayTests`. Có sửa các kỳ vọng trực tiếp liên quan hai dòng cũ và bổ sung kiểm đếm âm vào ca dồn xe và giao thông. Giữ kiểm dữ liệu kỷ lục.
+
+Bằng chứng cục bộ nằm trong `Builds/Upgrade05/QA/Q` của worktree tích hợp. Hai bộ có tệp `.cmd.txt`, `.xml` và `.log`. Đặt `CARMATCH_QA_EVIDENCE` tới thư mục kết quả riêng khi chạy Play Mode. Trong lượt này `After` có 272 PNG cùng các bảng `run.csv`. Dùng tên ca làm tiền tố thư mục. Đối chiếu sáu ca với Q0 trùng toàn bộ **240** lệnh theo phiên, màn, thứ tự và ID xe. `G06_Driving`, `T02`, `T04` và `T12` trùng từng dòng CSV. `G06_Waiting` chênh 1 µs ở thời điểm đầu vào và các mốc liên quan. `P04_AllEightRoutes*` dùng nhịp click thực của bộ thử nên thời lượng thay đổi, số lệnh và kết quả từng màn vẫn trùng. Kiểm thời gian cố định ở R04 riêng.
+
+| Mục | Kết quả quan sát và giới hạn |
+|---|---|
+| P01–P02 | Ảnh `U5-confirm-*` và `U5-lose-*` cho thấy khung kem bo góc, viền, bóng, nền sau tối. Xác nhận có đúng Tiếp tục và Về sảnh. Cả hai bảng đều chia đều hàng nút vàng và bạc hà. Sáu dòng `U5-PAIR` ghi cùng kích thước mỗi nút, lần lượt 167,72 × 57,60 px ở 1280×720, 119,42 × 37,95 ở 640×308 và 139,10 × 44,20 ở 390×648. Raycast cách hai biên trái phải 1 px phía trong trúng đúng nút, phía ngoài không trúng nút. |
+| P03–P04 | `G06_*` kiểm tạm dừng, tiếp tục hoặc hủy phiên khi đang chạy, đợi, xếp lại, ghép, dồn. `P04_*` thử đầy bãi và fixture mất hết đường đi cả trước và sau Chơi lại. `U5_P01*` bấm Về sảnh sau khi thua. Có đúng 7 lệnh, 7 tiếng đỗ ở bộ ghi, 11 xe còn trên sân, một lệnh âm thua. |
+| P05–P06 | `T02_*`, `T07_*`, `P04_*` và `G07_*` kiểm 1–3 sao, giờ lượt hiện tại, giữ thành tích nhanh hơn, nhập v1 một lần, tải lại v2, lỗi ghi và cảnh báo chỉ lưu trong phiên. Không còn hai dòng thành tích trong các bảng thắng. Xem `*level_01-Win.png`, `*level_06-Win.png` và `*score-*.png`. Màn cuối chỉ còn Chơi lại và Về sảnh. |
+| S01, S10, S11 | Có đúng 9 WAV trong Assets, SHA-256/16 đối chiếu với bảng U5, GUID khác nhau, khớp từng trường clip trong Gameplay. Clip mono 44.100 Hz đã nạp, hai nguồn 2D giữ nguyên qua 10 lần Chơi lại, một listener bật. Fixture bỏ tạm car_select trong RAM ghi đúng một cảnh báo, hai lệnh vẫn đi và đỗ, khôi phục clip rồi chọn tiếp có âm ở bộ ghi. |
+| S02–S05 | Nhấn Chơi và chọn thẻ mở mỗi lần một click. Thao tác cuộn để chạm thẻ khóa và thẻ tương lai không phát. Màn 5 thử ID 4, lắc đúng một lần khi bấm lặp, chọn 1 để mở đường, lệnh ở 119.999 µs bị bỏ qua, ở 120.000 µs được nhận. `T12_*` kiểm lệnh thứ tám khi còn bảy xe chờ. `K07_*` có 7 chọn, 6 đỗ, 1 ghép, không thêm tiếng khi dịch ô. |
+| S06–S08 | Màn 6 im trước lượt đầu. `U5_S06_*` ghi cảnh báo tại 5.000.000 và 14.673.399 µs, xe qua tại 7.273.399 và 16.673.399 µs, thắng sau khi đợi xe qua. `T10_*` không phát lúc làn còn bận ở 7 s, chỉ phát lúc xe vào ở 7,3 s. `T06_Focus*` tạm dừng giữa chuyến qua, không phát trùng khi trở lại. `T05_T16_*` thử khởi động lại lúc cảnh báo, về sảnh khi chờ, thua lúc có xe ngang. Đổi tab thật cần bằng chứng Web. |
+| S09 | `U5_S02_*` kiểm trạng thái loa, nhãn và nút, tắt dừng cả hai nguồn, nạp lại tùy chọn qua bộ nhớ giả, thắng màn 1 khi tắt, bật lại chọn xe và giữ nguyên hồ sơ. Xem `U5-sound-on-*` và `U5-sound-off.png`. Lưu thật qua tải lại trình duyệt kiểm riêng trên Web. |
+| R01 | Màn 6 sau 0–5, chọn 8 để ghép và còn [1,5,2,3], chọn 6 ở lượt khác thì thua. Trong `P04_AllEightRoutes*` ghi 124 chọn, 92 đỗ và 32 ghép, 6 thắng và 4 thua. |
+| R02 | `U5_R02_*` gọi DashboardCatalog giải tất cả từ JSON thật, xem sáu dòng `U5-SOLVE` tổng 87 ID. Dùng ReplaySession và DemoController thật trong Gameplay, Next, Play, Pause khi xe ngang đang chạy ở bước 7, tiếp tục đến thắng 18/18. Không đọc/ghi hồ sơ hoặc gọi âm trong đoạn demo. Hai click ở đầu log của ca thuộc bước chuẩn bị trước demo. Có ảnh `U5-replay-next`, `U5-replay-pause`, `U5-replay-win`. Không bấm cửa sổ Dashboard bằng tay. |
+| R03 | Xem ảnh sảnh đã cuộn, loa dọc và ngang, xe, đèn, sọc và cắt mép trái trong ảnh replay. Ở 640×308 chữ nhãn loa nhỏ nhưng vẫn tách khỏi tiêu đề và các thẻ. Cần kiểm cả hai mép ở tốc độ thực trên Web. |
+| R04 | `U5_S06_*` chạy cùng 18 lệnh màn 6 ở 30 và 60 Hz, bật rồi tắt âm. Bốn lượt có cùng thứ tự và thời điểm các sự kiện theo phép so U4, trừ các mẫu Waiting lặp theo khung. Mỗi lượt có 6 ghép, 2 xe ngang, chốt đúng 18.917.684 µs và cùng số sao. Khi tắt không ghi tiếng nào. |
+
+**Phân biệt bằng chứng âm thanh.** `U5-AUDIO` trong PlayMode.log là lệnh phát qua bộ ghi sau khi xét clip, cài đặt và trạng thái. Phần lớn ca mô phỏng, không suy âm lượng hoặc chất lượng từ số lần gọi. Ca `U5_S02_S08_S09_LobbyAndReload` cho phép chạy tiếp đến `PlayOneShot` trên nguồn Unity. 06 không đo tín hiệu hoặc nghe đầu ra Editor batch. Mốc này không thay cho kết quả nghe, đo Web hoặc chơi tay.
+
 # Upgrade 04 · QA 06 · Phương án A
 
 **U4-Q0 · Chuẩn bị ngày 17/12/2026.** Đã nhận U4-00 tại `1c71353cd7db4098d96227880701ca271e944dd3`, nhánh `upgrade/04-q0`. Theo [mục 1–9](CARMATCH_UPGRADE_04.md), [trạng thái](UPGRADE_04_STATUS.md) và [API v1.3](API_CONTRACT.md). Chỉ thay hình ảnh. U4-S và S01–S04 **SKIPPED_BY_SCOPE**, không nhập âm, không thêm loa, không có lượt nghe.

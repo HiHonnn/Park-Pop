@@ -6,11 +6,11 @@ Tích hợp tại C:/Users/hoang/.codex/worktrees/upgrade-05-integration/CarMatc
 | U5-00 | 00 | U4 | VERIFIED | 926d704, đối chiếu Git và 25 tệp cục bộ |
 | U5-Q0 | 06 | 00 | VERIFIED | 926d704, 6/6 Play Mode, 45 ảnh và trace trong QA/Q0 |
 | U5-I | 03 | 00 | VERIFIED | 10441db, d056bff, 9 WAV và 10 metadata, sources.txt, import.txt |
-| U5-P | 03 UI | I, Q0 | READY FOR QA | 98f26ca, kiểm bố cục trong U5-Q |
+| U5-P | 03 UI | I, Q0 | VERIFIED | 98f26ca, hàng đôi và nhãn đạt ở ba khổ U5-Q |
 | U5-S | 03 Audio | I | VERIFIED | 0bdc0a7, 40e1ec8, EditMode 3/3 bộ ghi trong QA/S1 |
-| U5-X | 03 | P, S | READY FOR QA | adb6ac4, một listener, đủ 9 slot, Roslyn hai cấu hình |
-| U5-Q | 06 | X, Q0 | IN PROGRESS | Kiểm Editor rồi mới duyệt SHA |
-| U5-W | 01, 06 | Q, duyệt SHA | NOT RUN | Chờ U5-Q |
+| U5-X | 03 | P, S | VERIFIED | adb6ac4, một listener, đủ 9 slot, Roslyn hai cấu hình |
+| U5-Q | 06 | X, Q0 | VERIFIED | 4748512, 428/428 EditMode, 56/56 Play Mode, 272 ảnh, xem QA_REPORT |
+| U5-W | 01, 06 | Q, duyệt SHA | IN PROGRESS | Duyệt 4748512 để build một gói mới, chờ kiểm bốn môi trường |
 | U5-END | 00 | W | NOT RUN | Chờ U5-W |
 
 Bằng chứng Editor tính từ `Builds/Upgrade05/` của worktree tích hợp. Các mốc từng phần chỉ mô tả phạm vi đã thử. Đếm yêu cầu phát, đo tín hiệu và nghe thử được đánh giá riêng.
