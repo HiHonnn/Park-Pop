@@ -1,0 +1,22 @@
+# Upgrade 04 · Phương án A
+
+[Đề bài](CARMATCH_UPGRADE_04.md) · [QA](QA_REPORT.md) · [Báo cáo 03](UPGRADE_03_REPORT.md)
+
+Tích hợp cục bộ trên `upgrade/04-integration`. Nền develop và đầu 03 cùng là `855804787585ec2c29eeeaedbe55aecefaaeab40`, có tổ tiên 030010f, chỉ khác tài liệu sau Web. Giữ nguyên main b86ce59, develop, hai asset cục bộ, kế hoạch chưa theo dõi ở develop, RC và R02/R03/BUF. Không đổi lịch, đồng hồ, tiến độ, JSON, đường đi, Solver, cấu hình Unity hay luật chơi.
+
+Thư mục Input được dựng lại ở `E:/VNGGAME/CarMatch/Builds/Upgrade04/Input` từ Docs và tám ảnh WebP đính kèm do khi kiểm tra chưa có thư mục giải nén. Tài liệu b1b74c0 đứng riêng. Ảnh 01–03 dùng cho sảnh, 04 cho đèn, 05 cho kết quả, 06 cho chữ, 07 cho đường, 08 chỉ tham khảo sọc. Hình tham chiếu không đóng gói.
+
+| Task | Nhóm | Cần | Nội dung | Trạng thái | Gốc | Kết quả | Kiểm chứng |
+|---|---|---|---|---|---|---|---|
+| U4-00 | 00 | — | Mốc và trách nhiệm | VERIFIED | 8558047 | b1b74c0 | Đã đối chiếu Git, 8 ảnh, renderer và 4 nhóm. |
+| U4-Q0 | 06 | 00 | Mốc ảnh trước, hồ sơ thử | TODO | — | — | — |
+| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | TODO | — | — | — |
+| U4-H | 03 UI | 00 | Thẻ, HUD, popup và sao | TODO | — | — | — |
+| U4-C | 03 | 00 | Thử cắt xe và bóng hai mép | TODO | — | — | — |
+| U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | WAITING_DEPENDENCY | — | — | — |
+| U4-S | 03 | — | Âm thanh và nút loa | SKIPPED_BY_SCOPE | — | — | S01, S02, S03, S04 đều SKIPPED_BY_SCOPE. Không nhập hoặc thử âm. |
+| U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | WAITING_DEPENDENCY | — | — | — |
+| U4-W | 01 + 06 | Q, 00 duyệt | Một gói chung, hai trình duyệt | WAITING_DEPENDENCY | — | — | — |
+| U4-END | 00 | W | Chứng cứ và bàn giao | WAITING_DEPENDENCY | — | — | — |
+
+Theo mục 6, chỉ 00 ghi tiến độ và nhật ký chung. 03 phụ trách BoardView và phần nhìn. CrossTrafficVisual là mesh 3D có ContactShadow và bánh, dùng camera trực giao. Cắt riêng hình xe ở mép trong mặt đường, dùng tiến độ đợt sẵn có. 07 giữ các tên neo đèn cho CarView. Sao và thanh đang được dựng bằng hình học trong HudIcon và ParkingBayView nên 03 triển khai tại đó theo màu và tỷ lệ mục 2, 4, không cần import ảnh. 06 giữ toàn bộ vùng test và QA_REPORT. 01 chỉ ghi Builds sau khi được giao. Không chạy song song hai Unity nặng.
