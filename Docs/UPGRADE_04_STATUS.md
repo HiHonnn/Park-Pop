@@ -15,8 +15,8 @@ Thư mục Input được dựng lại ở `E:/VNGGAME/CarMatch/Builds/Upgrade04
 | U4-C | 03 | 00 | Thử cắt xe và bóng hai mép | VERIFIED | 1c71353 | bec2a45 → d904307 | C04.csv · 56 cặp, 28 khung và 6 ca dự phòng. Không mất điểm tương phản cao, ngoài biên còn 52 điểm lệch tối đa 1/255. Giữa làn cũng thấy sai khác viền ở 03. Chốt 18,917684 s ở 30/60 Hz. Xem báo cáo và kiểm lại tại V, W. |
 | U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | VERIFIED | 8f9abc2 | 3fb54e7 → 65b0452 | Lùi biên bóng chiếu từ 0,08 sang 0,15 ô sau lỗi 8/255. V/Edges và V/WebQuality mỗi cấu hình 172 cặp, chênh cực đại ngoài mép 1/255. UI, Replay chờ và thời gian 30/60 Hz đạt. |
 | U4-S | 03 | — | Âm thanh và nút loa | SKIPPED_BY_SCOPE | — | — | S01, S02, S03, S04 đều SKIPPED_BY_SCOPE. Không nhập hoặc thử âm. |
-| U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | IN_PROGRESS | 65b0452 | — | 06 kiểm ma trận, bộ test và ảnh. 05 chạy V14 riêng trên đúng mã tích hợp. |
-| U4-W | 01 + 06 | Q, 00 duyệt | Một gói chung, hai trình duyệt | WAITING_DEPENDENCY | — | — | — |
+| U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | VERIFIED | 65b0452 | 87493bb, 015f857 → 20c0d65 | U4-Q Editor đạt 425/425 và 49/49, không skip. Đối chiếu 191 cặp ảnh cùng pha. V14 Dashboard 6/6, 87 lệnh logic. gate.log xác nhận cây nguồn trùng 87493bb. |
+| U4-W | 01 + 06 | Q, 00 duyệt | Một gói chung, hai trình duyệt | IN_PROGRESS | 20c0d65 | — | 00 duyệt chính xác 20c0d656169ff6cf81ec832ef21587625d8df3ec. 01 nhận lượt đóng gói, 06 dùng chung gói khi có địa chỉ. |
 | U4-END | 00 | W | Chứng cứ và bàn giao | WAITING_DEPENDENCY | — | — | — |
 
 Theo mục 6, chỉ 00 ghi tiến độ và nhật ký chung. 03 phụ trách BoardView và phần nhìn. CrossTrafficVisual là mesh 3D có ContactShadow và bánh, dùng camera trực giao. Cắt riêng hình xe ở mép trong mặt đường, dùng tiến độ đợt sẵn có. 07 giữ các tên neo đèn cho CarView. Sao và thanh đang được dựng bằng hình học trong HudIcon và ParkingBayView nên 03 triển khai tại đó theo màu và tỷ lệ mục 2, 4, không cần import ảnh. 06 giữ toàn bộ vùng test và QA_REPORT. 01 chỉ ghi Builds sau khi được giao. Không chạy song song hai Unity nặng.
