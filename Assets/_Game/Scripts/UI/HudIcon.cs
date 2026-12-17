@@ -9,6 +9,14 @@ namespace CarMatch.UI
     {
         internal enum Shape { Star, Lock, Back, Clock }
         internal Shape Symbol;
+        private Color32 starOutline;
+
+        internal void SetRating(bool earned)
+        {
+            color = earned ? HudElements.Gold : HudElements.Cream;
+            starOutline = earned ? new Color32(146, 86, 12, 255) : new Color32(70, 88, 108, 255);
+            SetVerticesDirty();
+        }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
         {
@@ -57,6 +65,32 @@ namespace CarMatch.UI
                 Bar(-.53f, .23f, .25f, .49f);
                 Bar(.28f, .23f, .25f, .49f);
                 Bar(-.53f, .72f, 1.06f, .22f);
+            }
+            else if (starOutline.a != 0)
+            {
+                // Tách đỉnh của viền và lòng sao để không nội suy lẫn màu.
+                // Mỗi tia gồm hai đỉnh trùng nhau ở mép trong và một đỉnh ngoài.
+                // Hai đỉnh dưới cách tâm 0,809 bán kính. Căn giữa cả hình theo chiều dọc.
+                Vector2 center = Vector2.down * (.0955f * radius);
+                mesh.AddVert(center, color, Vector2.zero);
+                for (int i = 0; i < 10; i++)
+                {
+                    float angle = i * Mathf.PI / 5f;
+                    Vector2 ray = new Vector2(Mathf.Sin(angle), Mathf.Cos(angle))
+                        * (i % 2 == 0 ? radius : .49f * radius);
+                    Vector2 inner = center + ray * .76f;
+                    mesh.AddVert(inner, color, Vector2.zero);
+                    mesh.AddVert(inner, starOutline, Vector2.zero);
+                    mesh.AddVert(center + ray, starOutline, Vector2.zero);
+                }
+                for (int i = 0; i < 10; i++)
+                {
+                    int a = 1 + 3 * i;
+                    int b = 1 + 3 * ((i + 1) % 10);
+                    mesh.AddTriangle(0, a, b);
+                    mesh.AddTriangle(a + 1, a + 2, b + 2);
+                    mesh.AddTriangle(a + 1, b + 2, b + 1);
+                }
             }
             else
             {
