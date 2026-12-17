@@ -31,6 +31,62 @@ Bằng chứng cục bộ nằm trong `Builds/Upgrade05/QA/Q` của worktree tí
 
 **Phân biệt bằng chứng âm thanh.** `U5-AUDIO` trong PlayMode.log là lệnh phát qua bộ ghi sau khi xét clip, cài đặt và trạng thái. Phần lớn ca mô phỏng, không suy âm lượng hoặc chất lượng từ số lần gọi. Ca `U5_S02_S08_S09_LobbyAndReload` cho phép chạy tiếp đến `PlayOneShot` trên nguồn Unity. 06 không đo tín hiệu hoặc nghe đầu ra Editor batch. Mốc này không thay cho kết quả nghe, đo Web hoặc chơi tay.
 
+## U5-W · Âm thanh Web cục bộ ngày 17/12/2026
+
+**Đã đo đủ 9/9 nhóm âm trên bốn lượt. Lần nhấn Chơi đầu tiên im ở cả bốn.** Cả bốn lượt đều có tiếng từ thao tác Tiếp tục. Chưa thấy một thao tác phát hai tiếng trong PCM. 06 đối chiếu bản ghi do bộ thử Web thu, chưa nghe trực tiếp qua thiết bị.
+
+Nguồn `4748512a2651edcd3416300ecc594413a840b06b`, ZIP chẩn đoán SHA-256 `E9DF798D7E8B9EA2C99932161C4F9BAAE72AAB9930F5053C5388FCAAADF95496` theo `preflight.txt` trong `Series-D03`, `Series-D04` và `Series-D05`. Chrome 159.0.8154.60 và Edge 159.0.4402.55 chạy trực tiếp và trong iframe cùng nguồn. D01 và D02 dừng giữa chừng, loại khỏi bảng. AudioWorklet ghi PCM mono 48 kHz sau gain, trước loa. Không mất khối hoặc cắt đỉnh trong 20 bản ghi. `reenabled` gồm cả đoạn im đã ghi ở `mute`, không cộng dồn thời lượng.
+
+### Từ thao tác tới tín hiệu
+
+Mỗi `campaign` ghi 165 thao tác và 16 chuỗi chọn xe. Sau khi loại lần Chơi đầu im và ghép các đoạn thuộc cùng thao tác, còn 304 sự kiện dự kiến có âm gồm 32 nút, 125 chọn, 1 chặn, 90 đỗ, 35 ghép, 5 cảnh báo, 5 xe ngang, 9 thắng và 2 thua. Trong 33 lần bấm nút, lần Chơi đầu có offset vượt độ dài clip đã giải mã 0,1160625 s. Không có mẫu khác 0 trước khi bấm Tiếp tục. Không có click cho thẻ khóa, giữ chuột đổi tab hoặc nút fullscreen HTML. Các cột thời gian tính bằng giây theo đồng hồ Web Audio.
+
+| Lượt | Thời lượng | Đỉnh PCM | Offset Chơi | Mẫu khác 0 đầu tiên | Start | Stop ngay | Đoạn còn lại | Đoạn đạt ngưỡng gốc |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Chrome-direct-D03 | 296,021 | 0,22999 | 3,979 | 7,802 | 609 | 304 | 304 | 288 |
+| Chrome-iframe-D04 | 275,115 | 0,27970 | 3,720 | 5,770 | 609 | 304 | 304 | 285 |
+| Edge-direct-D05 | 283,819 | 0,22514 | 3,804 | 7,711 | 609 | 303 | 305 | 282 |
+| Edge-iframe-D05 | 273,920 | 0,22514 | 3,802 | 5,770 | 609 | 302 | 306 | 286 |
+
+06 so từng `start` với `stop`, offset và mốc nhận thao tác trong `actions.ndjson`, `moves.ndjson`. Bỏ offset đã hết clip và lệnh có `stop.when` (nếu thiếu dùng `stop.t`) không muộn hơn `max(t, when)`. Các bảng đếm đoạn. Sau khi gộp những đoạn cùng clip trỏ tới cùng mẫu, số dạng sóng riêng đạt ngưỡng gốc lần lượt là **288, 285, 282 và 284**. Giữ các ngưỡng Release cho tương quan với nguồn > 0,52, tương quan mix > 0,42 và gain > 0,006. Bảng dưới là số đoạn đạt ngưỡng gốc trên số đoạn còn lại. Gain là hệ số ở đoạn phát chính tại nút Web Audio, làm tròn hai chữ số.
+
+| Clip | Gain | Chrome trực tiếp | Chrome iframe | Edge trực tiếp | Edge iframe |
+|---|---:|---:|---:|---:|---:|
+| ui_click | 0,45 | 32/32 | 32/32 | 32/32 | 32/32 |
+| car_select | 0,30 | 114/125 | 112/125 | 110/126 | 112/126 |
+| car_blocked | 0,40 | 1/1 | 1/1 | 1/1 | 1/1 |
+| car_park | 0,22 | 87/90 | 85/90 | 84/90 | 85/90 |
+| match_three | 0,60 | 35/35 | 35/35 | 35/35 | 35/35 |
+| traffic_warning | 0,50 | 5/5 | 5/5 | 5/5 | 5/5 |
+| traffic_pass | 0,45 | 3/5 | 4/5 | 4/5 | 4/5 |
+| level_win | 0,60 | 9/9 | 9/9 | 9/9 | 9/9 |
+| level_lose | 0,60 | 2/2 | 2/2 | 2/2 | 3/3 |
+
+**Kiểm chồng âm riêng.** 06 đối chiếu WAV nguồn với đoạn tham chiếu rõ trong PCM, rồi lần lượt trừ các dạng sóng chồng nhau theo thời điểm, offset và giới hạn dừng. Mỗi lượt có 302/304 sự kiện khớp một lần ở tương quan > 0,90 và hệ số tương đối trong (0,90, 1,10), gồm đủ 125 lần chọn. Đây là phép kiểm bổ sung dùng lại mẫu tham chiếu của chính lượt đó. Giữ nguyên các số đo gốc trong bảng.
+
+**Tám lần đỗ sát tiếng thua.** Tham chiếu thua trong từng lượt có lẫn tiếng đỗ. Ở Edge iframe, trừ mẫu lẫn cả hai tiếng cho hệ số đỗ 1,43 nhưng tương quan chỉ 0,845, dưới ngưỡng 0,90 của phép kiểm chồng âm. Có thể kiểm chéo vì bảy lần hai tiếng trùng mốc và lần cuối trong Edge iframe lệch 256 mẫu. Khi căn theo tiếng thua và lấy hiệu hai bản ghi, kết quả khớp với một tiếng đỗ đơn trừ đi chính nó dịch 256 mẫu, tương quan 0,9999988, hệ số 0,999976. Lấy mẫu thua từ nhóm có độ lệch khác để tách ngược tiếng đỗ. Cả 8/8 lần khớp một tiếng đỗ ở tương quan > 0,999996 và sai số tối đa 1 đơn vị PCM16. Xem `Overlap-QA.json`.
+
+**Edge trực tiếp, màn 2, lệnh thứ sáu chọn xe 8.** Bộ đếm ghi hai đoạn 159 và 160 cho cùng thao tác. Đoạn đầu dừng sau 128 mẫu, đoạn sau tiếp tục ở offset 128 mẫu. Sau khi trừ tiếng ghép 158, toàn bộ 128 mẫu đầu và 384 mẫu tiếp theo bằng 0. Mẫu chọn đối chứng có 486 mẫu đầu im. Đoạn 160 khớp một tiếng chọn, tương quan 0,9999995. Trừ tiếng này còn sai khác tối đa một đơn vị PCM16. Điều này giải thích 126 đoạn cho 125 thao tác.
+
+**Edge iframe.** Lệnh thứ tư màn 2 chọn xe 7. Đoạn 151 có 256 mẫu im. Đoạn 152 tiếp tục ở offset 512 mẫu, khớp chính xác phần còn lại của một tiếng chọn. Có thể mất một phần đầu rất ngắn. Lúc thua màn 6, đoạn 519 còn hệ số 0,22 và dừng sau 128 mẫu. Đoạn 520 dùng 0,60 từ offset 256 mẫu. Trước đoạn 520 chỉ có tiếng đỗ. Hai cặp này đều đạt ngưỡng ở cả hai đoạn do trỏ vào cùng tín hiệu trong cửa sổ tìm kiếm. 112 đoạn chọn tương ứng 111 dạng sóng riêng và 3 đoạn thua tương ứng 2 dạng sóng riêng.
+
+### Ngắt âm và lưu tùy chọn
+
+- **S08.** Ba khoảng ẩn tab mỗi lượt, trước lệnh đầu, ở hộp thoại và lúc xe ngang, đều có PCM bằng 0 tới lệnh tiếp theo sau khi hiện lại. Khi ngắt giữa tiếng thắng, cảnh báo và hai lượt xe ngang, trừ click UI nếu có rồi kiểm đến lệnh mới. Cả 16 lần đều không còn mẫu dư. Các đoạn ngắn 151, 159 và 519 khi thay nguồn đã được kiểm riêng như trên.
+- **S09.** Thời lượng đoạn vừa tắt (`toggle`) và đoạn sau khi tải lại (`mute`) lần lượt là 14,165 và 13,141 s ở Chrome trực tiếp, 14,336 và 13,397 s trong Chrome iframe, 14,080 và 13,312 s ở Edge trực tiếp, 14,251 và 13,397 s trong Edge iframe. Mọi mẫu đều bằng 0. `toggle` chỉ có lệnh Chơi đầu quá offset. `mute` không có start. Bật lại có 15 dạng sóng riêng gồm 2 click, 6 chọn, 4 đỗ, 2 ghép và 1 thắng. Sau khi tải lại có đúng 1 click Chơi trên mỗi lượt.
+- **Edge trực tiếp khi bật lại.** Lệnh 0 yêu cầu dừng ngay nhưng đồng hồ khi ghi stop đã tiến 256 mẫu. 512 mẫu trước lệnh 1 đều im. Cả hai lệnh trỏ cùng mẫu 651392. Trừ một click đối chứng còn đúng 0.
+- **Giới hạn của D03.** Lượt tắt tiếng dừng vì trùng tên ảnh `silent-lobby.png`. Dùng `Chrome-direct-D03-mute/toggle.wav` và ba phép đo sau trong `Chrome-direct-D03-resume` từ cùng hồ sơ thử. Bỏ bản ghi dở `partial`.
+
+Bằng chứng tại `E:/VNGGAME/CarMatch-Release/Builds/Upgrade05/Checks/` theo tên lượt, gồm `*-info.json`, `*-mix.json`, `*.wav` và nhật ký thao tác. Phân tích của 06 trong `Builds/Upgrade05/QA/` của worktree U5 gồm `Signal-audit.mjs`, `Stop-check.cjs`, `Burst-check.cjs` và `*-QA.json`. Xem `Edge-direct-D05-burst-QA.json` cho đoạn ngắn lẫn tiếng ghép và `Overlap-check.cjs` cho phép đối chiếu giữa các lượt.
+
+### U5-W · Đối chiếu bổ sung của 00
+
+- Xác nhận bằng ảnh và pixel ở 16 cặp nút theo `panels-U5.csv`, chênh 0 px. 767 khung làn trong bốn CSV `edges-*`, mọi outerDelta bằng 0. Thử trực tiếp ở ba khổ, iframe 390 × 700 cùng nguồn và fullscreen. Chữ nhỏ ở 640 × 308. Sao vàng trên thẻ gợi ý vàng khó phân biệt hơn trên nền kem.
+- `audit.mjs` giữ kết quả 17/21 từng môi trường. Bốn mục đỏ gồm click Chơi đầu và ba phép đếm thô chọn, kết quả và bật lại. Đối chiếu đoạn âm và mẫu PCM ở trên giải thích ba phép đếm. Cả bốn lần giữ Chơi 250 ms trên hồ sơ mới có tín hiệu ngay ở click đầu. Xem `*-Hold250/hold-mix.json`.
+- 00 đã nghe bốn đoạn `highlights.wav` dưới thư mục lượt chính, gồm 9 loại âm và thao tác nhanh. Tiếng đỗ nhẹ hơn ghép, cảnh báo và tiếng xe ngang phân biệt được, chưa nghe vỡ rõ. Đã nghe bản ghi Web trước loa. CHƯA NGHE qua thiết bị vật lý. Không đánh dấu đạt cho mọi lần phát.
+- **P06 · Hồ sơ cũ.** Chrome trực tiếp trên loopback riêng 8796 dùng U2 đã build để tạo hồ sơ v1, sau đó phục vụ nguyên năm tệp U5 cùng origin. `Chrome-direct-Legacy05` và `Chrome-direct-Upgrade05` lưu bằng chứng. 5 màn đã thắng, 15 sao được giữ, mở màn 6. Không tạo thời gian giả cho thành tích cũ. Bảng màn 1 hiện 00:18,30 một sao rồi 00:12,19 hai sao. Sau reload còn bestTimeCs 1219, bestTimeStars 2 và preservedStars 3. Hồ sơ v2 mới kiểm riêng qua reload ở cả bốn tổ hợp.
+- Xem [báo cáo](UPGRADE_05_REPORT.md) về 7 lỗi build và log gốc. ZIP chẩn đoán chỉ dùng thử cục bộ.
+
 # Upgrade 04 · QA 06 · Phương án A
 
 **U4-Q0 · Chuẩn bị ngày 17/12/2026.** Đã nhận U4-00 tại `1c71353cd7db4098d96227880701ca271e944dd3`, nhánh `upgrade/04-q0`. Theo [mục 1–9](CARMATCH_UPGRADE_04.md), [trạng thái](UPGRADE_04_STATUS.md) và [API v1.3](API_CONTRACT.md). Chỉ thay hình ảnh. U4-S và S01–S04 **SKIPPED_BY_SCOPE**, không nhập âm, không thêm loa, không có lượt nghe.
