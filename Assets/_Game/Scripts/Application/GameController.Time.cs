@@ -82,8 +82,6 @@ namespace CarMatch.Application
 
         private void SyncTime()
         {
-            if (state == null)
-                return;
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (timeSource == null)
             {
@@ -93,7 +91,7 @@ namespace CarMatch.Application
                 {
                     stamp = (long)CarMatch_ReadClock();
                     browserUs = stamp >> 3;
-                    Consume();
+                    if (state != null) Consume();
                     lostFocus = (stamp & 1) != 0;
                     hidden = (stamp & 2) != 0;
                     SetPause(PauseReason.Focus, lostFocus);
@@ -102,7 +100,7 @@ namespace CarMatch.Application
                 return;
             }
 #endif
-            Consume();
+            if (state != null) Consume();
         }
 
         private void SetPause(PauseReason reason, bool value)

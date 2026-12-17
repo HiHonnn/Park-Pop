@@ -17,7 +17,8 @@ namespace CarMatch.Application
 
         [SerializeField] private BoardView board;
         [SerializeField] private GameHud hud;
-        [SerializeField] private SfxPlayer sfx = new SfxPlayer();
+        [SerializeField, InspectorName("Audio"), Tooltip("Nhạc, mức trộn và tệp âm dùng chung trên Board.")]
+        private SfxPlayer sfx = new SfxPlayer();
         [SerializeField, Min(0f)] private float pressInterval = .12f;
 
         private readonly List<CarMotion> pending = new List<CarMotion>(MaxPending);
@@ -209,7 +210,7 @@ namespace CarMatch.Application
             if (!focused)
                 waitForRelease = Touchscreen.current?.press.isPressed == true;
 #else
-            lostFocus = !focused && state != null;
+            lostFocus = !focused;
             SetPause(PauseReason.Focus, lostFocus);
             if (!focused)
                 waitForRelease = Mouse.current?.leftButton.isPressed == true ||
@@ -238,6 +239,7 @@ namespace CarMatch.Application
 
         private void OnDisable()
         {
+            sfx.EndMusic();
             sfx.StopAll();
 #if UNITY_EDITOR
             if (demoActive)
@@ -321,6 +323,8 @@ namespace CarMatch.Application
             if (phase != Phase.Start)
                 return;
 
+            SyncTime();
+            sfx.BeginMusic();
             sfx.Play(SfxId.UiClick);
             CancelPresentation();
             StartCoroutine(StartAfterClick(generation));
@@ -694,6 +698,17 @@ namespace CarMatch.Application
                 waitForRelease = false;
 
             SyncTime();
+            sfx.TickMusic(MusicContext(), Time.unscaledDeltaTime);
+        }
+
+        private MusicState MusicContext()
+        {
+            if (phase == Phase.Win || phase == Phase.Lose)
+                return MusicState.Result;
+            if (phase != Phase.Playing && phase != Phase.Resolving && phase != Phase.ConfirmExit)
+                return MusicState.Lobby;
+            return traffic.Phase == TrafficPhase.Warning || traffic.Closed
+                ? MusicState.Traffic : MusicState.Gameplay;
         }
 
         private void AdvanceMatch(long deltaUs)

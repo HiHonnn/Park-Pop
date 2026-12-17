@@ -132,7 +132,7 @@ namespace CarMatch.Tests.PlayMode
             enabledInMemory = true;
             optionWrites = 0;
             cues.Clear();
-            InstallSound();
+            InstallSound(TestContext.CurrentContext.Test.MethodName != nameof(Music_OneLoopFocusToggleTrafficAndResults));
             hud = Field<Component>(controller, "hud");
             panel = Field<GameObject>(hud, "resultPanel");
             results = panel.AddComponent<ResultCounter>();
@@ -156,6 +156,8 @@ namespace CarMatch.Tests.PlayMode
             var start = Field<GameObject>(hud, "startPanel");
             Assert.That(Phase, Is.EqualTo("Start"));
             Assert.That(start.activeInHierarchy, Is.True);
+            Assert.That(Starts, Is.Zero);
+            Assert.That(Music.isPlaying, Is.False);
             Assert.That(Field<GameObject>(hud, "header").activeInHierarchy || panel.activeSelf, Is.False);
             Assert.That(Button("play").GetComponentInChildren<Text>().text, Is.EqualTo("Chơi"));
             Assert.That(UnityEngine.Application.productName, Is.EqualTo("Park & Pop"));

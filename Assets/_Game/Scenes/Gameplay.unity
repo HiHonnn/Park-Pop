@@ -2403,6 +2403,7 @@ MonoBehaviour:
   board: {fileID: 1826335698}
   hud: {fileID: 620272643}
   sfx:
+    bgm: {fileID: 8300000, guid: b235ef0cab2a295a8a3e8a27d2d6018a, type: 3}
     uiClick: {fileID: 8300000, guid: 236787e1e8e871e49bc09645424317cd, type: 3}
     carSelect: {fileID: 8300000, guid: 205048a614dc4b341ae6765b6583c2c3, type: 3}
     carBlocked: {fileID: 8300000, guid: 4606e7d35d8e89240bf50ae3292c9636, type: 3}
