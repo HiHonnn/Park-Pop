@@ -8,6 +8,7 @@ using CarMatch.Data;
 using CarMatch.Domain;
 using NUnit.Framework;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.TestTools;
 using UnityEngine.UI;
 
@@ -211,6 +212,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(ContinueButton.GetComponentInChildren<Text>().text,
                 Is.EqualTo(completed == total ? "Chơi lại" : "Tiếp tục"));
             Assert.That(Field<Text>(Lobby, "summary").text, Is.EqualTo($"Đã vượt {completed}/{total} màn"));
+            Assert.That((Color32)ContinueButton.image.color, Is.EqualTo(new Color32(255, 211, 78, 255)));
             var levels = Field<IReadOnlyList<LevelDefinition>>(controller, "levels");
             // Khi kho bị từ chối ghi, chỉ dùng kết quả đã biết của phiên trong RAM.
             var scores = new int[total];
@@ -236,6 +238,19 @@ namespace CarMatch.Tests.PlayMode
                 bool open = i < total && i <= completed;
                 Assert.That(Cards[i].interactable, Is.EqualTo(open), $"card {i + 1}");
                 var card = Cards[i].transform;
+                Color32 expected = open ? new Color32(255, 252, 240, 255) :
+                    i < total ? new Color32(232, 241, 234, 255) : new Color32(208, 229, 220, 255);
+                Assert.That((Color32)Cards[i].image.color, Is.EqualTo(expected), card.name);
+                if (open)
+                {
+                    var colors = Cards[i].colors;
+                    Assert.That(Cards[i].transition, Is.EqualTo(Selectable.Transition.ColorTint));
+                    Assert.That(colors.normalColor, Is.EqualTo(Color.white));
+                    Assert.That(colors.selectedColor, Is.EqualTo(colors.normalColor));
+                    Assert.That(colors.pressedColor, Is.EqualTo(ColorBlock.defaultColorBlock.pressedColor));
+                    Assert.That(colors.highlightedColor, Is.EqualTo(ColorBlock.defaultColorBlock.highlightedColor));
+                    Assert.That(colors.fadeDuration, Is.EqualTo(ColorBlock.defaultColorBlock.fadeDuration));
+                }
                 Assert.That(card.Find("Number").GetComponent<Text>().text, Is.EqualTo($"Màn {i + 1}"));
                 Assert.That(card.Find("Lock") != null, Is.EqualTo(!open));
                 Assert.That(card.Find("BestTime"), Is.Null);
@@ -251,6 +266,56 @@ namespace CarMatch.Tests.PlayMode
                     Assert.That(Hint(i + 1), Is.EqualTo(i >= total ? "Sắp ra mắt" : $"Vượt màn {i}"));
                 }
             }
+        }
+
+        [UnityTest]
+        public IEnumerator Lobby_CreamCardsAfterExitLossFocusAndReload()
+        {
+            yield return Click(ButtonCenter("back"));
+            yield return Press("leave");
+            CheckLobby(0, 6);
+
+            // Dữ liệu đã nhập từ phiên cũ, mỗi màn một số sao, màn 4 chưa thắng.
+            storage.Values[V2] = JsonUtility.ToJson(new SavedProgress
+            {
+                version = 2, importedV1 = true, lastWonId = "level_03",
+                records = Enumerable.Range(1, 3).Select(i => new SavedRecord
+                {
+                    levelId = $"level_{i:00}", won = true, preservedStars = i
+                }).ToArray()
+            });
+            yield return ReloadProgress();
+            yield return Choose(3);
+            yield return Replay(Losses[0], false, 7, 6);
+            yield return Press("resultLobby");
+            CheckLobby(3, 6);
+
+            EventSystem.current.SetSelectedGameObject(Cards[2].gameObject);
+            InvokeController("OnApplicationFocus", false);
+            yield return null;
+            InvokeController("OnApplicationFocus", true);
+            yield return new WaitForSecondsRealtime(.2f);
+            CheckLobby(3, 6);
+            Assert.That(Cards[2].image.canvasRenderer.GetColor(), Is.EqualTo(Color.white));
+            EventSystem.current.SetSelectedGameObject(null);
+            yield return ReloadProgress();
+            foreach (var size in new[] { new Vector2Int(1280, 720), new Vector2Int(640, 308), new Vector2Int(390, 648) })
+            {
+                yield return SetTarget(size.x, size.y);
+                CheckLobby(3, 6);
+                Inside(UiCenter(ContinueButton));
+                Inside(UiCenter(Cards[3]));
+                Capture($"lobby-mixed-{size.x}x{size.y}");
+                yield return null;
+            }
+
+            InstallStorage(new MemoryProgress());
+            storage.Values[V1] = LegacyWins(6);
+            yield return ReloadProgress();
+            CheckLobby(6, 6, 18);
+            yield return ReloadProgress();
+            CheckLobby(6, 6, 18);
+            yield return ContinueFromLobby(6);
         }
 
         Vector2 UiCenter(Button button)

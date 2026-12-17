@@ -192,14 +192,20 @@ namespace CarMatch.UI
                 bool open = progress.Unlocked(levels, i);
                 int best = future ? 0 : progress.Stars(levels[i].Id);
                 Color background = future ? new Color32(208, 229, 220, 255) :
-                    !open ? new Color32(232, 241, 234, 255) : i == suggested ? HudElements.Gold : HudElements.Cream;
+                    !open ? new Color32(232, 241, 234, 255) : HudElements.Cream;
 
                 var card = ui.ActionButton(content, "Level" + (i + 1), null, background, 254, 136, 0, 0);
                 cards.Add(card);
                 card.interactable = open;
                 card.transition = open ? Selectable.Transition.ColorTint : Selectable.Transition.None;
                 if (open)
+                {
+                    // Giữ phản hồi Hover và Pressed, bỏ màu bám khi EventSystem giữ lựa chọn.
+                    var colors = card.colors;
+                    colors.selectedColor = colors.normalColor;
+                    card.colors = colors;
                     card.onClick.AddListener(() => choose(index));
+                }
 
                 Color ink = open ? HudElements.Ink : new Color32(72, 99, 103, 255);
                 // Bỏ 5/96 chiều cao bóng ButtonFrame. Khóa nằm riêng ngoài vùng tiêu đề.
