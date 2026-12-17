@@ -10,7 +10,14 @@ Tích hợp tại C:/Users/hoang/.codex/worktrees/upgrade-05-integration/CarMatc
 | U5-S | 03 Audio | I | VERIFIED | 0bdc0a7, 40e1ec8, EditMode 3/3 bộ ghi trong QA/S1 |
 | U5-X | 03 | P, S | VERIFIED | adb6ac4, một listener, đủ 9 slot, Roslyn hai cấu hình |
 | U5-Q | 06 | X, Q0 | VERIFIED | 4748512, 428/428 EditMode, 56/56 Play Mode, 272 ảnh, xem QA_REPORT |
-| U5-W | 01, 06 | Q, duyệt SHA | IN PROGRESS | Duyệt 4748512 để build một gói mới, chờ kiểm bốn môi trường |
-| U5-END | 00 | W | NOT RUN | Chờ U5-W |
+| U5-W | 01, 06 | Q, duyệt SHA | PARTIAL | 4748512, 1 build, bốn lượt đủ 6 màn. 7 lỗi Editor, mất click Chơi đầu khi bấm nhanh. Báo cáo f6b8f3f |
+| U5-END | 00 | W | VERIFIED | Bàn giao cục bộ kèm giới hạn U5-W. Chưa phát hành |
 
 Bằng chứng Editor tính từ `Builds/Upgrade05/` của worktree tích hợp. Các mốc từng phần chỉ mô tả phạm vi đã thử. Đếm yêu cầu phát, đo tín hiệu và nghe thử được đánh giá riêng.
+
+## Bàn giao cục bộ
+
+- [Báo cáo và hướng dẫn](UPGRADE_05_REPORT.md) cùng [ma trận thử](QA_REPORT.md) và [nhật ký AI](../AI_LOG.md) tại `f6b8f3f54dc7debd62de925a9e0560bbc71f5a15`. Commit U5-END chỉ cập nhật bảng này. SHA cuối ghi riêng tại `Builds/Upgrade05/HANDOFF.txt`.
+- SHA chạy Unity và Web `4748512a2651edcd3416300ecc594413a840b06b`. Xem `Review.html` trong thư mục bằng chứng. [Chơi thử](http://127.0.0.1:8795/) hoặc [iframe](http://127.0.0.1:8795/embed.html). Nếu máy chủ đã dừng, chạy `Start-CarMatch.cmd` trong `E:/VNGGAME/CarMatch-Release/Builds/Upgrade05/4748512a2651edcd3416300ecc594413a840b06b`.
+- **Sự kiện**. Ghi nhận 9/9 nhóm. **Tín hiệu**. Có PCM của cả 9 nhóm trên bốn môi trường. Mất click Chơi đầu trong 4/4 lượt bấm nhanh ở hồ sơ mới, giữ 250 ms có tiếng ở cả 4. Tắt và tải lại giữ im lặng. **Nghe**. 00 đã nghe bốn bản ghi, CHƯA NGHE qua loa người chơi.
+- U5-END xác nhận đã bàn giao đúng phạm vi. U5-W còn PARTIAL, giữ cờ lỗi gốc. Dừng tại nhánh tích hợp.
