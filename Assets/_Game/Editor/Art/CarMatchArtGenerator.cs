@@ -70,7 +70,10 @@ namespace CarMatch.Editor.Art
                 mesh.Face(ShapeBuilder.Ring(.345f, .407f, 0, .003f, .124f)));
             var tile = Shape("RoadTile", mesh => mesh.Shell(.5f, .5f, 0, -.05f, 0, .025f, .009f));
             var block = Shape("WallBlock", mesh => mesh.Shell(.47f, .47f, 0, 0, .29f, .086f, .055f));
-            var readyMesh = LoadOrCreate($"{Generated}/Meshes/ReadyLights.asset", BuildReadyLights);
+            var readyMesh = LoadOrCreate($"{Generated}/Meshes/ReadyLights.asset", () => BuildReadyLights(lamp));
+            // Trước đây hai đầu dùng chung mesh. Giữ nguyên kích thước và vị trí quầng đỏ.
+            var rearMesh = LoadOrCreate($"{Generated}/Meshes/RearLights.asset", () =>
+                BuildLampPair("RearLights", .162f, .296f, .124f, .252f, .409f));
             var ready = EffectMaterial("ReadyLights", Effect.Headlights);
             var tail = EffectMaterial("RearLights", Effect.TailLights);
             var ivory = Paint("TrafficIvory", new Color32(255, 245, 217, 255));
@@ -122,7 +125,7 @@ namespace CarMatch.Editor.Art
                 var glow = lights.GetComponent<MeshRenderer>();
                 glow.shadowCastingMode = ShadowCastingMode.Off;
                 glow.receiveShadows = false;
-                AddRearLights(lights, tail);
+                AddRearLights(lights, rearMesh, tail);
                 lights.gameObject.SetActive(false);
                 AddExhaust(root, smoke);
                 var contact = Part(root, "ContactShadow", shadow, tire, Vector3.zero, Vector3.one);
@@ -133,8 +136,7 @@ namespace CarMatch.Editor.Art
                 foreach (int side in new[] { -1, 1 })
                 {
                     string suffix = side < 0 ? "Left" : "Right";
-                    Part(chassis, "Headlight" + suffix, lamp, glass,
-                        new(side * .162f, .214f, .373f), Vector3.one);
+                    Part(chassis, "Headlight" + suffix, lamp, glass, HeadlightPosition(side), Vector3.one);
                     Part(chassis, "TailLight" + suffix, lamp, rear,
                         new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
                 }
@@ -163,30 +165,40 @@ namespace CarMatch.Editor.Art
             Debug.Log("Car Match hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
         }
 
-        private static void AddRearLights(Transform lights, Material tail)
+        private static void AddRearLights(Transform lights, Mesh mesh, Material tail)
         {
-            var rear = Part(lights, "RearLights", lights.GetComponent<MeshFilter>().sharedMesh,
-                tail, Vector3.zero, Vector3.one);
+            var rear = Part(lights, "RearLights", mesh, tail, Vector3.zero, Vector3.one);
             rear.localRotation = Quaternion.Euler(0, 180, 0);
             var renderer = rear.GetComponent<MeshRenderer>();
             renderer.shadowCastingMode = ShadowCastingMode.Off;
             renderer.receiveShadows = false;
         }
 
-        // Mặt phẳng ngay trên chóa đèn, luôn hướng lên khi xe quay quanh Y.
-        private static Mesh BuildReadyLights()
+        private static Vector3 HeadlightPosition(int side) => new(side * .162f, .214f, .373f);
+
+        private static Mesh BuildReadyLights(Mesh lamp)
+        {
+            // Cùng neo với kính trên Body. Tâm UV nằm ngay trên mặt trên, cách 0,002 để tránh z-fighting.
+            var right = HeadlightPosition(1);
+            var bounds = lamp.bounds;
+            return BuildLampPair("ReadyLights", right.x, right.y + bounds.max.y + .002f,
+                .122f, right.z + bounds.min.z, right.z + bounds.max.z);
+        }
+
+        private static Mesh BuildLampPair(string name, float offset, float y, float halfWidth,
+            float minZ, float maxZ)
         {
             var vertices = new List<Vector3>();
             var uv = new List<Vector2>();
-            foreach (float x in new[] { -.162f, .162f })
+            foreach (float x in new[] { -offset, offset })
             {
-                vertices.Add(new(x - .124f, .296f, .252f));
-                vertices.Add(new(x - .124f, .296f, .409f));
-                vertices.Add(new(x + .124f, .296f, .409f));
-                vertices.Add(new(x + .124f, .296f, .252f));
+                vertices.Add(new(x - halfWidth, y, minZ));
+                vertices.Add(new(x - halfWidth, y, maxZ));
+                vertices.Add(new(x + halfWidth, y, maxZ));
+                vertices.Add(new(x + halfWidth, y, minZ));
                 uv.AddRange(new[] { Vector2.zero, Vector2.up, Vector2.one, Vector2.right });
             }
-            var mesh = new Mesh { name = "ReadyLights" };
+            var mesh = new Mesh { name = name };
             mesh.SetVertices(vertices);
             mesh.SetUVs(0, uv);
             mesh.SetTriangles(new[] { 0, 1, 2, 0, 2, 3, 4, 5, 6, 4, 6, 7 }, 0);
@@ -197,36 +209,38 @@ namespace CarMatch.Editor.Art
 
         private enum Effect { Headlights, TailLights, Smoke }
 
+        private static Texture2D BuildEffectTexture(string name, Effect effect)
+        {
+            const int size = 32;
+            var mask = new Texture2D(size, size, TextureFormat.RGBA32, false)
+                { name = name, wrapMode = TextureWrapMode.Clamp };
+            for (int y = 0; y < size; y++)
+            for (int x = 0; x < size; x++)
+            {
+                float r = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f;
+                var color = effect switch
+                {
+                    Effect.Headlights => Color.Lerp(Color.white, new Color32(242, 247, 255, 255),
+                        Mathf.InverseLerp(.33f, .60f, r)),
+                    Effect.TailLights => Color.Lerp(new Color(1, .88f, .82f), new Color(1, .035f, .09f),
+                        Mathf.InverseLerp(.19f, .48f, r)),
+                    _ => Color.white
+                };
+                float inner = effect == Effect.Headlights ? .48f : .6f;
+                color.a = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(inner, 1, r));
+                mask.SetPixel(x, y, color);
+            }
+            mask.Apply(false);
+            return mask;
+        }
+
         private static Material EffectMaterial(string name, Effect effect)
         {
             string shaderName = effect == Effect.Smoke
                 ? "Universal Render Pipeline/Particles/Unlit" : "Universal Render Pipeline/Unlit";
             var shader = Shader.Find(shaderName);
             if (!shader) throw new InvalidOperationException($"Thiếu shader {shaderName}.");
-            var texture = LoadOrCreate($"{Generated}/Textures/{name}.asset", () =>
-            {
-                const int size = 32;
-                var mask = new Texture2D(size, size, TextureFormat.RGBA32, false)
-                    { name = name, wrapMode = TextureWrapMode.Clamp };
-                for (int y = 0; y < size; y++)
-                for (int x = 0; x < size; x++)
-                {
-                    float r = new Vector2(x - 15.5f, y - 15.5f).magnitude / 15.5f;
-                    var color = effect switch
-                    {
-                        Effect.Headlights => Color.Lerp(new Color(1, 1, .82f), new Color(1, .68f, .04f),
-                            Mathf.InverseLerp(.22f, .55f, r)),
-                        Effect.TailLights => Color.Lerp(new Color(1, .88f, .82f), new Color(1, .035f, .09f),
-                            Mathf.InverseLerp(.19f, .48f, r)),
-                        _ => Color.white
-                    };
-                    float inner = effect == Effect.Headlights ? .42f : .6f;
-                    color.a = Mathf.SmoothStep(1, 0, Mathf.InverseLerp(inner, 1, r));
-                    mask.SetPixel(x, y, color);
-                }
-                mask.Apply(false);
-                return mask;
-            });
+            var texture = LoadOrCreate($"{Generated}/Textures/{name}.asset", () => BuildEffectTexture(name, effect));
             return LoadOrCreate($"{Generated}/Materials/{name}.mat", () =>
             {
                 var material = new Material(shader) { name = name, renderQueue = (int)RenderQueue.Transparent };
