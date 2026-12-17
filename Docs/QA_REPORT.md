@@ -1,3 +1,71 @@
+# Upgrade 04 · QA 06 · Phương án A
+
+**U4-Q0 · Chuẩn bị ngày 17/12/2026.** Đã nhận U4-00 tại `1c71353cd7db4098d96227880701ca271e944dd3`, nhánh `upgrade/04-q0`. Theo [mục 1–9](CARMATCH_UPGRADE_04.md), [trạng thái](UPGRADE_04_STATUS.md) và [API v1.3](API_CONTRACT.md). Chỉ thay hình ảnh. U4-S và S01–S04 **SKIPPED_BY_SCOPE**, không nhập âm, không thêm loa, không có lượt nghe.
+
+**Chưa chạy nghiệm thu 04.** Chờ 00 cấp lượt chụp nền sau U4-C, dùng bản sao riêng của SHA nền trước sửa. U4-Q cần Q0 và V. U4-W cần Q đạt, 00 duyệt SHA và 01 bàn giao gói. Chưa sửa test, chưa chạy Editor hoặc Web. Toàn bộ ô NOT RUN chưa có SHA thực thi, ảnh ứng viên hoặc kết quả thực tế. Khi chạy, ghi từng ca theo SHA nguồn, nhánh, người thực hiện, giờ, môi trường, hồ sơ, bước và ID xe, trạng thái mong đợi/thực tế, ảnh trước/sau, log hoặc XML, mức lỗi, giới hạn và lần thử lại. Tách ảnh tham chiếu, kết quả 03, thao tác của 06 và chứng cứ 01/03/07.
+
+## Hồ sơ thử và mốc đối chiếu
+
+- Thư mục cục bộ `E:/VNGGAME/CarMatch-QA/Builds/Upgrade04/Q0/` có README.md, profiles.tsv, Profiles.log, U3-tests.csv, U3-lane.csv, Nearby03.tsv, T04-input.csv, Web03.tsv và công cụ đo. Tám ảnh 01–08.webp tại `E:/VNGGAME/CarMatch/Builds/Upgrade04/Input/References/` chỉ dùng đọc yêu cầu. 01–03 cho thẻ, 04 cho đèn, 05 cho popup, 06 cho HUD, 07 cho làn, 08 cho mẫu sọc. Không nhập vào dự án.
+- Mỗi ca lấy riêng một nhóm khóa trong profiles.tsv. Gắn MemoryProgress bằng InstallStorage → SetKeyedProgressStorage trước LoadLobby. Kiểm khóa `other=keep`, không ghi v1, đếm lần ghi v2, nạp lại chính kho đó rồi bỏ khi hết ca. Không chạm PlayerPrefs thật. Mỗi lượt Web dùng hồ sơ trình duyệt thử mới, chỉ dùng lại cùng origin và hồ sơ trong bước reload/chuyển phiên bản.
+- 06 đã biên dịch công cụ ngoài dự án bằng Mono đi kèm Unity 6000.3.10f1 trên Windows. Dùng LevelProgress và kiểu dữ liệu của SHA nền, thay API PlayerPrefs bằng hàm báo lỗi nếu bị gọi. Đã kiểm nạp lại 7/7 bộ dữ liệu dưới đây. Thời gian là số dựng cho fixture, chưa đo người chơi. Đây chỉ là kiểm tra dữ liệu Q0.
+
+| Hồ sơ | Dữ liệu đầu vào | Sảnh dự kiến |
+|---|---|---|
+| fresh | Không có khóa v1/v2 | 0/6, 0/18, đề xuất 01 |
+| one | 01 thắng 405 cs | 1/6, 3/18, mở 02 |
+| mixed | 01–03 lần lượt 1650, 1550, 1055 cs | 1/2/3 sao, 6/18, 04 mở, 05–06 khóa, 07–10 chờ |
+| five | 01–05 ba sao có thời gian | 5/6, 15/18, Tiếp tục vào 06 |
+| legacy | Chỉ v1, 5 bản ghi đảo thứ tự theo ID | Nhập một lần, 15/18, chưa có giờ, mở 06 |
+| preserved | V1 và v2 đã nhập, chơi 01 được 1 sao | Sảnh giữ 3 sao cho 01, 15/18. Popup lượt chậm hiển thị 1 sao |
+| full | Sáu kỷ lục ba sao, vừa thắng 06 | 6/6, 18/18, Chơi lại 06, vẫn chọn lại 01 |
+
+**Nền 03.** Git không có diff Assets, Packages, ProjectSettings giữa SHA nền với Editor `cd8e22c10653f4b914505b9b2e8bd48e92a61ca6` và Web `030010f42d5a6d8036e0461f804fa3229bd6d51a`. Q0 đọc lại XML trong `../../Upgrade03/Q-010c072/Final/Run/` (tính từ Q0), 425 EditMode và 49 Play Mode đạt, không skip. Đối chiếu hash 252 PNG Run và 928 PNG bốn lượt full tại `../../Upgrade03/W-030010f/`. P05 cho bốn cỡ, G03-driving và K08-braking cho chuyển động, T04 cho xe cuối. Web 03 có 24/24 ca đổi tab. Các số trên chỉ thuộc 03.
+
+## Ma trận nghiệm thu theo mục 8
+
+06 kiểm độc lập. Cột nhóm chỉ nơi nhận lỗi. P dùng Play Mode với đồng hồ kiểm soát khi cần, E dùng EditMode, D dùng Dashboard/Replay, W dùng Web. Mỗi ảnh ghi kích thước canvas thật và thời điểm gameplay. Cùng mã V trong các đợt trước không thay thế ca dưới đây.
+
+| ID | Môi trường · nhóm | Cách thử và bằng chứng | Kỳ vọng | Kết quả 04 |
+|---|---|---|---|---|
+| V01 | P/W · 03 | fresh, chụp đầu/cuối danh sách, bấm từng loại thẻ | 01 ba sao rỗng. 02–06 khóa đúng điều kiện, 07–10 Sắp ra mắt. Đủ mười thẻ, chỉ 01 chơi được | NOT RUN |
+| V02 | P/W · 03 | one, mixed, preserved. Mở khóa, thắng, quay lại nhiều lần, chụp đủ bốn trạng thái | Hai hàng, ba vị trí sao rõ trên vàng và kem, không nền chữ nhật, mục tiêu hay kỷ lục. Không sót khóa, nội dung hoặc listener. Tổng sao còn nền | NOT RUN |
+| V03 | P/W · 03 | Đo thẻ 1, 6, 10 ở rộng và hẹp theo Layout.tsv | Tâm tiêu đề và hàng dưới theo mặt nút bỏ bóng, sai số làm tròn 1–2 px. Khóa riêng bên phải, không đè chữ | NOT RUN |
+| V04 | P/W · 03 | Thắng 03 và 06, chơi chậm hơn, thử legacy và preserved. Chụp kết quả 1/2/3 sao và Hoàn thành | Hàng sao không nền, giữ thẻ kem, animation, giờ và kỷ lục. Popup dùng sao lượt mới, sảnh dùng sao tốt nhất. Giữ “Đã giữ thành tích trước đây” | NOT RUN |
+| V05 | P/W · 03 | Sảnh, Tiếp tục, Màn tiếp, Chơi lại, reload. So chữ và phần trống | Không còn “3 sao trong” ở thẻ hay HUD. Trước lệnh hợp lệ đầu tiên 00:00. Giữ đếm xe, Đợi xe qua, Đang đỗ… và lỗi lưu | NOT RUN |
+| V06 | P/W · 03 | five vào 06, chờ 10 s, bấm nền/xe chặn rồi chọn 0. Chụp hướng dẫn, lúc 5 s, khi chữ biến mất | Biển trước lệnh đầu tĩnh. Câu hướng dẫn và cảnh báo không chạm bóng HUD hoặc sân, tối đa hai dòng, không nhảy sân | NOT RUN |
+| V07 | P/W · 03/07 | Cận cùng xe đỏ tắt/bật, kính/lõi/quầng hai bên. Kiểm năm màu, bốn hướng, rung, rẽ, chờ, dồn, đỗ, so GUID/fileID qua hai lượt sinh của 07 | Lõi trắng giữa kính, cùng neo thân, hậu/phanh đỏ. Bị chặn không có quầng, sẵn sàng/chạy/chờ sáng, đỗ tắt. 640×308 vẫn phân biệt được. Khói, collider và camera giữ nguyên | NOT RUN |
+| V08 | P/W · 03 | Chụp 6,99 s, 7 s, Draining, Crossing, Open với đường trống và có xe thoát | Thanh đỏ trắng chéo nằm trên vạch cũ, gọn trong đường, không đè đèn. Bật khi đóng đến khi mở lại. Xe đã vào được ra hết. Giữ vạch giữa làn, bảy ô, không collider mới | NOT RUN |
+| V09 | P · 03 | Đồng hồ giả, ba cặp khung mỗi đầu ở 25/50/75% chiều dài xe, so với giữa làn và khung đối chứng | Chỉ thấy phần trong lòng đường, đủ màu, không rò bánh, kính, đèn, bóng hay quầng. Xem phép đo dưới | NOT RUN |
+| V10 | P/W · 03 | Clip trọn đợt và chuỗi khung trước vào, giữa, sau ra. Xem từng khung hai mép | Mũi vào trước, ra trước, đuôi khuất cuối. Không bật/tắt nguyên xe, thu nhỏ, mờ toàn xe, bóng ma, mất biển hay thủng nền | NOT RUN |
+| V11 | P/W · 03/01 | Khi đang ở mỗi mép, lần lượt resize, fullscreen, modal, đổi tab rồi tiếp tục, restart. Lưu ảnh ngay khung đầu, trace hai tab | Cắt bám bản đồ, không chớp, không bù giờ, nhân đôi hay tự chọn. Restart xóa lượt cũ | NOT RUN |
+| V12 | E/P/W · 03 | 06 chọn 0 1 2 3 4 5 rồi 8, lượt khác kết thúc bằng 6. So seq, khay sau ổn định, ảnh Retry | 8 ghép [0,4,8], còn [1,5,2,3]. 6 thua đầy bảy ô, còn 11 xe. Giữ giới hạn 120 ms, bảy lệnh chờ | NOT RUN |
+| V13 | E/P · 03 | Phát T04-input.csv ở 30/60 Hz và khung dài. So Waiting, LaneEnter, Parked, Finish, lần ghi và sao | ID 17 chờ từ 17,685715 s, vào làn 18,073399 s, chốt 18,917684 s (1892 cs, 3 sao) đúng một lần khi đỗ. Không chốt theo khung xe ngang vừa khuất | NOT RUN |
+| V14 | E/P/D · 03/05 | Solve All, Replay 06, Pause/Next khi chờ. 07 riêng có và không lịch, so hash kho trước/sau | 6/6 thắng, 87 lệnh. Replay không lưu, camera và mép dùng kích thước thật, không phụ thuộc ID. Fixture không vào bản phát hành | NOT RUN |
+| V15 | P/W · 03/01 | five, legacy, full, reload, cuộn tay trong iframe xuống 09–10 rồi về 01, chụp trước/sau và chọn 01 | 5/6 và 15/18 rồi 6/6 và 18/18, huy hiệu còn nền, không cắt tên hoặc cướp cuộn. 01 chọn đúng một lần | NOT RUN |
+| S01 | Nút và input | Phương án A | Ngoài phạm vi | SKIPPED_BY_SCOPE |
+| S02 | Đỗ, ghép và kết quả | Phương án A | Ngoài phạm vi | SKIPPED_BY_SCOPE |
+| S03 | Giao thông và loa | Phương án A | Ngoài phạm vi | SKIPPED_BY_SCOPE |
+| S04 | Nghe thử Web | Phương án A | Ngoài phạm vi | SKIPPED_BY_SCOPE |
+
+## Ghép ảnh trước và sau
+
+1. Chụp hai bộ riêng cùng hồ sơ, camera, mức zoom, viewport, seed, chuỗi lệnh, seq, pha, đợt và activeUs. Giữ ảnh gốc, SHA và log. Geometry.cjs đo tâm theo mặt thẻ, lề khóa và hai khe hở quanh chữ. Các mốc 30/68% chiều cao và tăng 8–12 px ở mẫu rộng 1911 chỉ là hướng chỉnh. Không áp cùng số pixel cho mọi cỡ.
+2. Ưu tiên V09–11. Bản nền dùng mesh CrossTrafficVisual, camera trực giao. Chưa chốt cách cắt của 03. Lấy hai mép trong mặt đường qua camera. Trong bản sao đo, chụp hai PNG tại **cùng tick** có và không vẽ riêng toàn bộ xe ngang, kể cả ContactShadow. Giữ nguyên người chơi, biển và làn. Hoàn nguyên renderer ngay. Không trừ ảnh của hai thời điểm chơi khác nhau.
+3. Chạy `node Phase.cjs compare before.tsv after.tsv metrics.tsv` theo Frames.tsv. Đo chênh RGB ngoài hai mép của từng cặp, tách riêng tối đa 1 px khử răng cưa sát viền. Có chênh ngoài biên phải truy vết. So phần còn lại với giữa làn, kiểm cả bóng và độ sáng bằng mắt. Lúc vào thấy khoảng 1/4, 1/2, 3/4 từ đầu xe. Lúc ra còn 3/4, 1/2, 1/4 phía đuôi. Không dùng diện tích bóng suy ra chiều dài thân.
+4. Open.tsv và Drain.tsv là **mốc tính trước**, chưa phải ảnh. Với đường 9 ô và chiều dài danh nghĩa 0,82 ô của BoardView/CarView nền, tính phần đường đi từ CrossEnter qua từng mép, không lấy 25/50/75% của toàn bộ 1,4 s. Xác nhận lại bằng hình chiếu đầu/đuôi thật sau C. Nếu hình di chuyển khác, tách phép so cùng thời gian và phép đo theo tỷ lệ hiện. Đường trống báo 5 s, đóng 7 s, đi ngang tới 8,4 s. Đợt tiếp báo sau 6 s tính từ lúc mở lại. Trường hợp 03 có xe đang thoát xem `../../Upgrade03/Q-010c072/Final/G10/Images/events.csv`, đóng 7 s, qua 7,314357–8,714357 s. 139 khung cách 50 ms chỉ đủ chỉ dẫn cảnh, không thay sáu cặp chính xác.
+5. Q0 đã chạy tự kiểm ngoại tuyến Node 24.18.0 với số liệu giả cho lệch tâm, khóa, khoảng chữ, pixel lọt mép, vùng khử răng cưa, lệch kích thước và lệch metadata. Chưa dùng công cụ chấm ảnh ứng viên. Lưu riêng ảnh sảnh mixed, popup 1–3 sao và màn cuối, đèn trước/sau, thanh chắn, sáu mốc hai mép, giữa đường, trước/sau và clip trọn đợt.
+
+## Hồi quy cần giữ khi mở U4-Q và U4-W
+
+- **Chưa sửa test.** Đối chiếu lại mã H/V thực trước khi cập nhật Play Mode. `GameplayTests.cs:699` (U17_P04) đang đòi Hint(7) có mục tiêu thời gian. Khi mở 07 phải kiểm Best có ba sao rỗng, không Hint, Legacy, BestTime hoặc chỗ trống cũ. Giữ điều kiện khóa 07 trước đó, thẻ 08 tương lai và luồng chọn/chơi lại/thắng. Không bỏ kiểm ngưỡng mặc định trong dữ liệu.
+- `LobbyProgressTests.cs:155–167, 199–206` đang kiểm màu xám, tên con và chỉ kiểm Best sau thắng. Theo H dự kiến, kiểm cả thẻ mở chưa thắng và thẻ đã thắng. Rating/Best còn RectTransform, không phần vẽ nền, ba Graphic riêng với Symbol=Star. Sao rỗng RGBA (255,252,240,255) viền xanh xám, sao đạt (255,211,78,255) viền nâu vàng. Tách trạng thái bấm, gợi ý và thành tích. Giữ kiểm mất sao ở popup thua, giờ, kỷ lục, thông điệp bảo lưu và lỗi lưu.
+- `GameplayObservations.CheckLitEnds`, G03, K08, P05 và TrafficTests vẫn phải kiểm đèn hai đầu, phanh, chuyển động, trạng thái chờ, collider, thứ tự, UI và focus. Bổ sung vị trí/màu và mép, không thay kiểm logic bằng ảnh. So tên với U3-tests.csv, ghi rõ bổ sung/đổi tên, không bỏ hoặc skip. Chạy EditMode rồi Play Mode trên cùng SHA sau tích hợp, lưu XML, log và CARMATCH_QA_EVIDENCE.
+- **Web NOT RUN.** Web04.mjs dựa trên công cụ 03, mới kiểm cú pháp. Khi 00 duyệt, 01 và 06 dùng chung một ZIP, ghi SHA nguồn, SHA-256, manifest, URL và lệnh mở host thực. Chạy Chrome và Edge trực tiếp và iframe cùng nguồn. Kiểm canvas 640×308, 640×360, 1280×720, 360×640, iframe 390×700 (canvas 390×648) và fullscreen. Đo lại tọa độ trước mỗi nhóm. Kiểm A/B giữ trên nền, nhả ở tab phụ rồi trở về, A rê thẳng không click, B qua nền và bấm mới một lần. Lặp trước lệnh đầu, khi có xe ngang và khi giữ modal. Tách tự động hóa, mô phỏng và thiết bị thật.
+- So console với 03 theo số lần tải và fullscreen. Mỗi lượt full 03 có hai lần tải, 6 lỗi shader, 12 INVALID_ENUM, 4 INVALID_OPERATION, 2 cảnh báo framebuffer, 1 JS_FileSystem_Sync, 45–46 AudioContext, không lỗi Cache.put. Theo dõi cảnh báo mới kể cả khi không tích hợp âm. Chặn bàn giao nếu có shader hồng, che sân, sai kết quả, kẹt xe, mất dữ liệu hoặc tự bấm sau đổi tab. Ghi cách tái hiện, SHA, mức ưu tiên và chuyển nhóm sở hữu qua 00.
+
+---
+
 # Q01 · Báo cáo kiểm thử Car Match
 
 **Q01 · Hồi quy Web ngày 16/12/2026** · [Kết quả Web](#web-q01) trên `9c2d1c7` dựa trên bằng chứng Release. QA đã xác minh HTTP và đối chiếu kết quả. Lượt chơi độc lập của QA bị chặn.
