@@ -2402,6 +2402,16 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::CarMatch.Application.GameController
   board: {fileID: 1826335698}
   hud: {fileID: 620272643}
+  sfx:
+    uiClick: {fileID: 8300000, guid: 236787e1e8e871e49bc09645424317cd, type: 3}
+    carSelect: {fileID: 8300000, guid: 205048a614dc4b341ae6765b6583c2c3, type: 3}
+    carBlocked: {fileID: 8300000, guid: 4606e7d35d8e89240bf50ae3292c9636, type: 3}
+    carPark: {fileID: 8300000, guid: 2be075dc0a58cc34b977477149fbc388, type: 3}
+    matchThree: {fileID: 8300000, guid: 411cb2b86eb9c104f822b135c986f6a2, type: 3}
+    trafficWarning: {fileID: 8300000, guid: a36df4ce2bcf31e4aaee281b42ccbc02, type: 3}
+    trafficPass: {fileID: 8300000, guid: 179f0524cb47f85429fe7d310bd360dc, type: 3}
+    levelWin: {fileID: 8300000, guid: def294942996a0342bc4a8e3882d2855, type: 3}
+    levelLose: {fileID: 8300000, guid: d1cc6a037672e6042824a2547a9c0cb4, type: 3}
 --- !u!114 &1826335698
 MonoBehaviour:
   m_ObjectHideFlags: 0

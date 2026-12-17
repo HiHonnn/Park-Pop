@@ -91,7 +91,8 @@ namespace CarMatch.UI
         private float busyTime;
         private LobbyView lobby;
         private System.Action<int> chooseLevel;
-        private Button back, resume, leave, resultLobby;
+        private Button back, resume, leave, resultLobby, sound;
+        internal event System.Action SoundRequested;
         private GameObject confirmPanel;
         // Giữ tên steps cho phép đo của QA. Nội dung là thời gian.
         private Text steps, parkingStatus, saveWarning;
@@ -181,6 +182,8 @@ namespace CarMatch.UI
             ui.Style(retry);
             ui.Style(next);
             lobby = new LobbyView(transform, ui, Choose);
+            sound = lobby.Sound;
+            sound.onClick.AddListener(() => SoundRequested?.Invoke());
 
             Transform bar = header.transform;
             background = (RectTransform)bar.Find("Background");
@@ -387,6 +390,8 @@ namespace CarMatch.UI
             next.onClick.RemoveListener(onNext);
         }
 
+        internal void SetSound(bool enabled) => lobby.SetSound(enabled);
+
         internal void ShowStart()
         {
             lobby.Root.SetActive(false);
@@ -473,8 +478,7 @@ namespace CarMatch.UI
             ShowResult("Không thể tải màn", detail, false, "Thử lại", canLeave, loadError: true);
         }
 
-        internal void ShowWin(int number, int count, long scoreCs, int stars,
-            int best, long? bestTime, string warning, LevelRules rules)
+        internal void ShowWin(int number, int count, long scoreCs, int stars, string warning)
         {
             for (int i = 0; i < rating.Length; i++)
                 rating[i].SetRating(i < stars);

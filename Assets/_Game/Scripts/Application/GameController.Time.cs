@@ -107,6 +107,7 @@ namespace CarMatch.Application
 
         private void SetPause(PauseReason reason, bool value)
         {
+            RefreshSound();
             if (state == null || ((clock.Reasons & reason) != 0) == value)
                 return;
             clock.Pause(reason, value);
@@ -116,6 +117,8 @@ namespace CarMatch.Application
 
         private void OnApplicationPause(bool paused)
         {
+            if (paused && state == null)
+                sfx.StopAll();
 #if UNITY_EDITOR
             if (demoActive)
                 return;
@@ -207,7 +210,13 @@ namespace CarMatch.Application
         {
             string signal;
             while ((signal = traffic.Transition(ActiveUs, NeedsTraffic)) != null)
+            {
                 Trace(signal, null);
+                if (signal == "Warning")
+                    sfx.Play(SfxId.TrafficWarning);
+                else if (signal == "CrossEnter")
+                    sfx.Play(SfxId.TrafficPass);
+            }
         }
 
         private void ResolveTraffic()
@@ -321,6 +330,8 @@ namespace CarMatch.Application
             if (plan.Session != generation || !arrivals.Add(plan.Seq))
                 return;
             Trace("Parked", plan, slot);
+            if (plan.Move.MatchedCarIds.Count == 0)
+                sfx.Play(SfxId.CarPark);
             RecordWin(plan.Session);
         }
 

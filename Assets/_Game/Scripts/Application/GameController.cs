@@ -17,6 +17,7 @@ namespace CarMatch.Application
 
         [SerializeField] private BoardView board;
         [SerializeField] private GameHud hud;
+        [SerializeField] private SfxPlayer sfx = new SfxPlayer();
         [SerializeField, Min(0f)] private float pressInterval = .12f;
 
         private readonly List<CarMotion> pending = new List<CarMotion>(MaxPending);
@@ -196,6 +197,8 @@ namespace CarMatch.Application
 
         private void OnApplicationFocus(bool focused)
         {
+            if (!focused && state == null)
+                sfx.StopAll();
 #if UNITY_EDITOR
             if (demoActive)
                 return;
@@ -224,6 +227,7 @@ namespace CarMatch.Application
 #if UNITY_WEBGL && !UNITY_EDITOR
             CarMatch_InstallMouseFocusGuard();
 #endif
+            sfx.Initialize(gameObject);
             BindPlayer();
             phase = Phase.Start;
             levels = null;
@@ -234,6 +238,7 @@ namespace CarMatch.Application
 
         private void OnDisable()
         {
+            sfx.StopAll();
 #if UNITY_EDITOR
             if (demoActive)
             {
@@ -249,17 +254,48 @@ namespace CarMatch.Application
         {
             board.CarPressed += SelectCar;
             hud.Bind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby, ChooseLevel);
+            hud.SoundRequested += ToggleSound;
+            hud.SetSound(sfx.Enabled);
         }
 
         private void UnbindPlayer()
         {
             board.CarPressed -= SelectCar;
             hud.Unbind(Play, Restart, Next, RequestExit, Resume, ReturnToLobby);
+            hud.SoundRequested -= ToggleSound;
+        }
+
+        private void ToggleSound()
+        {
+            if (phase != Phase.Lobby)
+                return;
+            sfx.Toggle();
+            hud.SetSound(sfx.Enabled);
+        }
+
+#if UNITY_EDITOR
+        internal void SetSoundTest(System.Action<string> record, System.Func<bool> read,
+            System.Action<bool> write, bool simulate)
+        {
+            sfx.ConfigureTest(record, read, write, simulate);
+            hud.SetSound(sfx.Enabled);
+        }
+#endif
+
+        private void RefreshSound()
+        {
+            bool inactive = lostFocus || hidden;
+#if UNITY_EDITOR
+            inactive |= demoActive;
+#endif
+            sfx.SetSuspended(inactive, phase == Phase.ConfirmExit);
         }
 
         private void CancelPresentation()
         {
             phase = Phase.Loading;
+            sfx.StopGameplay();
+            RefreshSound();
             generation++;
             presentationPaused = false;
             presentationSpeed = 1f;
@@ -285,6 +321,7 @@ namespace CarMatch.Application
             if (phase != Phase.Start)
                 return;
 
+            sfx.Play(SfxId.UiClick);
             CancelPresentation();
             StartCoroutine(StartAfterClick(generation));
         }
@@ -306,6 +343,7 @@ namespace CarMatch.Application
             if (phase == Phase.Start || phase == Phase.Loading || phase == Phase.Lobby)
                 return;
 
+            sfx.Play(SfxId.UiClick);
             CancelPresentation();
             if (levels == null || catalog == null)
                 LoadCatalogue(LevelRepository.LoadAll(), trackProgress);
@@ -402,6 +440,7 @@ namespace CarMatch.Application
         {
             if (phase != Phase.Lobby || !progress.Unlocked(levels, index))
                 return;
+            sfx.Play(SfxId.UiClick);
             CancelPresentation();
             if (catalog == null)
             {
@@ -421,6 +460,7 @@ namespace CarMatch.Application
             SyncTime();
             if (phase != Phase.Playing && (phase != Phase.Resolving || clock.Phase != RunPhase.Finishing))
                 return;
+            sfx.Play(SfxId.UiClick);
             beforeModal = phase;
             phase = Phase.ConfirmExit;
             SetPause(PauseReason.Modal, true);
@@ -433,6 +473,7 @@ namespace CarMatch.Application
                 return;
             SyncTime();
             pressFrame = Time.frameCount;
+            sfx.Play(SfxId.UiClick);
             phase = beforeModal;
             SetPause(PauseReason.Modal, false);
             hud.ConfirmExit(false);
@@ -452,6 +493,7 @@ namespace CarMatch.Application
                 progress = CreateProgress();
             else if (phase != Phase.ConfirmExit && phase != Phase.Win && phase != Phase.Lose)
                 return;
+            sfx.Play(SfxId.UiClick);
             CancelPresentation();
             ShowLobby();
         }
@@ -577,6 +619,7 @@ namespace CarMatch.Application
                 ReserveVisibleGroup();
             hud.ShowRemaining(state.RemainingCarIds.Count);
             Trace("Accepted", plan);
+            sfx.Play(SfxId.CarSelect);
             ResolveTraffic();
             ShowTraffic();
             if (state.Status == GameStatus.Win)
@@ -625,7 +668,13 @@ namespace CarMatch.Application
             shakes++;
             if (PendingCount == 0)
                 stage = Stage.Blocked;
-            yield return board.GetCar(id).Shake(() => clock.PresentationUs);
+            // Lắc trùng hoặc xe đã sẵn sàng sẽ kết thúc trước frame đầu tiên.
+            IEnumerator shake = board.GetCar(id).Shake(() => clock.PresentationUs);
+            if (shake.MoveNext())
+            {
+                sfx.Play(SfxId.CarBlocked);
+                do { yield return shake.Current; } while (shake.MoveNext());
+            }
             if (session != generation)
                 yield break;
             shakes--;
@@ -657,6 +706,7 @@ namespace CarMatch.Application
                 stage = Stage.Matching;
                 MatchCount++;
                 Trace("Matching", activePlan);
+                sfx.Play(SfxId.MatchThree);
                 stageUs = 0;
             }
             MoveResult move = activePlan.Move;
@@ -722,13 +772,14 @@ namespace CarMatch.Application
                 case GameStatus.Win:
                     phase = Phase.Win;
                     clock.Finish();
-                    hud.ShowWin(levelIndex + 1, levels.Count, ScoreCs, stars, progress.Stars(Level.Id),
-                        progress.BestTimeCs(Level.Id), progress.Warning, rules);
+                    hud.ShowWin(levelIndex + 1, levels.Count, ScoreCs, stars, progress.Warning);
+                    sfx.Play(SfxId.LevelWin);
                     break;
                 case GameStatus.Lose:
                     clock.Finish();
                     phase = Phase.Lose;
                     hud.ShowLoss(presentedState.LoseReason);
+                    sfx.Play(SfxId.LevelLose);
                     break;
             }
         }

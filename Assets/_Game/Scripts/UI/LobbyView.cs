@@ -112,11 +112,14 @@ namespace CarMatch.UI
         private readonly ScrollRect scroll;
         private readonly Text summary, stars, warning;
         private readonly Button resume;
+        private readonly Text soundLabel;
+        private readonly HudIcon speaker;
         private readonly List<Button> cards = new List<Button>();
         private int suggested;
         private int columns;
         private bool resetScroll;
         internal GameObject Root { get; }
+        internal Button Sound { get; }
 
         internal LobbyView(Transform parent, HudElements ui, Action<int> choose)
         {
@@ -127,7 +130,7 @@ namespace CarMatch.UI
             var top = HudElements.Rect(page, "Top", 552, 126);
             top.anchorMin = top.anchorMax = new Vector2(.5f, 1);
             top.anchoredPosition = Vector2.down * 71;
-            ui.Label(top, "Heading", "Chọn màn", 48, 450, 0, 26);
+            ui.Label(top, "Heading", "Chọn màn", 48, 284, 0, 26);
             summary = ui.Label(top, "Completed", "", 28, 300, -91, -29);
             var score = ui.Panel(top, "Score", HudElements.Ink, 176, 51, 151, -29);
             stars = ui.Label(score.transform, "TotalStars", "", 28, 114, -20, 1, Color.white);
@@ -150,7 +153,20 @@ namespace CarMatch.UI
             resume = ui.ActionButton(footer, "Continue", "", HudElements.Gold, 356, 76, 0, -6);
             resume.onClick.AddListener(() => this.choose(suggested));
             warning = ui.Label(footer, "Warning", "", 24, 540, 0, 54);
+            // Neo ở góc sảnh, ngoài vùng cuộn và độc lập với số cột của danh sách.
+            Sound = ui.ActionButton(Root.transform, "Sound", null, HudElements.Cream, 136, 56, 0, 0);
+            var soundRect = (RectTransform)Sound.transform;
+            soundRect.anchorMin = soundRect.anchorMax = Vector2.up;
+            speaker = HudElements.Icon(soundRect, HudIcon.Shape.Speaker, 32, -44, 2, HudElements.Ink);
+            soundLabel = ui.Label(soundRect, "Label", "", 24, 90, 19, 2);
             Root.SetActive(false);
+        }
+
+        internal void SetSound(bool enabled)
+        {
+            soundLabel.text = enabled ? "Tắt âm" : "Bật âm";
+            speaker.Symbol = enabled ? HudIcon.Shape.Speaker : HudIcon.Shape.Muted;
+            speaker.SetVerticesDirty();
         }
 
         internal void Show(IReadOnlyList<LevelDefinition> levels, LevelProgress progress)
@@ -223,7 +239,9 @@ namespace CarMatch.UI
                 return;
 
             float width = count * 272;
-            page.localScale = Vector3.one * scale;
+            var soundRect = (RectTransform)Sound.transform;
+            soundRect.anchoredPosition = new Vector2(80, -40) * scale;
+            soundRect.localScale = page.localScale = Vector3.one * scale;
             page.sizeDelta = new Vector2(width, height);
             content.sizeDelta = new Vector2(width, ((cards.Count + count - 1) / count) * 154);
             // Căn cả hàng trong khung cuộn. Khi đủ chỗ không để tiêu đề

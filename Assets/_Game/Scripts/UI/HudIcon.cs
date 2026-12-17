@@ -7,7 +7,7 @@ namespace CarMatch.UI
     [RequireComponent(typeof(CanvasRenderer))]
     internal sealed class HudIcon : MaskableGraphic
     {
-        internal enum Shape { Star, Lock, Back, Clock }
+        internal enum Shape { Star, Lock, Back, Clock, Speaker, Muted }
         internal Shape Symbol;
         private Color32 starOutline;
 
@@ -22,12 +22,13 @@ namespace CarMatch.UI
         {
             mesh.Clear();
             float radius = rectTransform.rect.width / 2;
-            void Triangle(Vector2 a, Vector2 b, Vector2 c)
+            void Triangle(Vector2 a, Vector2 b, Vector2 c, Color32? tint = null)
             {
                 int offset = mesh.currentVertCount;
-                mesh.AddVert(a * radius, color, Vector2.zero);
-                mesh.AddVert(b * radius, color, Vector2.zero);
-                mesh.AddVert(c * radius, color, Vector2.zero);
+                Color32 fill = tint ?? (Color32)color;
+                mesh.AddVert(a * radius, fill, Vector2.zero);
+                mesh.AddVert(b * radius, fill, Vector2.zero);
+                mesh.AddVert(c * radius, fill, Vector2.zero);
                 mesh.AddTriangle(offset, offset + 1, offset + 2);
             }
             void Bar(float x, float y, float w, float h)
@@ -44,6 +45,48 @@ namespace CarMatch.UI
             {
                 Triangle(Vector2.left, new Vector2(.04f, .85f), new Vector2(.04f, -.85f));
                 Bar(0, -.22f, .95f, .44f);
+            }
+            else if (Symbol == Shape.Speaker || Symbol == Shape.Muted)
+            {
+                Bar(-.96f, -.36f, .45f, .72f);
+                var top = new Vector2(0, .84f);
+                var join = new Vector2(-.51f, .36f);
+                var bottomJoin = new Vector2(-.51f, -.36f);
+                Triangle(join, top, -top);
+                Triangle(join, -top, bottomJoin);
+                if (Symbol == Shape.Muted)
+                {
+                    void Slash(float half, Color32 tint)
+                    {
+                        var end = new Vector2(.82f, -.82f);
+                        var edge = new Vector2(half, half);
+                        Triangle(-end - edge, -end + edge, end + edge, tint);
+                        Triangle(end + edge, end - edge, -end - edge, tint);
+                    }
+                    Slash(.17f, HudElements.Cream);
+                    Slash(.09f, new Color32(194, 43, 53, 255));
+                }
+                else
+                {
+                    void Wave(float outer)
+                    {
+                        float inner = outer - .19f;
+                        Vector2 a = Vector2.zero;
+                        for (int i = -4; i <= 4; i++)
+                        {
+                            float angle = i * Mathf.PI / 14f;
+                            var b = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                            if (i > -4)
+                            {
+                                Triangle(a * inner, b * inner, b * outer);
+                                Triangle(b * outer, a * outer, a * inner);
+                            }
+                            a = b;
+                        }
+                    }
+                    Wave(.55f);
+                    Wave(1f);
+                }
             }
             else if (Symbol == Shape.Clock)
             {
