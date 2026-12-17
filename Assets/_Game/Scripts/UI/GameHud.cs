@@ -94,13 +94,15 @@ namespace CarMatch.UI
         private Button back, resume, leave, resultLobby;
         private GameObject confirmPanel;
         // Giữ tên steps cho phép đo của QA. Nội dung là thời gian.
-        private Text steps, parkingStatus, improvement;
+        private Text steps, parkingStatus, saveWarning;
         private HudIcon clockIcon;
         private RectTransform background, shadow, boardArea;
         private RectTransform resultCard, resultShadow;
         private GameObject starRow;
         private readonly HudIcon[] rating = new HudIcon[3];
-        private Text record;
+        private const float DialogWidth = 506f;
+        private const float ActionHeight = 68f;
+        private bool compactDialog;
         private bool? wide;
         private float headerScale;
         private GameObject focusCover;
@@ -211,20 +213,54 @@ namespace CarMatch.UI
             starRow = HudElements.Rect(card, "Rating", 230, 66, 0, 104).gameObject;
             for (int i = 0; i < rating.Length; i++)
                 rating[i] = HudElements.Icon(starRow.transform, HudIcon.Shape.Star, 53, (i - 1) * 66, 1, HudElements.Gold);
-            record = ui.Label(card, "Record", "", 24, 480, 0, 0);
-            improvement = ui.Label(card, "Improvement", "", 24, 476, 0, -39);
-            improvement.resizeTextForBestFit = true;
-            improvement.resizeTextMaxSize = 48;
-            improvement.resizeTextMinSize = 32;
+            saveWarning = ui.Label(card, "SaveWarning", "", 24, 434, 0, -7);
             message.supportRichText = false;
-            resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 422, 62, 0, -119);
+            resultLobby = ui.ActionButton(card, "ResultLobby", "Về sảnh", HudElements.Mint, 198, ActionHeight, 0, 0);
 
             confirmPanel = ui.Panel(transform, "ConfirmExit", new Color(0.1f, .14f, .24f, .96f), 0, 0).gameObject;
-            var dialog = ui.Panel(confirmPanel.transform, "Dialog", HudElements.Cream, 542, 260);
-            ui.Label(dialog.transform, "Question", "Về sảnh và bỏ lượt này?", 36, 515, 0, 55);
-            resume = ui.ActionButton(dialog.transform, "Resume", "Tiếp tục chơi", HudElements.Gold, 264, 84, -110, -52);
-            leave = ui.ActionButton(dialog.transform, "Leave", "Về sảnh", HudElements.Mint, 192, 84, 146, -52);
+            CopyPanel(resultShadow, "Shadow");
+            var dialog = CopyPanel(resultCard, "Dialog");
+            var question = ui.Label(dialog, "Question", "Về sảnh và bỏ lượt này?", 36, 446, 0, 45);
+            question.resizeTextForBestFit = true;
+            question.resizeTextMinSize = 54;
+            question.resizeTextMaxSize = 72;
+            resume = ui.ActionButton(dialog, "Resume", "Tiếp tục", HudElements.Gold, 198, ActionHeight, 0, 0);
+            leave = ui.ActionButton(dialog, "Leave", "Về sảnh", HudElements.Mint, 198, ActionHeight, 0, 0);
+            PlacePair(resume, leave, -38f);
             confirmPanel.SetActive(false);
+        }
+
+        // Chỉ sao chép diện mạo của bảng kết quả, không nhân bản các nút và callback.
+        private RectTransform CopyPanel(RectTransform source, string name)
+        {
+            var template = source.GetComponent<Image>();
+            var rect = HudElements.Rect(confirmPanel.transform, name, DialogWidth, 210);
+            rect.anchoredPosition = source.anchoredPosition;
+            var image = rect.gameObject.AddComponent<Image>();
+            image.sprite = template.sprite;
+            image.type = template.type;
+            image.pixelsPerUnitMultiplier = template.pixelsPerUnitMultiplier;
+            image.color = template.color;
+            image.material = template.material;
+            image.raycastTarget = false;
+            return rect;
+        }
+
+        private void PlacePair(Button left, Button right, float y)
+        {
+            float padding = compactDialog ? 30f : 42f;
+            float gap = compactDialog ? 18f : 26f;
+            float width = (DialogWidth - 2f * padding - gap) / 2f;
+            float offset = (width + gap) / 2f;
+            PlaceButton(left, width, -offset, y);
+            PlaceButton(right, width, offset, y);
+        }
+
+        private static void PlaceButton(Button button, float width, float x, float y)
+        {
+            var rect = (RectTransform)button.transform;
+            rect.sizeDelta = new Vector2(width, ActionHeight);
+            rect.anchoredPosition = new Vector2(x, y);
         }
 
         private void Choose(int index) => chooseLevel?.Invoke(index);
@@ -291,11 +327,19 @@ namespace CarMatch.UI
                 demoBar.anchoredPosition = ((RectTransform)header.transform).anchoredPosition;
             }
 #endif
+            bool compact = canvas.pixelRect.width < 520f || canvas.pixelRect.height < 360f;
+            if (compact != compactDialog)
+            {
+                compactDialog = compact;
+                PlacePair(resume, leave, -38f);
+                if (resultPanel.activeSelf && resultLobby.gameObject.activeSelf && !starRow.activeSelf)
+                    PlacePair(retry, resultLobby, ((RectTransform)retry.transform).anchoredPosition.y);
+            }
             if (Mathf.Approximately(scale, layoutScale))
                 return;
 
-            confirmPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.8f);
-            resultPanel.transform.localScale = Vector3.one * Mathf.Min(scale, 1.54f);
+            confirmPanel.transform.localScale = resultPanel.transform.localScale =
+                Vector3.one * Mathf.Min(scale, 1.54f);
 
             // UGUI Text raster hóa theo Canvas, không theo scale của cha.
             // Tăng gấp đôi độ phân giải nét chữ và giữ nguyên khung bố cục.
@@ -426,25 +470,16 @@ namespace CarMatch.UI
         internal void ShowLoadError(string reason, bool canLeave = false)
         {
             string detail = reason.Length <= 90 ? reason : reason.Substring(0, 87) + "...";
-            ShowResult("Không thể tải màn", detail, false, "Thử lại", canLeave);
+            ShowResult("Không thể tải màn", detail, false, "Thử lại", canLeave, loadError: true);
         }
 
         internal void ShowWin(int number, int count, long scoreCs, int stars,
             int best, long? bestTime, string warning, LevelRules rules)
         {
-            string detail = stars == 0 ? "Không ghi kỷ lục" : FormatTime(scoreCs);
-            record.text = best > stars ? "Đã giữ thành tích trước đây" :
-                bestTime.HasValue ? $"Kỷ lục {FormatTime(bestTime.Value)}" : "Chưa có kỷ lục thời gian";
-            if (!string.IsNullOrEmpty(warning))
-                record.text = warning;
-            long target = stars == 1 ? rules.TwoStarCs : rules.ThreeStarCs;
-            long gap = scoreCs - target;
-            improvement.text = stars > 0 && stars < 3 && gap > 0
-                ? $"Nhanh hơn {gap / 100},{gap % 100:00} giây để đạt {stars + 1} sao" : "";
             for (int i = 0; i < rating.Length; i++)
                 rating[i].SetRating(i < stars);
-            ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", detail, number < count,
-                "Chơi lại", won: true);
+            ShowResult(number == count ? "Hoàn thành!" : $"Qua màn {number}!", FormatTime(scoreCs), number < count,
+                "Chơi lại", won: true, warning: warning);
         }
 
         internal void ShowLoss(LoseReason reason)
@@ -459,24 +494,22 @@ namespace CarMatch.UI
         }
 
         private void ShowResult(string heading, string detail, bool canAdvance, string action,
-            bool canLeave = true, bool won = false)
+            bool canLeave = true, bool won = false, string warning = null, bool loadError = false)
         {
             lobby.Root.SetActive(false);
             confirmPanel.SetActive(false);
             resultLobby.gameObject.SetActive(canLeave);
             starRow.SetActive(won);
-            record.gameObject.SetActive(won);
-            bool suggest = won && improvement.text.Length > 0;
-            improvement.gameObject.SetActive(suggest);
-            float extra = suggest ? 36f : 0;
-            resultCard.sizeDelta = resultShadow.sizeDelta = new Vector2(506, won ? 450 + extra * 2 : 370);
-            record.rectTransform.anchoredPosition = Vector2.up * (extra * .5f - 2);
-            improvement.rectTransform.anchoredPosition = Vector2.down * 24;
-            ((RectTransform)starRow.transform).anchoredPosition = Vector2.up * (104 + extra * .5f);
-            title.rectTransform.anchoredPosition = Vector2.up * (won ? 178 + extra * .5f : 124);
-            message.rectTransform.anchoredPosition = Vector2.up * (won ? 48 + extra * .5f : 50);
+            saveWarning.text = warning ?? "";
+            saveWarning.gameObject.SetActive(saveWarning.text.Length > 0);
+            // Chỉ nới chiều cao khi cần thông báo lỗi lưu. Thời gian luôn của lượt vừa chơi.
+            float extra = saveWarning.gameObject.activeSelf ? 22f : 0f;
+            float height = won ? 390f + extra * 2 : loadError ? 300f : 264f;
+            resultCard.sizeDelta = resultShadow.sizeDelta = new Vector2(DialogWidth, height);
+            ((RectTransform)starRow.transform).anchoredPosition = Vector2.up * (75f + extra);
+            title.rectTransform.anchoredPosition = Vector2.up * (won ? 142f + extra : height / 2f - 48f);
+            message.rectTransform.anchoredPosition = Vector2.up * (won ? 18f + extra : 15f);
             message.resizeTextMaxSize = message.fontSize = (won ? 32 : 24) * (layoutScale > 1f ? 2 : 1);
-            ((RectTransform)resultLobby.transform).anchoredPosition = Vector2.down * (won ? 162 + extra : 119);
             startPanel.SetActive(false);
             title.text = heading;
             message.text = detail;
@@ -484,9 +517,21 @@ namespace CarMatch.UI
             retryLabel.text = action;
             retry.image.color = canAdvance ? HudElements.Mint : HudElements.Gold;
             next.gameObject.SetActive(canAdvance);
-            float y = won ? -84f - extra : canLeave ? -41f : -82f;
-            ((RectTransform)next.transform).anchoredPosition = new Vector2(112, y);
-            ((RectTransform)retry.transform).anchoredPosition = new Vector2(canAdvance ? -112f : 0f, y);
+            if (won)
+            {
+                float y = -48f - extra;
+                PlaceButton(retry, 198, canAdvance ? -112 : 0, y);
+                PlaceButton(next, 198, 112, y);
+                PlaceButton(resultLobby, 422, 0, -126f - extra);
+            }
+            else
+            {
+                float y = 66f - height / 2f;
+                if (canLeave)
+                    PlacePair(retry, resultLobby, y);
+                else
+                    PlaceButton(retry, 198, 0, y);
+            }
             resultPanel.SetActive(true);
         }
     }
