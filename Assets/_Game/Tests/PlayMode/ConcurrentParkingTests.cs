@@ -260,6 +260,7 @@ namespace CarMatch.Tests.PlayMode
             var blue = Car(B);
             Assert.That(Parked(B), Is.True);
             Capture("B-parked");
+            Only("car_select", "car_park", "car_select", "car_park");
             yield return Move(C);
             CheckTargets(A, C, B);
             Assert.That(Car(B), Is.SameAs(blue));
@@ -267,6 +268,7 @@ namespace CarMatch.Tests.PlayMode
             yield return Move(E);
             CheckTargets(B, D);
             Capture("after-compact");
+            Only("car_select", "car_park", "car_select", "car_park", "car_select", "match_three");
             yield return Move(F);
             CheckTargets(B, D, F);
             yield return Move(G);

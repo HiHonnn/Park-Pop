@@ -142,6 +142,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Field<IDictionary>(Bay, "reservations")[1], Is.EqualTo(1));
             ToUs(7000000);
             Assert.That(Signal, Is.EqualTo("Draining"));
+            Assert.That(CueCount("traffic_pass"), Is.Zero);
             Assert.That(Owner, Is.EqualTo(2));
             Assert.That(AtLine(2), Is.True);
             Capture("draining");
@@ -150,6 +151,7 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Crossing.gameObject.activeSelf, Is.False);
             Advance(1);
             Assert.That(Times("CrossEnter"), Is.EqualTo(new long[] { 7300000 }));
+            Assert.That(CueCount("traffic_pass"), Is.EqualTo(1));
             Assert.That(Owner, Is.Zero);
             ToUs(8000000);
             Assert.That(Field<IDictionary>(Bay, "reservations")[1], Is.EqualTo(2));
@@ -238,6 +240,8 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Seq, Is.EqualTo(8));
             Assert.That(Pending, Is.EqualTo(7));
             Assert.That(Reserved(7), Is.EqualTo(-1));
+            Assert.That(CueCount("car_select"), Is.EqualTo(Seq));
+            Assert.That(CueCount("car_blocked"), Is.Zero);
             SameState(State, before);
             ToUs(8399999);
             Assert.That(Car(1).position, Is.EqualTo(stopped));
@@ -247,6 +251,8 @@ namespace CarMatch.Tests.PlayMode
             ToUs(15000000);
             Assert.That(Seq, Is.EqualTo(8));
             Assert.That(Matches, Is.EqualTo(1));
+            Assert.That(CueCount("match_three"), Is.EqualTo(1));
+            Assert.That(CueCount("level_lose"), Is.Zero);
             Assert.That(Reserved(1), Is.Zero);
             Assert.That(Times("Matching").Single(), Is.GreaterThanOrEqualTo(Times("Parked")[6]));
             Assert.That(Times("LaneEnter")[7], Is.GreaterThan(Times("Matching").Single()));
@@ -303,6 +309,8 @@ namespace CarMatch.Tests.PlayMode
             yield return Click(ButtonCenter("resume"));
             Advance(1);
             Assert.That(ActiveUs, Is.EqualTo(7700001L));
+            Assert.That(CueCount("traffic_pass"), Is.EqualTo(1));
+            Assert.That(CueCount("traffic_warning"), Is.EqualTo(1));
             Assert.That(Signal, Is.EqualTo("Crossing"));
             Assert.That(Seq, Is.EqualTo(2));
             ToUs(8400000);

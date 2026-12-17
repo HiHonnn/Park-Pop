@@ -161,14 +161,22 @@ namespace CarMatch.Tests.PlayMode
             }
         }
 
-        void CheckWinDetails(string expectedRecord)
+        void CheckWinDetails(string warning = null)
         {
             Assert.That(Phase, Is.EqualTo("Win"));
             Assert.That(Seq, Is.EqualTo(Level.Cars.Count));
             int stars = CheckScore();
             Assert.That(Label("message"), Is.EqualTo(Timer(ScoreCs)));
-            Assert.That(Field<Text>(hud, "record").gameObject.activeInHierarchy, Is.True);
-            Assert.That(Label("record"), Is.EqualTo(expectedRecord));
+            var saveWarning = Field<Text>(hud, "saveWarning");
+            Assert.That(saveWarning.gameObject.activeInHierarchy, Is.EqualTo(warning != null));
+            if (warning != null) Assert.That(saveWarning.text, Is.EqualTo(warning));
+            foreach (var label in panel.GetComponentsInChildren<Text>(true))
+            {
+                Assert.That(label.name, Is.Not.EqualTo("Record"));
+                Assert.That(label.name, Is.Not.EqualTo("Improvement"));
+                Assert.That(label.text, Does.Not.Contain("Kỷ lục").And.Not.Contain("Nhanh hơn")
+                    .And.Not.Contain("Đã giữ thành tích trước đây"));
+            }
             var row = Field<GameObject>(hud, "starRow");
             CheckRating(row.transform, stars);
             var rating = Field<Graphic[]>(hud, "rating");

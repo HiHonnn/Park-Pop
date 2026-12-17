@@ -136,7 +136,7 @@ namespace CarMatch.Tests.PlayMode
                 Assert.That(ActiveUs, Is.EqualTo(times[n]));
                 Assert.That(ScoreCs, Is.EqualTo(scores[n]));
                 Assert.That(CheckScore(), Is.EqualTo(stars[n]));
-                CheckWinDetails("Kỷ lục " + Timer(scores[n]));
+                CheckWinDetails();
                 CheckRecord("level_01", scores[n], stars[n]);
             }
         }
@@ -225,7 +225,7 @@ namespace CarMatch.Tests.PlayMode
                 yield return Choose(1);
                 yield return FinishFirst(cs * 10000L - travel);
                 Assert.That(ScoreCs, Is.EqualTo(cs));
-                CheckWinDetails("Đã giữ thành tích trước đây");
+                CheckWinDetails();
                 Assert.That(storage.Record("level_01").preservedStars, Is.EqualTo(3));
                 Assert.That(storage.Values[V1], Is.EqualTo(old));
                 yield return Press("resultLobby");

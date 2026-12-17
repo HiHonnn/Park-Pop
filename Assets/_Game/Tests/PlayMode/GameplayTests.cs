@@ -129,6 +129,10 @@ namespace CarMatch.Tests.PlayMode
             camera = Camera.main;
             controller = GameObject.Find("Board").GetComponent("GameController");
             InstallStorage(new MemoryProgress());
+            enabledInMemory = true;
+            optionWrites = 0;
+            cues.Clear();
+            InstallSound();
             hud = Field<Component>(controller, "hud");
             panel = Field<GameObject>(hud, "resultPanel");
             results = panel.AddComponent<ResultCounter>();
@@ -188,6 +192,7 @@ namespace CarMatch.Tests.PlayMode
             yield return Choose(1);
             Assert.That(Field<GameObject>(hud, "header").activeInHierarchy, Is.True);
             CheckFresh(1, 6);
+            Only("ui_click", "ui_click");
         }
 
         [UnityTearDown]
@@ -380,7 +385,7 @@ namespace CarMatch.Tests.PlayMode
             {
                 Assert.That(Label("message"), Is.EqualTo("Bãi đỗ đã đầy."));
                 Assert.That(Field<GameObject>(hud, "starRow").activeInHierarchy, Is.False);
-                Assert.That(Field<Text>(hud, "record").gameObject.activeInHierarchy, Is.False);
+                Assert.That(Field<Text>(hud, "saveWarning").gameObject.activeInHierarchy, Is.False);
             }
             if (!win)
             {
@@ -394,8 +399,7 @@ namespace CarMatch.Tests.PlayMode
                 int earned = CheckScore();
                 long best = old != null && old.hasTime ? Math.Min(old.bestTimeCs, ScoreCs) : ScoreCs;
                 int timed = Math.Max(old?.bestTimeStars ?? 0, earned);
-                CheckWinDetails(Math.Max(old?.preservedStars ?? 0, timed) > earned
-                    ? "Đã giữ thành tích trước đây" : $"Kỷ lục {Timer(best)}");
+                CheckWinDetails();
                 CheckRecord(Level.Id, best, timed);
             }
             if (last && win)
