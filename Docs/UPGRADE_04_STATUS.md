@@ -10,10 +10,10 @@ Thư mục Input được dựng lại ở `E:/VNGGAME/CarMatch/Builds/Upgrade04
 |---|---|---|---|---|---|---|---|
 | U4-00 | 00 | — | Mốc và trách nhiệm | VERIFIED | 8558047 | b1b74c0 | Đã đối chiếu Git, 8 ảnh, renderer và 4 nhóm. |
 | U4-Q0 | 06 | 00 | Mốc ảnh trước, hồ sơ thử | IN_PROGRESS | 1c71353 | ada3ca2 → 5ca13c5 | 7/7 hồ sơ và ma trận đã kiểm. QA đo lại cặp ảnh 03, thấy phần tràn ở 30/30 mẫu vào và ra. Chờ lượt chụp UI nền. |
-| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | IN_PROGRESS | 1c71353 | 38862af đang thử, a073cd7 → f02ef7a | ArtAsset/Inspect.log · đo 16 phép chiếu. Stripe/Geometry.csv · thử 125 chiều rộng, hai màu dùng chung cạnh. Chờ xác minh trong Unity. |
+| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | IMPLEMENTED | 1c71353 | 1b88fdc → 8f9abc2, a073cd7 → f02ef7a | ArtAsset/VerifyFinal.log · 20 tổ hợp màu và hướng. Hai lượt sinh giữ 84/84 tệp, 58 fileID. Stripe/Geometry.csv · 125 chiều rộng. Xác nhận sọc và sao trong V. |
 | U4-H | 03 UI | 00 | Thẻ, HUD, popup và sao | IMPLEMENTED | 1c71353 | 966b65f → 537b7cb | UI/compile.log và geometry.log · biên dịch Roslyn Editor và define WebGL đạt. Hình học mô phỏng 9/9 đổi sao và 3/3 huy hiệu. Chờ kiểm ảnh ở V và Q. |
 | U4-C | 03 | 00 | Thử cắt xe và bóng hai mép | VERIFIED | 1c71353 | bec2a45 → d904307 | C04.csv · 56 cặp, 28 khung và 6 ca dự phòng. Không mất điểm tương phản cao, ngoài biên còn 52 điểm lệch tối đa 1/255. Giữa làn cũng thấy sai khác viền ở 03. Chốt 18,917684 s ở 30/60 Hz. Xem báo cáo và kiểm lại tại V, W. |
-| U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | WAITING_DEPENDENCY | — | — | — |
+| U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | IN_PROGRESS | 8f9abc2 | — | 03 đang chuẩn bị, chờ QA trả lượt chụp nền. Mốc 8f9abc2 đã kiểm 198 GUID và phạm vi thay đổi. |
 | U4-S | 03 | — | Âm thanh và nút loa | SKIPPED_BY_SCOPE | — | — | S01, S02, S03, S04 đều SKIPPED_BY_SCOPE. Không nhập hoặc thử âm. |
 | U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | WAITING_DEPENDENCY | — | — | — |
 | U4-W | 01 + 06 | Q, 00 duyệt | Một gói chung, hai trình duyệt | WAITING_DEPENDENCY | — | — | — |
