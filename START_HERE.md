@@ -1,4 +1,6 @@
-# Car Match · Bắt đầu từ Foundation
+# Park & Pop
+
+Tên hiển thị chính thức là **Park & Pop**. Dùng `ParkAndPop` cho tên kỹ thuật của mẫu Web và `park-and-pop` khi cần tên kho trên GitHub. Tên thư mục, khóa dữ liệu, namespace và đường dẫn bằng chứng cũ được giữ để các bản trước vẫn dùng được. Các báo cáo trước khi đổi tên ghi lại kết quả của từng bản gốc.
 
 Unity 6.3 LTS `6000.3.10f1`, Universal 3D, Web. Giữ tài liệu ở root. Mục tiêu sẵn sàng nộp 12:00 ngày 18/12/2026 GMT+7, hạn chót 17:00.
 

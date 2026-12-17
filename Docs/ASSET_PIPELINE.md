@@ -27,7 +27,7 @@ Codex viết C# Editor Tool để tạo tài nguyên thực sự trong Unity: me
 | GarageVisual | Chỉ khi Garage được duyệt sau release candidate | P2 |
 
 ## Công cụ Editor
-Tên file `CarMatchArtGenerator.cs`, đặt `Assets/_Game/Editor/Art/`. Menu `Tools/Car Match/Art/Generate Base Assets` và tùy chọn `Open Preview` nếu đủ giờ. Sinh asset vào `Assets/_Game/Art/Generated/` (Meshes, Materials, Textures, Sprites), prefab hình ảnh vào `Assets/_Game/Prefabs/Art/`. Không đưa UnityEditor vào runtime, không chỉnh Packages/ProjectSettings, Scene hoặc file module khác.
+Tên file `CarMatchArtGenerator.cs`, đặt `Assets/_Game/Editor/Art/`. Menu `Tools/Park & Pop/Art/Generate Base Assets` và tùy chọn `Open Preview` nếu đủ giờ. Sinh asset vào `Assets/_Game/Art/Generated/` (Meshes, Materials, Textures, Sprites), prefab hình ảnh vào `Assets/_Game/Prefabs/Art/`. Không đưa UnityEditor vào runtime, không chỉnh Packages/ProjectSettings, Scene hoặc file module khác.
 
 - Dùng AssetDatabase/PrefabUtility chỉ trong Editor, đường dẫn cố định. Tạo asset mới khi chưa có; chạy lại không xóa/ghi đè asset chỉnh tay hoặc phá GUID. Với cập nhật, báo rõ diff, giữ reference và cần chủ dự án duyệt nếu thay asset có sẵn. Không xóa thư mục Generated hàng loạt.
 - Kiểm tra shader URP có sẵn; nếu không tìm thấy báo lỗi rõ, không tự cài package. Mesh tự sinh cần normals/bounds đúng; tránh nhiều polygon/texture lớn. PNG icon nhỏ, alpha trong suốt khi cần, import Sprite (2D and UI) đúng settings. Không cần texture cho thân xe nếu material đủ.
@@ -51,7 +51,7 @@ Trong game, CarView chỉnh `_EmissionColor` qua MaterialPropertyBlock của t�
 Các bước sau chỉ dùng để xem lại lớp quầng cũ. CarView luôn tắt lớp này khi khởi tạo xe trong game.
 
 1. Thoát Play Mode. Mở `Assets/_Game/Prefabs/Art/CarVisual.prefab`, chọn `Body → ReadyLights` và bật đối tượng để xem trước. Chọn `RearLights` bên dưới nếu chỉnh đèn sau.
-2. Dùng bảng **Quầng đèn trước** hoặc **Quầng đèn sau** trong Inspector. Có thể mở bảng riêng tại **Tools → Car Match → Art → Chỉnh quầng đèn**. Bảng chỉ hoạt động với prefab, mesh và material của xe chính.
+2. Dùng bảng **Quầng đèn trước** hoặc **Quầng đèn sau** trong Inspector. Có thể mở bảng riêng tại **Tools → Park & Pop → Art → Chỉnh quầng đèn**. Bảng chỉ hoạt động với prefab, mesh và material của xe chính.
 3. Chọn **Đối xứng** để chỉnh hai bên cùng lúc, hoặc **Trái** hay **Phải** để chỉnh riêng. Khi nhập số ở chế độ đối xứng, bên phải là mẫu. Thay đổi tiếp theo sẽ phản chiếu cả vị trí, kích thước và độ sáng sang trái.
 4. Kéo chấm xanh trong Scene trên mặt XZ hoặc nhập X ngang, Y cao, Z dọc theo Body. Chỉnh chiều rộng X và chiều dài Z của quầng. Giữ Y cao hơn mặt kính một chút để tránh nhấp nháy. Giữ nguyên Transform của ReadyLights vì đèn sau cũng nằm dưới nó.
 5. Độ sáng 0 ẩn quầng, 1 dùng mức gốc, trên 1 tăng sáng chủ yếu ở rìa nếu tâm đã trắng. Dùng **Ctrl+Z** để hoàn tác hoặc **Mặc định U4** để đưa các thông số bên đang chọn về giá trị gốc.

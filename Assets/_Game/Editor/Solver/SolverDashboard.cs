@@ -34,7 +34,7 @@ namespace CarMatch.Editor.Solver
         private static string DefaultDirectory => Path.Combine(Application.dataPath, "_Game/Resources/Levels");
         private bool Busy => catalog != null && catalog.Running;
 
-        [MenuItem("Tools/Car Match/Solver/Dashboard")]
+        [MenuItem("Tools/Park & Pop/Solver/Dashboard")]
         private static void Open()
         {
             var window = GetWindow<SolverDashboard>("Solver Dashboard");
@@ -113,7 +113,7 @@ namespace CarMatch.Editor.Solver
 
         private void Export()
         {
-            string path = EditorUtility.SaveFilePanel("Xuất CSV mới ngoài Assets", "", "CarMatch-Solver", "csv");
+            string path = EditorUtility.SaveFilePanel("Xuất CSV mới ngoài Assets", "", "ParkAndPop-Solver", "csv");
             if (string.IsNullOrEmpty(path))
                 return;
             catalog.Export(path);

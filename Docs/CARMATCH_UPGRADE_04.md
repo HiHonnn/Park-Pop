@@ -1,4 +1,4 @@
-# Car Match · Upgrade 04
+# Park & Pop · Upgrade 04
 ## Sảnh, ánh sáng và giao thông ở hai mép sân
 
 **Kế hoạch triển khai ngày 17/12/2026** · Unity 6.3 LTS 6000.3.10f1 · Web · 2.5D · Dùng cho 00 Coordinator và các nhóm 01–07.
@@ -225,6 +225,6 @@ Bộ hình bàn giao cần có một sảnh đủ bốn trạng thái, kết qu�
 Bản đầy đủ trong `GOAL.txt` có hai lựa chọn độc lập. Chỉ chọn một. Nội dung dưới đây cũng dùng được khi chủ dự án đã chép riêng tài liệu vào Docs.
 
 ```text
-/goal Triển khai Car Match Upgrade 04 theo Docs/CARMATCH_UPGRADE_04.md. Mặc định chọn A, chỉ sửa hình ảnh và giữ bộ âm mẫu ngoài game trừ khi tôi chỉ định B. Đọc kỹ mục 1–9. Xác minh nền Upgrade 03 đầy đủ, làm trên upgrade/04-integration cục bộ, bảo toàn thay đổi của tôi. Chủ động điều phối 03, 07, 06 và 01 theo dependency, chỉ dùng một Unity nặng tại một thời điểm. Tự kiểm, sửa và tích hợp trong phạm vi cho phép. Không dừng sau từng task. Không sửa luật, thời gian, dữ liệu màn, hồ sơ, main, develop hoặc RC. Không push hay phát hành. Chỉ tạo một bản Web dùng chung sau QA. Giao ảnh so sánh hai mép, đèn, sảnh và kết quả, báo cáo thật, cách mở game và giới hạn. Nếu gặp trở ngại, tiếp tục phần độc lập, ghi rõ các ca chưa chạy. Dừng sau U4-END.
+/goal Triển khai Park & Pop Upgrade 04 theo Docs/CARMATCH_UPGRADE_04.md. Mặc định chọn A, chỉ sửa hình ảnh và giữ bộ âm mẫu ngoài game trừ khi tôi chỉ định B. Đọc kỹ mục 1–9. Xác minh nền Upgrade 03 đầy đủ, làm trên upgrade/04-integration cục bộ, bảo toàn thay đổi của tôi. Chủ động điều phối 03, 07, 06 và 01 theo dependency, chỉ dùng một Unity nặng tại một thời điểm. Tự kiểm, sửa và tích hợp trong phạm vi cho phép. Không dừng sau từng task. Không sửa luật, thời gian, dữ liệu màn, hồ sơ, main, develop hoặc RC. Không push hay phát hành. Chỉ tạo một bản Web dùng chung sau QA. Giao ảnh so sánh hai mép, đèn, sảnh và kết quả, báo cáo thật, cách mở game và giới hạn. Nếu gặp trở ngại, tiếp tục phần độc lập, ghi rõ các ca chưa chạy. Dừng sau U4-END.
 ```
 

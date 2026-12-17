@@ -23,7 +23,7 @@ Không tự merge, reset hoặc ghi đè file. Mỗi đường dẫn bao gồm f
 | Thread | Task | Trong Assets/_Game | Ngoài Assets/_Game |
 |---|---|---|---|
 | 00 Coordinator | F01, tích hợp tài liệu | — | START_HERE.md, AI_LOG.md, Docs/*.md trừ nhật ký màn và báo cáo QA. AGENTS.md chỉ đổi khi chủ dự án yêu cầu |
-| 01 Release | F02, R01–R03 | — | .gitignore, Packages/, ProjectSettings/, README.md, Builds/ cục bộ. Riêng W03 đã bao gồm Assets/WebGLTemplates/CarMatch/ và .meta liên quan. Phối hợp trước khi sửa cấu hình |
+| 01 Release | F02, R01–R03 | — | .gitignore, Packages/, ProjectSettings/, README.md, Builds/ cục bộ. Riêng W03 đã bao gồm Assets/WebGLTemplates/ParkAndPop/ và .meta liên quan. Phối hợp trước khi sửa cấu hình |
 | 02 Core Gameplay | C01–C04 | Scripts/Domain/, Scripts/Data/, Tests/EditMode/Domain/, Tests/EditMode/Data/ | — |
 | 03 Presentation & UI | V01–V03, Q02, tích hợp A02 | Scripts/Application/, Scripts/Presentation/, Scripts/UI/, Scenes/, Prefabs/ trừ Prefabs/Art/ | — |
 | 04 Level Design | L01–L02 | Resources/Levels/*.json | Docs/LEVEL_RESULTS.md |
@@ -84,7 +84,7 @@ Dùng SHA đầy đủ của commit tài liệu bàn giao trên `develop` ngay s
 ```text
 Chỉ kiểm tra lại Web sau tích hợp đợt 6. Dùng E:\VNGGAME\CarMatch-Release, giữ nguyên release/r01 và các worktree khác. SHA nguồn bắt buộc là <SHA>. Đọc AGENTS.md, Docs/THREADS.md, TASKS.md, TEST_CASES.md, ART_DIRECTION.md và ASSET_PIPELINE.md từ SHA này qua git show. Kiểm tra git status -sb, xác nhận 6a910ee, 8aeb2a3, b3f1de4 và b518532 đều là tổ tiên của SHA nguồn. Dừng nếu không đúng. Không tự merge, switch, sửa cấu hình, push hoặc deploy.
 
-Dùng git archive từ đúng SHA nguồn, không build từ thư mục làm việc cũ. Dùng hướng dẫn Builds/R01/W03/REPRO.md với SHA mới và thư mục kết quả mới trong Builds/R01/. Kiểm tra bản xuất có Gameplay là scene duy nhất bật, template PROJECT:CarMatch, prefab CarVisual và CarMatchRound.ttf gắn vào bảy nhãn. Chạy EditMode, build Unity Web 6000.3.10f1, phục vụ HTTP cục bộ, kiểm tra Brotli, MIME, WASM và năm JSON.
+Dùng git archive từ đúng SHA nguồn, không build từ thư mục làm việc cũ. Dùng hướng dẫn Builds/R01/W03/REPRO.md với SHA mới và thư mục kết quả mới trong Builds/R01/. Kiểm tra bản xuất có Gameplay là scene duy nhất bật, template PROJECT:ParkAndPop, prefab CarVisual và CarMatchRound.ttf gắn vào bảy nhãn. Chạy EditMode, build Unity Web 6000.3.10f1, phục vụ HTTP cục bộ, kiểm tra Brotli, MIME, WASM và năm JSON.
 
 Kiểm tra W01–W03 và A05 trên Chrome, Edge. Chụp rõ HUD, “Màn tiếp”, “Chơi lại”, thông báo thắng, thua, kết thúc màn 5. Kiểm tra “Thử lại” nếu có thể tái hiện an toàn, ghi rõ phần chưa thử. Phân biệt nút của Unity với chữ trên thanh HTML. Thử đủ năm màu xe, rẽ, lắc, vào khay, ghép, restart giữa animation, 69 lượt thắng và bảy lượt thua màn 3. Đo khay phù hợp với hình ảnh mới. Thử 360×640, 500×800, ngang, iframe, vào và thoát fullscreen, click biên và UI. Không ép CSS. Đối chiếu log shader và WebGL với lần W03, báo tác động nếu có.
 
@@ -356,7 +356,7 @@ Viết và chạy EditMode U15–U17, U24 với fixture ngoài Resources, gồm 
 ```text
 Bạn phụ trách Art & Asset của CarMatch. Chỉ thực hiện A01 trên branch art/a01 từ mốc Foundation đã có trên develop. Dùng worktree riêng nếu chạy song song. Đọc AGENTS.md, START_HERE.md và các file GAME_DESIGN, ARCHITECTURE, API_CONTRACT, TASKS, THREADS, ART_DIRECTION, ASSET_PIPELINE, TEST_CASES trong Docs. Báo SHA gốc, file dự kiến và cách kiểm tra trước khi viết.
 
-Chỉ ghi dưới Assets/_Game/Editor/Art/, Art/Generated/ và Prefabs/Art/ thuộc Assets/_Game, kèm .meta. Tạo CarMatchArtGenerator.cs với menu Tools/Car Match/Art/Generate Base Assets. Tạo visual xe đồ chơi nguyên bản từ primitive hoặc mesh đơn giản, renderer Body, năm material URP, RoadTile, WallVisual, ExitVisual và HolderSlotVisual UGUI đúng contract. Không tải asset, sửa scene, logic, Packages hoặc ProjectSettings. Không collider, Rigidbody hay gameplay script trên visual. Giữ GUID và không ghi đè asset chỉnh tay.
+Chỉ ghi dưới Assets/_Game/Editor/Art/, Art/Generated/ và Prefabs/Art/ thuộc Assets/_Game, kèm .meta. Tạo CarMatchArtGenerator.cs với menu Tools/Park & Pop/Art/Generate Base Assets. Tạo visual xe đồ chơi nguyên bản từ primitive hoặc mesh đơn giản, renderer Body, năm material URP, RoadTile, WallVisual, ExitVisual và HolderSlotVisual UGUI đúng contract. Không tải asset, sửa scene, logic, Packages hoặc ProjectSettings. Không collider, Rigidbody hay gameplay script trên visual. Giữ GUID và không ghi đè asset chỉnh tay.
 
 Giới hạn A01 ở hình ảnh tối thiểu. Nếu có thể chạy Unity trong checkout riêng, chạy generator hai lần, so GUID, reference và số asset, kiểm tra pivot, hướng, kích thước, màu và shader. Phân biệt kết quả đã sinh, đã xem và chưa kiểm tra. Ghi phần kiểm tra A01–A03 còn cần Presentation. Báo theo AGENTS.md bằng tiếng Việt, gửi thông tin AI log và dừng. Không làm A02.
 ```

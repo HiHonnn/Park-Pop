@@ -16,7 +16,7 @@ namespace CarMatch.Editor.Art
         private const string Prefabs = "Assets/_Game/Prefabs/Art";
         private const string ShaderName = "Universal Render Pipeline/Lit";
 
-        [MenuItem("Tools/Car Match/Art/Generate Base Assets")]
+        [MenuItem("Tools/Park & Pop/Art/Generate Base Assets")]
         public static void GenerateBaseAssets()
         {
             var shader = Shader.Find(ShaderName);
@@ -172,7 +172,7 @@ namespace CarMatch.Editor.Art
                 image.color = new Color32(52, 59, 81, 255);
                 image.raycastTarget = false;
             }, ui: true);
-            Debug.Log("Car Match hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
+            Debug.Log("Park & Pop hoàn tất. Chỉ tạo asset còn thiếu, giữ nguyên các file đã có.");
         }
 
         private static void AddRearLights(Transform lights, Mesh mesh, Material tail)

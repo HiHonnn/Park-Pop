@@ -41,7 +41,7 @@ Dữ liệu nằm trong [Stars.json](../Assets/_Game/Resources/Scoring/Stars.jso
 
 ## Trình diễn màn 3 trong Unity
 
-Chọn **Tools → Car Match → Solver → Dashboard → Solve All**, chọn `level_03`, bấm **Replay Solution** và **Play**. Dùng **Pause** ở bước 6. Nếu xe còn chạy, nhấn **Next Step** để hoàn tất bước đang dở. Tại ranh giới bước 6, bấm **Next Step** một lần để xe 8 ghép với 0 và 5. Bãi còn `[1,4,2,3]`. Thử **2×**, phát đến Win, **Restart Replay** rồi **Stop**. Kiểm tra tiến độ vẫn như trước. Xem ảnh `Solver → RVerify/Run1/L03-before7.png` và `L03-after7.png`.
+Trong **Tools**, mở menu của game rồi chọn **Solver → Dashboard → Solve All**, chọn `level_03`, bấm **Replay Solution** và **Play**. Dùng **Pause** ở bước 6. Nếu xe còn chạy, nhấn **Next Step** để hoàn tất bước đang dở. Tại ranh giới bước 6, bấm **Next Step** một lần để xe 8 ghép với 0 và 5. Bãi còn `[1,4,2,3]`. Thử **2×**, phát đến Win, **Restart Replay** rồi **Stop**. Kiểm tra tiến độ vẫn như trước. Xem ảnh `Solver → RVerify/Run1/L03-before7.png` và `L03-after7.png`.
 
 Đã thử ba tốc độ, tạm dừng giữa bước, khởi động lại, đóng cửa sổ, thoát Play Mode, tải lại mã và từ chối chiếm Play Mode khác. ID 999 và phiên cũ gây lỗi có chủ đích. Log của hai lượt có 12 ngoại lệ ở UnityEditor.Search.SearchDatabase và hai cảnh báo TLS của Unity. Hai tiến trình đều trả mã 0. Chưa thao tác chuột vật lý trong cửa sổ Editor hoặc thử riêng tùy chọn Disable Domain Reload.
 

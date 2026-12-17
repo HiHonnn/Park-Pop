@@ -158,7 +158,10 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(start.activeInHierarchy, Is.True);
             Assert.That(Field<GameObject>(hud, "header").activeInHierarchy || panel.activeSelf, Is.False);
             Assert.That(Button("play").GetComponentInChildren<Text>().text, Is.EqualTo("Chơi"));
-            Assert.That(start.GetComponentsInChildren<Text>().Any(t => t.text == "Car Match"), Is.True);
+            Assert.That(UnityEngine.Application.productName, Is.EqualTo("Park & Pop"));
+            var gameTitle = start.GetComponentsInChildren<Text>().Single(t => t.text == UnityEngine.Application.productName);
+            Assert.That(gameTitle.font.HasCharacter('&'), Is.True);
+            Assert.That(gameTitle.preferredWidth, Is.LessThanOrEqualTo(gameTitle.rectTransform.rect.width));
             if (TestContext.CurrentContext.Test.MethodName == nameof(P05_ResizeAndHitTest))
             {
                 foreach (var size in Viewports)

@@ -206,7 +206,7 @@ Mỗi lượt full thắng 01–06 theo 6 + 9 + 12 + 18 + 24 + 18 = 87 lệnh, t
 
 ---
 
-# Q01 · Báo cáo kiểm thử Car Match
+# Q01 · Báo cáo kiểm thử Park & Pop
 
 **Q01 · Hồi quy Web ngày 16/12/2026** · [Kết quả Web](#web-q01) trên `9c2d1c7` dựa trên bằng chứng Release. QA đã xác minh HTTP và đối chiếu kết quả. Lượt chơi độc lập của QA bị chặn.
 
@@ -493,7 +493,7 @@ Mọi dòng dưới đây chờ thực thi theo cột K. Khi đối chiếu XML,
 | K02 | 02, 04 · C/L | EditMode. So GetLegalMoves từng tiền tố replay với v1 trên cùng dữ liệu. Từ state **trước** lệnh, so FindExitPath và FindParkingPath cho đích 0–6 theo hai hệ tọa độ. Kiểm tra chặn, cửa cạnh, hòa đường và lối tắt giả theo bảng dưới | NOT RUN |
 | K03 | 02, 04, 05, 06 · C/L/S | EditMode. Validate/Solve All 5 màn rồi replay từng lời giải từ state mới qua MoveResolver. Đối chiếu riêng tám chuỗi chuẩn, ba nhánh thua, fixture 6. Giữ Unsolvable khác LimitReached, snapshot cha không đổi | NOT RUN |
 | K04 | 02, 03, 06 · C/P/F | EditMode và Play Mode. Hai phiên màn 3 cùng tiền tố, tách ID 8 và 7 như dưới. So trước ghép, sau ghép, đích, khóa lệnh và thời điểm panel | NOT RUN |
-| K05 | 03, 06 · M/P/F/V | Play Mode. Start chỉ có Car Match, minh họa và Chơi, ẩn HUD/kết quả. Bấm giữ, bấm lặp và thả, vào màn 1 đúng một lần, không chọn xuyên. Thua 3–5 rồi Retry đúng màn, Next sau thắng 1–4. Tám kết quả, hoàn thành một lần, ẩn Next, Retry lại 5. Thử isolated và JSON lỗi qua LoadLevels, LoadError khóa xe, báo nguồn lỗi, thử lại với dữ liệu tốt | NOT RUN |
+| K05 | 03, 06 · M/P/F/V | Play Mode. Start chỉ có tên game, minh họa và Chơi, ẩn HUD/kết quả. Bấm giữ, bấm lặp và thả, vào màn 1 đúng một lần, không chọn xuyên. Thua 3–5 rồi Retry đúng màn, Next sau thắng 1–4. Tám kết quả, hoàn thành một lần, ẩn Next, Retry lại 5. Thử isolated và JSON lỗi qua LoadLevels, LoadError khóa xe, báo nguồn lỗi, thử lại với dữ liệu tốt | NOT RUN |
 | K06 | 03, 06 · P/F | Play Mode. Cùng frame, đúp, giữ, hai ngón, chuột sinh từ touch, xe đang chạy/đỗ và UI. Tối đa một lệnh/frame, không phát lại click bị loại. Dùng A/B và biên thời gian bên dưới, chứng minh có chuyển động đồng thời | NOT RUN |
 | K07 | 03, 06 · P/F | Play Mode. A–F chậm/nhanh, B đang chạy/đã đỗ, F trước/sau dồn, thêm G cùng màu B. So từng ID, nhóm, đích, hiệu ứng và bãi cuối theo bảng fixture | NOT RUN |
 | K08 | 03, 06 · P/F | Play Mode. Hai đường chung nút, hành lang hẹp, xe sau gần hơn, 5 mở 7, bãi gần đầy, F đúng lúc dồn và đầy hàng đợi. Kiểm quyền ô/cạnh, chờ, thứ tự vào bãi và kết quả bằng lượt chậm | NOT RUN |

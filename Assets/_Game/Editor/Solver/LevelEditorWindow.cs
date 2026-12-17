@@ -28,10 +28,10 @@ namespace CarMatch.Editor.Solver
         private string message;
         private MessageType severity;
 
-        [MenuItem("Tools/Car Match/Solver/Level Editor")]
+        [MenuItem("Tools/Park & Pop/Solver/Level Editor")]
         private static void Open()
         {
-            var window = GetWindow<LevelEditorWindow>("Car Match · Level Editor");
+            var window = GetWindow<LevelEditorWindow>("Park & Pop · Level Editor");
             window.minSize = new Vector2(460, 400);
         }
 

@@ -68,7 +68,7 @@ namespace CarMatch.Editor.Art
             SceneView.duringSceneGui += DrawHandles;
         }
 
-        [MenuItem("Tools/Car Match/Art/Chỉnh quầng đèn")]
+        [MenuItem("Tools/Park & Pop/Art/Chỉnh quầng đèn")]
         static void Open()
         {
             var window = GetWindow<CarGlowEditor>("Quầng đèn xe");

@@ -1,4 +1,4 @@
-# Car Match · Upgrade 05 · Hộp thoại và âm thanh
+# Park & Pop · Upgrade 05 · Hộp thoại và âm thanh
 
 **Kế hoạch triển khai cho Coordinator và các thread · 17/12/2026**  
 Unity 6.3 LTS `6000.3.10f1` · Web · Tiếng Việt · Kế thừa Upgrade 04 phương án A
@@ -233,7 +233,7 @@ Mỗi thread gửi 00 báo cáo tiếng Việt gồm task, trạng thái, nhánh
 ## 10. Goal cho 00 Coordinator
 
 ```text
-/goal Triển khai Car Match Upgrade 05 đến khi có bản Web kiểm chứng và báo cáo cục bộ theo Docs/CARMATCH_UPGRADE_05.md. Đọc toàn bộ file, AGENTS.md, START_HERE.md, THREADS, QA và báo cáo, trạng thái U4. Kế hoạch và 9 WAV được giải nén ở root dự án, trong Docs và Assets/SFX. Nếu đang ở worktree khác, kiểm checkout chính, sao chép đúng tệp và giữ GUID. Không phụ thuộc Builds/Upgrade04/Input hoặc ZIP cũ.
+/goal Triển khai Park & Pop Upgrade 05 đến khi có bản Web kiểm chứng và báo cáo cục bộ theo Docs/CARMATCH_UPGRADE_05.md. Đọc toàn bộ file, AGENTS.md, START_HERE.md, THREADS, QA và báo cáo, trạng thái U4. Kế hoạch và 9 WAV được giải nén ở root dự án, trong Docs và Assets/SFX. Nếu đang ở worktree khác, kiểm checkout chính, sao chép đúng tệp và giữ GUID. Không phụ thuộc Builds/Upgrade04/Input hoặc ZIP cũ.
 
 Kiểm git status -sb, git rev-parse HEAD và git worktree list, tìm đúng nền chứa U4 đã nghiệm thu. Tạo hoặc tiếp quản upgrade/05-integration. Giữ thay đổi cục bộ. Chỉ tích hợp nhánh U5 tại máy. Điều phối 03 Presentation, 06 QA, 01 Release và 07 khi cần theo mục 6. Tự giao việc, nhận kết quả, rà diff, sửa lỗi và tiếp tục theo dependency. Nếu không gọi được thread khác, xử lý tuần tự trong phạm vi quyền thực tế. Một Unity nặng tại một thời điểm.
 

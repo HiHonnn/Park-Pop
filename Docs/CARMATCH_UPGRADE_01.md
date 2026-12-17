@@ -1,4 +1,4 @@
-# CarMatch · Đợt nâng cấp 01
+# Park & Pop · Đợt nâng cấp 01
 
 **Bàn giao cho 00 Coordinator và các thread 01–07** · 16/12/2026 · Unity 6000.3.10f1 · 2.5D URP · Web
 
@@ -6,7 +6,7 @@
 
 ## 1. Kết quả người chơi phải nhìn thấy
 
-- Mở game thấy tên **Car Match**, hình minh họa và nút **Chơi**. Bấm một lần vào màn 1. Chơi lại và Qua màn giữ đúng luồng hiện tại.
+- Mở game thấy tên **Park & Pop**, hình minh họa và nút **Chơi**. Bấm một lần vào màn 1. Chơi lại và Qua màn giữ đúng luồng hiện tại.
 - Bảy ô đích nằm ngay trên sân, có đường đi ngang và vạch đỗ riêng. Xe chạy liên tục đến ô của mình, đỗ dưới dạng xe 3D đủ màu, rồi chỉ biến mất khi ghép. Bỏ khay ô màu trên Canvas.
 - Chọn nhanh từng xe được phép trong khi xe trước đang chạy. Các xe chia sẻ đường một cách có thứ tự. Ô giữ chỗ phải phản hồi ngay.
 - **Chủ dự án đã chọn giữ cách nhóm màu.** Đỏ A, Xanh B, Đỏ C cho thứ tự Đỏ A, Đỏ C, Xanh B. B phải dịch từ ô 2 sang ô 3 kể cả khi đang chạy. Màu mới vào ô trống kế tiếp. Ghép xong dồn trái, giữ thứ tự tương đối.
@@ -177,7 +177,7 @@ Mọi task mới bắt đầu ở TODO. Các khoảng dưới là ước lượn
 Thay các trường trong ngoặc vuông bằng giá trị thật và trích dòng việc tương ứng. Không giao phụ thuộc chưa tích hợp.
 
 ```text
-Bạn là [thread] của CarMatch, chỉ làm [UPG-ID] trên [worktree/branch] từ [SHA].
+Bạn là [thread] của Park & Pop, chỉ làm [UPG-ID] trên [worktree/branch] từ [SHA].
 Đọc AGENTS.md, Docs/CARMATCH_UPGRADE_01.md mục [số mục], Docs/THREADS.md,
 tài liệu module và code hiện tại. Kiểm tra git status -sb, git rev-parse HEAD.
 Báo SHA, đường dẫn sẽ sửa, contract cần dùng và cách kiểm tra, sau đó tiếp tục nếu đúng.

@@ -1,4 +1,4 @@
-# Car Match · Upgrade 04 · Phương án A
+# Park & Pop · Upgrade 04 · Phương án A
 
 **Đã nghiệm thu cục bộ ngày 17/12/2026.** [Bảng tiến độ](UPGRADE_04_STATUS.md) · [Yêu cầu](CARMATCH_UPGRADE_04.md) · [Ma trận QA](QA_REPORT.md).
 

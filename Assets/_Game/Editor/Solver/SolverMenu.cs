@@ -14,7 +14,7 @@ namespace CarMatch.Editor.Solver
 {
     internal static class SolverMenu
     {
-        private const string Menu = "Tools/Car Match/Solver/";
+        private const string Menu = "Tools/Park & Pop/Solver/";
         private static readonly SearchOptions Budget = new SearchOptions(100000, 5000);
 
         [MenuItem(Menu + "Validate All Levels")]
@@ -38,7 +38,7 @@ namespace CarMatch.Editor.Solver
         private static bool CheckData(LevelLoadResult loaded)
         {
             foreach (string error in loaded.Errors)
-                Debug.LogError($"[Car Match] {error}");
+                Debug.LogError($"[Park & Pop] {error}");
             return loaded.Success;
         }
 

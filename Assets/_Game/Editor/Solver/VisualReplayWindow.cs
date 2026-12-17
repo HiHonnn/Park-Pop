@@ -16,7 +16,7 @@ namespace CarMatch.Editor.Solver
         {
             request = data;
             playback = session;
-            titleContent = new GUIContent("Car Match · Replay");
+            titleContent = new GUIContent("Park & Pop · Replay");
             minSize = new Vector2(425, 209);
             ShowUtility();
         }

@@ -4,7 +4,7 @@ Dùng Unity **6000.3.10f1** với checkout `upgrade/03-integration`. Chờ Unity
 
 ## Giải và kiểm tra
 
-1. Chọn **Tools → Car Match → Solver → Dashboard**. Mặc định cửa sổ đọc thư mục `Assets/_Game/Resources/Levels`. Có thể chọn **Đổi thư mục JSON** để dùng bộ bản nháp riêng bên ngoài project. **Màn dự án** trở về danh mục gốc.
+1. Chọn **Tools → Park & Pop → Solver → Dashboard**. Mặc định cửa sổ đọc thư mục `Assets/_Game/Resources/Levels`. Có thể chọn **Đổi thư mục JSON** để dùng bộ bản nháp riêng bên ngoài project. **Màn dự án** trở về danh mục gốc.
 2. Nhấn **Validate All** để đọc lại và kiểm tra cấu trúc. Sau đó nhấn **Solve All**. Theo dõi số màn đã xử lý trên bảng. **Hủy** có hiệu lực giữa hai màn. Để thử riêng một màn, chọn dòng và nhấn **Solve Selected**.
 3. Chọn dòng có lời giải và cột **Replay** ghi **Win**. Xem chuỗi **ID xe** ở dưới bảng. ID 0 hợp lệ. **Copy Solution** chép chuỗi theo đúng thứ tự. **Export CSV** ghi bảng UTF-8 vào tệp mới ngoài `Assets`, ví dụ trong `Builds`.
 4. Khi JSON, danh mục hoặc luật thay đổi, chạy lại **Solve All**. Công cụ kiểm tra nội dung bằng SHA-256 cùng phiên bản luật. Mở lại hoặc tải lại cửa sổ sau khi Unity nạp lại mã có thể cần giải lại.
@@ -32,7 +32,7 @@ Qua **Đổi thư mục JSON**, chọn thư mục `Levels` có thư mục `Scori
 ## Demo một phút ở màn 3
 
 1. Ghi lại sao và kỷ lục hiện tại ở sảnh rồi thoát Play Mode. Trong Dashboard chạy **Solve All**, chọn `level_03` và chỉ vào **12 lệnh**, **Replay Win**.
-2. Nhấn **Replay Solution**. Để Game View và cửa sổ **Car Match · Replay** cạnh nhau. Phiên mở ở **Bước 0/12** và tô sáng xe tiếp theo. Dùng nút trong cửa sổ Replay để điều khiển, tránh nút Pause chung của Unity.
+2. Nhấn **Replay Solution**. Để Game View và cửa sổ **Park & Pop · Replay** cạnh nhau. Phiên mở ở **Bước 0/12** và tô sáng xe tiếp theo. Dùng nút trong cửa sổ Replay để điều khiển, tránh nút Pause chung của Unity.
 3. Chọn **0.5×**, bấm **Play** rồi **Pause** ở bước 6. Có thể dùng **Restart Replay** và nhấn **Next Step** sáu lần, đợi xe dừng hẳn sau mỗi lần để đến đúng ranh giới. Nếu tạm dừng giữa đường, **Next Step** chỉ hoàn tất lệnh đang chạy.
 4. Khi bước 6 đã ổn định, kiểm tra ID tiếp theo là **8**. Nhấn **Next Step** một lần. Nhóm `[0,5,8]` biến mất trước khi xét đầy bãi. Bãi còn `[1,4,2,3]` và bộ đếm ở **7/12**.
 5. Chuyển sang **1×** hoặc **2×**, nhấn **Play** đến **Win · Đã xác minh**. **Restart Replay** quay lại bước 0. **Stop** hoặc đóng cửa sổ để kết thúc phiên do công cụ mở. Vào game lại và đối chiếu tiến độ ban đầu.
@@ -43,4 +43,4 @@ Chuỗi chuẩn của màn 3 là `0,1,2,3,4,5,8,6,7,9,10,11`. Muốn xem nhánh 
 
 - Nếu nút phát chưa sáng, chọn lại dòng sau khi giải. Thoát Play Mode do bạn mở trước khi yêu cầu phiên riêng. Chờ Unity biên dịch và nhập tài nguyên xong.
 - Nếu phiên dừng vì sai ID, thay đổi nguồn hoặc lệch trạng thái, xem **Window → General → Console**, lọc `[Replay]`. Đối chiếu bước, ID xe và dữ liệu nguồn trước khi giải lại.
-- Ba mục cũ trong **Tools → Car Match → Solver** vẫn dùng được. **Validate All Levels** kiểm tra dữ liệu, **Solve All Levels** ghi kết quả vào Console với `[Solve]`. **Level Editor** mở bản sao JSON ngoài dự án để kiểm tra và giải trong bộ nhớ.
+- Ba mục cũ trong **Tools → Park & Pop → Solver** vẫn dùng được. **Validate All Levels** kiểm tra dữ liệu, **Solve All Levels** ghi kết quả vào Console với `[Solve]`. **Level Editor** mở bản sao JSON ngoài dự án để kiểm tra và giải trong bộ nhớ.

@@ -1,4 +1,4 @@
-# Car Match · Tiếp quản dự án và kế hoạch Upgrade 02
+# Park & Pop · Tiếp quản dự án và kế hoạch Upgrade 02
 
 Dành cho chủ dự án, 00 Coordinator và các thread 01–07. Đặt tệp ở `Docs/CARMATCH_UPGRADE_02.md` trong repo. Phần I là hồ sơ tiếp quản. Phần II là kế hoạch triển khai. Phần III có prompt để giao việc. Đây là tài liệu kế hoạch, chưa có thay đổi mã hay kết quả kiểm thử của Upgrade 02.
 
@@ -8,7 +8,7 @@ Dành cho chủ dự án, 00 Coordinator và các thread 01–07. Đặt tệp �
 
 ### 1. Mục tiêu và phạm vi đã xác nhận
 
-- Game giải đố Car Match, góc nhìn 2.5D, chạy Web bằng Unity 6.3 LTS `6000.3.10f1`. Mục tiêu do chủ dự án đặt là Advanced. Khung ban đầu 72 giờ, dự kiến 12 giờ làm mỗi ngày. Chưa biết số giờ còn lại.
+- Game giải đố Park & Pop, góc nhìn 2.5D, chạy Web bằng Unity 6.3 LTS `6000.3.10f1`. Mục tiêu do chủ dự án đặt là Advanced. Khung ban đầu 72 giờ, dự kiến 12 giờ làm mỗi ngày. Chưa biết số giờ còn lại.
 - Bản hiện tại có 5 màn chơi thật. Người chơi chọn xe có đường thoát, gom ba xe cùng màu trong bãi 7 chỗ và dọn hết xe. Giữ công cụ kiểm tra màn cho người thiết kế. Theo trích đoạn đề bài do chủ dự án cung cấp, tự kiểm có lời giải **hoặc** tìm số bước tối thiểu đều là hướng làm điểm cộng.
 - Garage là mục tùy chọn đã hoãn. Đợt này giữ 5 màn thật, giữ luật và chất lượng Web, tập trung vào phản hồi xe, sảnh, tiến độ, quay lại, chấm sao và hai công cụ trình diễn Solver.
 
@@ -29,7 +29,7 @@ Thông tin về thư mục lấy từ `THREADS.md` đã chia sẻ. Báo cáo Upg
 
 ### 3. Tính năng đã có và quan sát từ video
 
-- Mở scene thấy tiêu đề Car Match, hình hai xe và nút **Chơi**. Bản hiện tại đi thẳng vào màn 1. HUD có chỉ số màn, xe còn lại và **Chơi lại**. Đã có kết quả thắng, thua, màn tiếp và hoàn thành bộ màn.
+- Mở scene thấy tiêu đề Park & Pop, hình hai xe và nút **Chơi**. Bản hiện tại đi thẳng vào màn 1. HUD có chỉ số màn, xe còn lại và **Chơi lại**. Đã có kết quả thắng, thua, màn tiếp và hoàn thành bộ màn.
 - Xe có thân vát, kính, bánh và đèn riêng. Hình StartHero được sinh bằng AI. Bãi 3D hiện xe thật, vạch chữ U và dấu giữ chỗ. Đường chạy độc lập có thể diễn ra đồng thời.
 - Video `Screen Recording 2026-12-16 155942.mp4` cho thấy tiêu đề ở giây 0, kết quả màn 1 ở giây 8, HUD “Còn 0 xe” khi ba xe vẫn còn trên bãi ở giây 16, màn 5 ở giây 64 và bảng hoàn thành chỉ có **Chơi lại** ở giây 88. Dùng các mốc này để kiểm tra giao diện trước và sau.
 
@@ -76,7 +76,7 @@ Tài liệu, báo cáo và prompt bằng tiếng Việt. Dùng Codex App với n
 #### A1. Cách kiểm tra bản hiện tại
 
 1. Mở Unity, chờ biên dịch. Mở **Window → General → Console**. Không cần vào Play Mode.
-2. Trong **Tools → Car Match → Solver**, chạy **Validate All Levels** để kiểm tra dữ liệu, sau đó **Solve All Levels** để tìm lời giải. Lọc Console theo `[Solve]`. Một màn đúng cấu trúc vẫn có thể vô nghiệm.
+2. Trong **Tools → Park & Pop → Solver**, chạy **Validate All Levels** để kiểm tra dữ liệu, sau đó **Solve All Levels** để tìm lời giải. Lọc Console theo `[Solve]`. Một màn đúng cấu trúc vẫn có thể vô nghiệm.
 3. Cặp `Solvable` và `Replay=Win` cho biết chuỗi ID đã được kiểm tra lại bằng luật game. `Unsolvable` cần bằng chứng duyệt hết khả năng. `LimitReached` nghĩa là chưa kết luận. Mặc định hiện tại 100.000 trạng thái và 5.000 ms mỗi màn. Dữ liệu sai, người dùng hủy và lỗi replay phải báo riêng.
 4. Để xem riêng màn 3, dùng **Level Editor → Mở JSON** với bản sao `level_03.json` đặt ngoài project, chọn **Kiểm tra → Giải và replay**. Giữ nguyên cơ chế bảo vệ dữ liệu gốc. Bản hiện có chỉ phát lại bằng logic trong bộ nhớ.
 5. Chuỗi thắng mẫu từ QA cho màn 3 là `0, 1, 2, 3, 4, 5, 8, 6, 7, 9, 10, 11`. Nếu chọn xe 7 thay 8 ở lượt thứ bảy thì thua. Xe 8 tạo bộ [0, 5, 8] và bãi còn [1, 4, 2, 3]. Dùng hai nhánh này để chứng minh quy tắc ghép trước xét thua.
@@ -93,7 +93,7 @@ Tài liệu, báo cáo và prompt bằng tiếng Việt. Dùng Codex App với n
 
 #### A2. Solver Dashboard · 05 sở hữu
 
-- Tạo cửa sổ Editor mới, đề xuất đường dẫn **Tools → Car Match → Solver → Dashboard**. Giữ hoạt động của ba menu cũ. Tải danh mục động theo `LevelRepository`, hỗ trợ thêm JSON thứ sáu, thứ tự có khoảng trống, ID xe thưa và ID 0.
+- Tạo cửa sổ Editor mới, đề xuất đường dẫn **Tools → Park & Pop → Solver → Dashboard**. Giữ hoạt động của ba menu cũ. Tải danh mục động theo `LevelRepository`, hỗ trợ thêm JSON thứ sáu, thứ tự có khoảng trống, ID xe thưa và ID 0.
 - Trên cùng hiển thị số màn đã xử lý, có lời giải, vô nghiệm, hết ngân sách và lỗi. Bảng có ID, thứ tự, số xe, trạng thái, số bước, đỉnh bãi quan sát, kết quả replay, số trạng thái đã xét và thời gian. Cột tối thiểu phải ghi tên đại lượng và trạng thái chứng minh theo mục D. Dùng cả chữ lẫn màu.
 - Nút **Validate All**, **Solve All**, **Solve Selected**, **Replay Solution**, **Copy Solution** và **Export CSV**. Có thể chọn dòng để xem chuỗi ID và lỗi chi tiết. CSV dùng UTF-8, tiêu đề rõ đơn vị, escape đúng dấu phẩy, xuất vào đường dẫn do người dùng chọn ngoài Assets. Giữ các thao tác cũ hoạt động cả khi chưa mở Dashboard.
 - Hàng loạt xử lý lần lượt, có tiến độ và hủy giữa các màn. Giữ giới hạn tìm kiếm, không gọi lại Solver trong OnGUI hoặc mỗi lần vẽ. Gặp một màn lỗi hoặc hết ngân sách thì báo đúng nguyên nhân và tiếp tục các màn độc lập nếu bộ dữ liệu cho phép. Không hiển thị bộ kết quả cũ dưới dữ liệu mới.
@@ -257,7 +257,7 @@ Tất cả các ca Upgrade 02 bắt đầu ở **NOT RUN**. Ghi SHA, môi trư�
 Chép file vào `Docs/` ở repo chính rồi gửi nguyên khối bên dưới. Nếu file này chưa được theo dõi trong Git, 00 cần đưa đúng file vào commit tài liệu của nhánh tích hợp trước khi giao cho worktree khác. Không gom những thay đổi khác của chủ dự án.
 
 ```text
-Bạn là 00 Coordinator của Car Match. Hãy thực hiện Upgrade 02 theo Docs/CARMATCH_UPGRADE_02.md phần II và III, đọc phần I để tiếp quản. Đọc AGENTS.md, START_HERE.md, các tài liệu hiện hành trong Docs, nhất là THREADS, TASKS, API_CONTRACT, UPGRADE_01_STATUS và UPGRADE_01_REPORT. Đối chiếu repo thật trước khi viết. Không dùng lại SHA Foundation.
+Bạn là 00 Coordinator của Park & Pop. Hãy thực hiện Upgrade 02 theo Docs/CARMATCH_UPGRADE_02.md phần II và III, đọc phần I để tiếp quản. Đọc AGENTS.md, START_HERE.md, các tài liệu hiện hành trong Docs, nhất là THREADS, TASKS, API_CONTRACT, UPGRADE_01_STATUS và UPGRADE_01_REPORT. Đối chiếu repo thật trước khi viết. Không dùng lại SHA Foundation.
 
 Chủ dự án chọn cả Solver Dashboard và Visual Replay trong Unity Editor. Thực hiện A2 và A3, có demo màn 3, giữ nguyên Solver DFS và replay logic cũ. Cô lập phiên demo khỏi tiến độ của người chơi và bản Web. Chỉ chấm sao theo số lệnh được nhận trong lần chơi thắng. Không tính xe bị chặn, lần thua trước, đỉnh bãi hay thời gian. Hai người thắng bằng 12 bước đều nhận 3 sao. Dùng bảng ngưỡng đề xuất D2 cho bản thử, cấu hình được từng màn. Kiểm tra riêng các ngưỡng 1–2 sao bằng dữ liệu giả lập. Ghi rõ mọi lượt thắng thật hiện tại đều 3 sao vì S = M = N. Không sửa luật để tạo lượt thừa. Ưu tiên sửa P1 đổi tab và kiểm tra trên Chrome, Edge bằng cùng gói Web cuối.
 

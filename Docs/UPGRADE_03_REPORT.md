@@ -1,4 +1,4 @@
-# Car Match · Upgrade 03
+# Park & Pop · Upgrade 03
 
 **Đã nghiệm thu cục bộ 15/15 task.** Chưa phát hiện lỗi P0/P1 trong phạm vi đã kiểm. [Tiến độ từng task](UPGRADE_03_STATUS.md) · [Ca kiểm thử](QA_REPORT.md) · [Chuỗi xe và dữ liệu](LEVEL_RESULTS.md) · [Hợp đồng](API_CONTRACT.md).
 
@@ -11,7 +11,7 @@ Nhánh cục bộ `upgrade/03-integration` bắt đầu từ `9a0e10a94783409202
 1. Dùng cùng trình duyệt và cùng địa chỉ khi kiểm tra lưu. Thắng 01–05 để mở 06. Ở màn 06, thử ngắm bàn cờ, bấm nền và chọn xe đang bị chặn. Đồng hồ phải đứng ở 00:00 cho tới khi chọn được xe đầu tiên.
 2. Khi xe ngang qua, bấm thêm xe ở hai lối. Quan sát đèn, khói lúc phanh và thứ tự đi tiếp. Mở xác nhận về sảnh, đổi tab rồi quay lại. Xe chỉ đi tiếp sau khi đóng xác nhận. Thử giữ chuột trên nền, sang tab khác nhả chuột rồi quay lại rê qua xe. Đừng bấm cho tới khi đã kiểm xem xe có tự chạy không.
 3. Thử về sảnh giữa lượt, sau đó thắng lại, tải lại trang, cuộn từ các thẻ cuối về 01. So thời gian và số sao. Hãy ghi lại thời gian thắng đầu tiên, thời gian tốt nhất và số lần phải chơi lại, nhất là màn 05–06. Ghi thêm nếu khó nhận ra biển báo, xe được phép đi hoặc chữ ở màn hình hẹp.
-4. Trong Unity Hub, mở đúng thư mục `C:/Users/hoang/.codex/worktrees/upgrade-03-integration/CarMatch` bằng 6000.3.10f1. Vào **Tools → Car Match → Solver → Dashboard** để kiểm **Solve All** và thử tạm dừng lúc xe đang chờ. Checkout ở ổ E vẫn là develop.
+4. Trong Unity Hub, mở đúng thư mục `C:/Users/hoang/.codex/worktrees/upgrade-03-integration/CarMatch` bằng 6000.3.10f1. Vào **Tools**, chọn **Solver → Dashboard** trong menu của game để kiểm **Solve All** và thử tạm dừng lúc xe đang chờ. Checkout ở ổ E vẫn là develop.
 
 <details>
 <summary>Gợi ý hai nhánh ở lượt thứ bảy của màn 06</summary>

@@ -1,4 +1,4 @@
-# Car Match · UPGRADE 01
+# Park & Pop · UPGRADE 01
 
 **Đã tích hợp cục bộ vào `develop` bằng fast-forward từ `8d79e9c` tới `2d679e4a9316dce1cc7a1881c81e385bda2d9002`.** Chủ dự án chấp nhận bỏ qua lỗi nhả chuột ở tab khác cho lần tích hợp này. Mã game, asset và cấu hình trùng bản Web lần 2 tại `225c19b`. Không build lại.
 
@@ -6,7 +6,7 @@ Nhánh `upgrade/01-integration` từ `8d79e9c6edc7626a8f742020cc21d8df050e7406`.
 
 ## Thay đổi người chơi nhìn thấy
 
-- Scene Gameplay mở ở màn hình Car Match. Nhả nút **Chơi** để vào màn 1. Chơi lại hủy chuyển động và các lệnh chờ của phiên cũ.
+- Scene Gameplay mở ở màn hình bắt đầu. Nhả nút **Chơi** để vào màn 1. Chơi lại hủy chuyển động và các lệnh chờ của phiên cũ.
 - Có thêm làn ngang và bảy vị trí 3D giữa sân. Vạch chữ U, nét sáng và dấu hướng phân biệt ô trống với ô đã giữ. Xe vẫn hiện ở bãi sau khi đỗ. Đủ bộ ba, ba xe nháy rồi biến mất, các xe còn lại dồn trái.
 - Mỗi lệnh hợp lệ giữ chỗ ngay. Khoảng cách mặc định 120 ms, tối đa bảy lệnh chờ trình diễn. Xe đi song song trên đường độc lập, chờ nhau ở đoạn chung và vào làn theo thứ tự. Bấm đỏ, xanh, đỏ thì xe xanh nhường ô thứ hai, kể cả khi đang chạy.
 - Xe có thân vát, kính đậm, bánh và đèn riêng. Art dùng công cụ sinh ảnh AI tạo ảnh gốc StartHero 1774×887, đưa về 1024×512 RGBA. Nút Chơi dựng bằng mã, 512×160 RGBA, viền 40/32. Dùng vạch hình học và bỏ họa tiết mặt đường tùy chọn để giữ độ rõ ở màn 5.

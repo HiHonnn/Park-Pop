@@ -1,4 +1,4 @@
-# Car Match · Upgrade 03 · Sao theo thời gian và màn 6 có xe cắt ngang
+# Park & Pop · Upgrade 03 · Sao theo thời gian và màn 6 có xe cắt ngang
 
 **Kế hoạch triển khai cho chủ dự án, 00 Coordinator và các nhóm 01–07**  
 Unity 6.3 LTS `6000.3.10f1` · Web · 2.5D · Tài liệu tiếng Việt · 16/12/2026
@@ -298,7 +298,7 @@ Giữ giá trị điểm cộng của công cụ hiện có. Giao thông chỉ l
 
 ### Cách chủ dự án tự kiểm màn 6
 
-1. Mở đúng checkout tích hợp trong Unity. Vào **Tools → Car Match → Solver → Dashboard**, chạy **Solve All**. Kiểm danh mục có đúng sáu màn thật, không tính bốn thẻ chờ.
+1. Mở đúng checkout tích hợp trong Unity. Vào **Tools → Park & Pop → Solver → Dashboard**, chạy **Solve All**. Kiểm danh mục có đúng sáu màn thật, không tính bốn thẻ chờ.
 2. Chọn `level_06`, xem kết quả, số lệnh và chuỗi ID. Nếu giữ bản phác 18 xe thì mọi lời giải thắng có 18 lệnh. Kiểm lại bằng bộ luật đang dùng trong game và xuất CSV. Hết ngân sách hoặc hủy tìm kiếm là chưa kết luận, không ghi là vô nghiệm.
 3. Chọn **Replay Solution → Play**. Quan sát lúc biển xuất hiện, xe trước vạch và lúc đi tiếp. Replay tự chọn theo nhịp riêng nên chưa chắc luôn có xe đúng vạch lúc đóng. Dùng fixture QA được đặt thời điểm chính xác cho trường hợp này.
 4. **Pause** ở lúc đang chờ. Mọi tiến độ giao thông dừng. **Next Step** phải có thể tiến thời gian mô phỏng đến hết đợt cần thiết để hoàn tất một lệnh, rồi dừng tại ranh giới bước, không kẹt vì đồng hồ bị khóa. Thử **0,5×, 1×, 2×** với cùng hệ số cho chuyển động và giao thông. **Restart Replay** đưa lịch về đầu. **Stop** trả quyền về Editor.
@@ -457,7 +457,7 @@ Báo cáo cuối `Docs/UPGRADE_03_REPORT.md` cần có SHA nguồn, SHA sau tài
 Sao chép nguyên khối dưới đây vào cuộc hội thoại Coordinator khi muốn bắt đầu triển khai. Việc gửi prompt cho phép dùng các lựa chọn đề xuất của kế hoạch làm mặc định thử nghiệm trong phạm vi nhánh nâng cấp.
 
 ```text
-Bạn là 00 Coordinator của Car Match. Hãy triển khai Upgrade 03 theo toàn bộ Docs/CARMATCH_UPGRADE_03.md, từ U3-00 đến U3-END. Dùng tiếng Việt. Đọc AGENTS.md, START_HERE.md, hợp đồng, phân công, tài liệu thiết kế, kiểm thử, Solver, UPGRADE_02_STATUS và UPGRADE_02_REPORT trước khi sửa. Đối chiếu tên API và quyền thực với repo.
+Bạn là 00 Coordinator của Park & Pop. Hãy triển khai Upgrade 03 theo toàn bộ Docs/CARMATCH_UPGRADE_03.md, từ U3-00 đến U3-END. Dùng tiếng Việt. Đọc AGENTS.md, START_HERE.md, hợp đồng, phân công, tài liệu thiết kế, kiểm thử, Solver, UPGRADE_02_STATUS và UPGRADE_02_REPORT trước khi sửa. Đối chiếu tên API và quyền thực với repo.
 
 Kiểm tra git status -sb, git worktree list, git rev-parse HEAD và lịch sử tích hợp. Mốc nguồn Web 02 là fabff2972ce8a3165bae25e278b90b01e81fde70, sau đó còn commit tài liệu. Chọn nền thật chứa đủ Upgrade 02. Báo SHA, nhánh, trạng thái và kế hoạch quyền ghi. Dùng worktree riêng upgrade/03-integration. Bảo toàn mọi thay đổi đang có và đưa file kế hoạch vào SHA giao việc. Không reset, push, phát hành, đổi RC, R02, R03, BUF hay nhập vào main/develop.
 
@@ -477,7 +477,7 @@ Chỉ 00 cập nhật trạng thái chung, AI_LOG.md và Docs/UPGRADE_03_REPORT.
 Ghép khối chung với đoạn tương ứng. 00 điền mã task hiện được mở và SHA phụ thuộc mới nhất. Không mở toàn bộ task của một nhóm trước khi có đủ phụ thuộc.
 
 ```text
-Car Match Upgrade 03. Nhận task <TASK> từ SHA <BASE_SHA> do 00 giao. Đọc AGENTS.md, START_HERE.md, Docs/CARMATCH_UPGRADE_03.md, Docs/API_CONTRACT.md, Docs/THREADS.md và tài liệu liên quan trong Docs. Kiểm tra branch, git status -sb và git rev-parse HEAD. Chỉ ghi đúng vùng mục 10, giữ .meta và GUID, không sửa tài liệu tổng, không tự merge, push hay build Web trừ khi nhận U3-W đúng vai trò. Kiểm tra theo mục 12. Trả báo cáo tiếng Việt theo mục 13, phân biệt đã làm, đã chạy và chưa xác nhận. Dừng ở phạm vi task được giao.
+Park & Pop Upgrade 03. Nhận task <TASK> từ SHA <BASE_SHA> do 00 giao. Đọc AGENTS.md, START_HERE.md, Docs/CARMATCH_UPGRADE_03.md, Docs/API_CONTRACT.md, Docs/THREADS.md và tài liệu liên quan trong Docs. Kiểm tra branch, git status -sb và git rev-parse HEAD. Chỉ ghi đúng vùng mục 10, giữ .meta và GUID, không sửa tài liệu tổng, không tự merge, push hay build Web trừ khi nhận U3-W đúng vai trò. Kiểm tra theo mục 12. Trả báo cáo tiếng Việt theo mục 13, phân biệt đã làm, đã chạy và chưa xác nhận. Dừng ở phạm vi task được giao.
 ```
 
 **01 Release · U3-W**

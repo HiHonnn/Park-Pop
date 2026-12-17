@@ -1,4 +1,4 @@
-# AGENTS.md — Car Match Prototype
+# AGENTS.md — Park & Pop Prototype
 
 ## Bối cảnh
 - Bài cá nhân Game Builder của VNGGames Launchpad; Unity 6.3 LTS (6000.3.10f1), C#, Unity Web, hình ảnh 2.5D.

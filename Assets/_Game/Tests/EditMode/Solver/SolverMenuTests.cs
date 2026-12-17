@@ -25,7 +25,7 @@ namespace CarMatch.Tests.EditMode.Solver
             foreach (var level in LoadLevels().Levels)
                 LogAssert.Expect(LogType.Log, new Regex($@"^\[Validate\] {Regex.Escape(level.Id)} .*Order={level.Order} Cars={level.Cars.Count} Status="));
 
-            Assert.That(EditorApplication.ExecuteMenuItem("Tools/Car Match/Solver/Validate All Levels"), Is.True);
+            Assert.That(EditorApplication.ExecuteMenuItem("Tools/Park & Pop/Solver/Validate All Levels"), Is.True);
         }
 
         [Test]
@@ -38,7 +38,7 @@ namespace CarMatch.Tests.EditMode.Solver
                     @"SolutionCarIds=\[[0-9, ]+\] VisitedStates=\d+ CacheHits=\d+ PeakHolderUsage=\d+ " +
                     $@"ElapsedMs=\d+ .*Replay=Win Moves={level.Cars.Count}$"));
             }
-            Assert.That(EditorApplication.ExecuteMenuItem("Tools/Car Match/Solver/Solve All Levels"), Is.True);
+            Assert.That(EditorApplication.ExecuteMenuItem("Tools/Park & Pop/Solver/Solve All Levels"), Is.True);
         }
 
         [Test]
@@ -52,7 +52,7 @@ namespace CarMatch.Tests.EditMode.Solver
             Assert.That(loaded.Success, Is.False);
             Assert.That(loaded.Errors.Count, Is.GreaterThanOrEqualTo(2));
             foreach (string error in loaded.Errors)
-                LogAssert.Expect(LogType.Error, $"[Car Match] {error}");
+                LogAssert.Expect(LogType.Error, $"[Park & Pop] {error}");
 
             SolverMenu.SolveLevels(loaded, new SearchOptions(1, 5000));
         }

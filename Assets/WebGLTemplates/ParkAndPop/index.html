@@ -55,7 +55,7 @@
 </head>
 <body>
   <main>
-    <canvas id="unity-canvas" tabindex="0" aria-label="Car Match"></canvas>
+    <canvas id="unity-canvas" tabindex="0" aria-label="{{{ PRODUCT_NAME }}}"></canvas>
     <footer>
       <span role="status">Đang tải…</span>
       <button id="unity-fullscreen-button" type="button">Toàn màn hình</button>
@@ -106,7 +106,7 @@
         }, progress => {
           statusText.textContent = "Đang tải " + Math.round(progress * 100) + "%";
         });
-        statusText.textContent = "Car Match";
+        statusText.textContent = document.title;
       } catch (error) {
         statusText.textContent = "Không tải được trò chơi";
         console.error(error);
