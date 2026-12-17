@@ -71,8 +71,9 @@ namespace CarMatch.Presentation
             private readonly Material original, edgeMaterial;
             // SSAO của PC có bán kính 0,30. Chừa thêm 0,05 cho bộ lọc.
             private const float OcclusionMargin = .35f;
-            // Viền thấp hơn mặt đường 0,08. Bù cả tia nắng xiên và lọc bóng.
-            private const float ShadowMargin = .08f;
+            // Chỉ lùi bóng chiếu. Với shadow map Mobile 1024, mức 0,08
+            // còn chạm viền khoảng 3 px ở 52 px/ô trong tư thế nắng xiên.
+            private const float ShadowMargin = .15f;
             private readonly Part shadow;
             private readonly bool projectsLeft;
             private bool atEdge;
