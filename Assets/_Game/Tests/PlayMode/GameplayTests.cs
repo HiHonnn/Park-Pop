@@ -696,10 +696,13 @@ namespace CarMatch.Tests.PlayMode
             yield return Click(ButtonCenter("back"));
             yield return Press("leave");
             CheckLobby(6, 7);
-            Assert.That(Hint(7), Is.EqualTo("3 sao trong 00:30,00"));
             yield return Choose(7);
             CheckFresh(7, 7);
             Assert.That(Level.Id, Is.EqualTo("qa_seven"));
+            // V05 bỏ mục tiêu trên thẻ. Vẫn xác minh ngưỡng thật của màn ngoài danh mục.
+            var rules = Field<LevelRules>(controller, "rules");
+            Assert.That(rules.UsesDefault, Is.True);
+            Assert.That(rules.ThreeStarCs, Is.EqualTo(3000));
             yield return Move(42);
             yield return Press("restart");
             CheckFresh(7, 7);

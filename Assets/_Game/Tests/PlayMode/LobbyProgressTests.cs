@@ -143,7 +143,24 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(record.bestTimeStars, Is.EqualTo(stars));
         }
 
-        // Nội dung và trường HUD của U3-T. Rà lại bố cục, thông điệp và đèn sau H/V.
+        // V02/V04 dùng cùng bộ màu, nhưng số sao sảnh và lượt vừa chơi có thể khác nhau.
+        static void CheckRating(Transform row, int earned)
+        {
+            Assert.That(row.gameObject.activeInHierarchy, Is.True);
+            Assert.That(row.GetComponent<Graphic>(), Is.Null, row.name);
+            Assert.That(row.childCount, Is.EqualTo(3));
+            for (int i = 0; i < 3; i++)
+            {
+                var star = row.GetChild(i).GetComponent<Graphic>();
+                Assert.That(star.isActiveAndEnabled, Is.True);
+                Assert.That(Field<object>(star, "Symbol").ToString(), Is.EqualTo("Star"));
+                Assert.That((Color32)star.color, Is.EqualTo(i < earned
+                    ? new Color32(255, 211, 78, 255) : new Color32(255, 252, 240, 255)));
+                Assert.That(Field<Color32>(star, "starOutline"), Is.EqualTo(i < earned
+                    ? new Color32(146, 86, 12, 255) : new Color32(70, 88, 108, 255)));
+            }
+        }
+
         void CheckWinDetails(string expectedRecord)
         {
             Assert.That(Phase, Is.EqualTo("Win"));
@@ -153,19 +170,12 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(Field<Text>(hud, "record").gameObject.activeInHierarchy, Is.True);
             Assert.That(Label("record"), Is.EqualTo(expectedRecord));
             var row = Field<GameObject>(hud, "starRow");
-            Assert.That(row.activeInHierarchy, Is.True);
+            CheckRating(row.transform, stars);
             var rating = Field<Graphic[]>(hud, "rating");
             Assert.That(rating.Length, Is.EqualTo(3));
             Assert.That(rating, Is.Unique);
-            int index = 0;
-            foreach (var star in rating)
-            {
-                Assert.That(star.transform.parent, Is.EqualTo(row.transform));
-                Assert.That(star.isActiveAndEnabled, Is.True);
-                Assert.That(Field<object>(star, "Symbol").ToString(), Is.EqualTo("Star"));
-                Assert.That((Color32)star.color, Is.EqualTo(index++ < stars
-                    ? new Color32(255, 211, 78, 255) : (Color32)Color.gray));
-            }
+            for (int i = 0; i < rating.Length; i++)
+                Assert.That(rating[i].transform, Is.EqualTo(row.transform.GetChild(i)));
         }
 
         void CheckSteps(int count)
@@ -177,6 +187,7 @@ namespace CarMatch.Tests.PlayMode
             {
                 Assert.That(ActiveUs, Is.Zero);
                 Assert.That(ScoreCs, Is.EqualTo(-1));
+                Assert.That(Label("notice"), Does.Not.Contain("3 sao trong"));
             }
         }
 
@@ -192,18 +203,45 @@ namespace CarMatch.Tests.PlayMode
             Assert.That(ContinueButton.GetComponentInChildren<Text>().text,
                 Is.EqualTo(completed == total ? "Chơi lại" : "Tiếp tục"));
             Assert.That(Field<Text>(Lobby, "summary").text, Is.EqualTo($"Đã vượt {completed}/{total} màn"));
-            int sum = expectedStars ?? (completed == 0 ? 0 : storage.Records()
-                .Where(r => Field<IReadOnlyList<LevelDefinition>>(controller, "levels").Any(l => l.Id == r.levelId))
-                .Sum(r => Math.Max(r.preservedStars, r.bestTimeStars)));
-            Assert.That(Field<Text>(Lobby, "stars").text, Is.EqualTo($"{sum}/{3 * total}"));
+            var levels = Field<IReadOnlyList<LevelDefinition>>(controller, "levels");
+            // Khi kho bị từ chối ghi, chỉ dùng kết quả đã biết của phiên trong RAM.
+            var scores = new int[total];
+            if (expectedStars.HasValue)
+            {
+                Assert.That(completed == 1 || expectedStars == 3 * completed, Is.True);
+                for (int i = 0; i < completed; i++)
+                    scores[i] = completed == 1 ? expectedStars.Value : 3;
+            }
+            else if (completed > 0)
+            {
+                var records = storage.Records().ToDictionary(r => r.levelId);
+                for (int i = 0; i < total; i++)
+                    if (records.TryGetValue(levels[i].Id, out var record))
+                        scores[i] = Math.Max(record.preservedStars, record.bestTimeStars);
+            }
+            var badge = Field<Text>(Lobby, "stars");
+            Assert.That(badge.text, Is.EqualTo($"{scores.Sum()}/{3 * total}"));
+            Assert.That(badge.transform.parent.GetComponent<Image>().isActiveAndEnabled, Is.True);
             Assert.That(Cards.Count, Is.EqualTo(Math.Max(10, total)));
             for (int i = 0; i < Cards.Count; i++)
             {
                 bool open = i < total && i <= completed;
                 Assert.That(Cards[i].interactable, Is.EqualTo(open), $"card {i + 1}");
-                Assert.That(Cards[i].transform.Find("Lock") != null, Is.EqualTo(!open));
-                if (i >= total) Assert.That(Hint(i + 1), Is.EqualTo("Sắp ra mắt"));
-                if (i < completed) Assert.That(Cards[i].transform.Find("Best").childCount, Is.EqualTo(3));
+                var card = Cards[i].transform;
+                Assert.That(card.Find("Number").GetComponent<Text>().text, Is.EqualTo($"Màn {i + 1}"));
+                Assert.That(card.Find("Lock") != null, Is.EqualTo(!open));
+                Assert.That(card.Find("BestTime"), Is.Null);
+                Assert.That(card.Find("Legacy"), Is.Null);
+                if (open)
+                {
+                    Assert.That(card.Find("Hint"), Is.Null);
+                    CheckRating(card.Find("Best"), scores[i]);
+                }
+                else
+                {
+                    Assert.That(card.Find("Best"), Is.Null);
+                    Assert.That(Hint(i + 1), Is.EqualTo(i >= total ? "Sắp ra mắt" : $"Vượt màn {i}"));
+                }
             }
         }
 
