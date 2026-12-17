@@ -48,11 +48,16 @@ namespace CarMatch.Presentation
 
         internal void BuildStopLine(int width)
         {
-            stopPaint = new Paint().Strip(0, 0, width - .08f, .06f).Finish("StopLine");
+            stopPaint = StripedLine(width - .08f);
             var mark = AddSurface(transform, "StopLine", .018f);
             mark.transform.position = new Vector3((width - 1) * .5f, .018f, 1.47f);
             mark.sharedMesh = stopPaint;
-            SetColor(mark, new Color32(255, 88, 66, 255));
+            var renderer = mark.GetComponent<MeshRenderer>();
+            renderer.sharedMaterials = new[] { surface, surface };
+            tint.SetColor("_BaseColor", new Color32(233, 77, 72, 255));
+            renderer.SetPropertyBlock(tint, 0);
+            tint.SetColor("_BaseColor", new Color32(255, 249, 237, 255));
+            renderer.SetPropertyBlock(tint, 1);
             stopLine = mark.gameObject;
             stopLine.SetActive(false);
         }
@@ -207,6 +212,36 @@ namespace CarMatch.Presentation
         {
             tint.SetColor("_BaseColor", color);
             filter.GetComponent<MeshRenderer>().SetPropertyBlock(tint);
+        }
+
+        private static Mesh StripedLine(float length)
+        {
+            const float halfDepth = .07f;
+            int bands = 2 * Mathf.RoundToInt(length / .85f);
+            var vertices = new Vector3[2 * (bands + 1)];
+            var red = new List<int>(bands * 3);
+            var ivory = new List<int>(bands * 3);
+
+            // Hai sọc kề nhau dùng chung cạnh chéo. Chỉ hai đầu ngoài cắt thẳng.
+            for (int i = 0; i <= bands; i++)
+            {
+                float x = length * (i / (float)bands - .5f);
+                float skew = i == 0 || i == bands ? 0f : halfDepth;
+                int v = i * 2;
+                vertices[v] = new Vector3(x - skew, 0f, -halfDepth);
+                vertices[v + 1] = new Vector3(x + skew, 0f, halfDepth);
+                if (i == bands)
+                    break;
+
+                var indices = i % 2 == 0 ? red : ivory;
+                indices.AddRange(new[] { v, v + 1, v + 3, v, v + 3, v + 2 });
+            }
+
+            var mesh = new Mesh { name = "StopLine", vertices = vertices, subMeshCount = 2 };
+            mesh.SetTriangles(red, 0);
+            mesh.SetTriangles(ivory, 1);
+            mesh.RecalculateNormals();
+            return mesh;
         }
 
         private static Mesh LaneMark(int width)
