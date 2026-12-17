@@ -22,15 +22,16 @@ namespace CarMatch.Presentation
         private bool waiting;
         private float waitingTime;
         private bool inTransit;
-        private MeshRenderer front, rear;
+        private static readonly int EmissionColor = Shader.PropertyToID("_EmissionColor");
+        private MeshRenderer headLeft, headRight, tailLeft, tailRight;
         private MaterialPropertyBlock lampTint;
+        private bool isReady;
         private float brightness, brake;
         private float smokeDistance;
         private Quaternion entryHeading;
         private MaterialPropertyBlock pulse;
         private Transform chassis;
         private Vector3 restPosition;
-        private GameObject readyLights;
         private ParticleSystem exhaust;
         private bool emitting;
         private bool paused;
@@ -45,11 +46,16 @@ namespace CarMatch.Presentation
             transform.position = BoardView.World(start);
             chassis = body.transform;
             restPosition = chassis.localPosition;
-            Transform lamps = chassis.Find("ReadyLights");
-            readyLights = lamps.gameObject;
-            front = lamps.GetComponent<MeshRenderer>();
-            rear = lamps.Find("RearLights").GetComponent<MeshRenderer>();
+            // Quầng cũ chỉ để so sánh trong Prefab Mode, kể cả khi đã lưu ở trạng thái bật.
+            chassis.Find("ReadyLights").gameObject.SetActive(false);
+            headLeft = chassis.Find("HeadlightLeft").GetComponent<MeshRenderer>();
+            headRight = chassis.Find("HeadlightRight").GetComponent<MeshRenderer>();
+            tailLeft = chassis.Find("TailLightLeft").GetComponent<MeshRenderer>();
+            tailRight = chassis.Find("TailLightRight").GetComponent<MeshRenderer>();
             lampTint = new MaterialPropertyBlock();
+            isReady = false;
+            brightness = -1f;
+            SetLights(0f, 0f);
             visualRoot.rotation = Quaternion.LookRotation(Vector3.back);
             exhaust = visualRoot.Find("CarVisual/Exhaust").GetComponent<ParticleSystem>();
             // Phát theo chiều dài đường của tâm xe, không theo chuyển động
@@ -62,11 +68,10 @@ namespace CarMatch.Presentation
 
         internal void SetReady(bool ready)
         {
-            if (inTransit || readyLights.activeSelf == ready)
+            if (inTransit || isReady == ready)
                 return;
-            readyLights.SetActive(ready);
-            if (ready)
-                SetLights(.12f, 0f);
+            isReady = ready;
+            SetLights(ready ? .12f : 0f, 0f);
             if (ready && shaking)
                 visualRoot.localPosition = Vector3.zero;
             if (!ready)
@@ -75,20 +80,31 @@ namespace CarMatch.Presentation
 
         private void SetLights(float intensity, float braking)
         {
-            if (intensity == brightness && braking == brake)
+            // Trong Editor cho phép tinh chỉnh HDR ngay khi đang xem xe chạy.
+            // Player chỉ cập nhật các đèn có cường độ thay đổi.
+            bool updateHead = UnityEngine.Application.isEditor || intensity != brightness;
+            if (!updateHead && braking == brake)
                 return;
-            Color tint = Color.white;
-            if (intensity != brightness)
+            if (updateHead)
             {
-                tint.a = intensity;
-                lampTint.SetColor("_BaseColor", tint);
-                front.SetPropertyBlock(lampTint);
+                SetEmission(headLeft, intensity);
+                SetEmission(headRight, intensity);
             }
-            tint.a = intensity * Mathf.Lerp(.64f, 1f, braking);
-            lampTint.SetColor("_BaseColor", tint);
-            rear.SetPropertyBlock(lampTint);
+            float tail = intensity * Mathf.Lerp(.2f, 1f, braking);
+            SetEmission(tailLeft, tail);
+            SetEmission(tailRight, tail);
             brightness = intensity;
             brake = braking;
+        }
+
+        private void SetEmission(MeshRenderer lens, float strength)
+        {
+            // Màu HDR của vật liệu là mức tối đa. Giữ giá trị tuyến tính và chỉ
+            // thay cường độ trên từng renderer, không ghi vào material dùng chung.
+            Color color = lens.sharedMaterial.GetColor(EmissionColor) * strength;
+            color.a = 1f;
+            lampTint.SetVector(EmissionColor, color);
+            lens.SetPropertyBlock(lampTint);
         }
 
         internal void Vibrate(float angle, float delta)
@@ -187,7 +203,7 @@ namespace CarMatch.Presentation
             const long duration = 260000;
             long began = now();
             Vector3 start = visualRoot.localPosition;
-            while (now() - began < duration && onPressed != null && !readyLights.activeSelf)
+            while (now() - began < duration && onPressed != null && !isReady)
             {
                 float t = (now() - began) / (float)duration;
                 float offset = 0.09f * (1f - t) * Mathf.Sin(4f * Mathf.PI * t);

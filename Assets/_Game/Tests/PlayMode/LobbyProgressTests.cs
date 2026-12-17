@@ -352,7 +352,7 @@ namespace CarMatch.Tests.PlayMode
             foreach (int id in new[] { 0, 1, 3 })
             {
                 Assert.That(Field<bool>(Cars[id], "emitting"), Is.False);
-                Assert.That(Field<GameObject>(Cars[id], "readyLights").activeSelf, Is.False);
+                CheckLenses(id, false);
             }
             Assert.That(storage.Writes, Is.Zero);
         }

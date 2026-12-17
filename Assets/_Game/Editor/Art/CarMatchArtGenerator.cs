@@ -29,12 +29,19 @@ namespace CarMatch.Editor.Art
             EnsureFolder("Sprites");
             TrafficSprites.Generate(Generated + "/Sprites", RequireFreePath);
 
-            Material Paint(string name, Color32 color) =>
+            Material Paint(string name, Color32 color, Color? emission = null) =>
                 LoadOrCreate($"{Generated}/Materials/{name}.mat", () =>
                 {
                     var material = new Material(shader) { name = name };
                     material.SetColor("_BaseColor", color);
                     material.SetFloat("_Smoothness", 0.28f);
+                    if (emission.HasValue)
+                    {
+                        // URP 17 kiểm tra AnyEmissive khi nhập lại material.
+                        material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                        material.EnableKeyword("_EMISSION");
+                        material.SetColor("_EmissionColor", emission.Value);
+                    }
                     return material;
                 });
 
@@ -45,7 +52,8 @@ namespace CarMatch.Editor.Art
             Paint("CarBody_Purple", new Color32(172, 112, 229, 255));
             var glass = Paint("Glass", new Color32(220, 232, 243, 255));
             // Kính khi tắt cần tối hơn lõi trắng ngay cả khi mỗi đèn chỉ còn vài pixel.
-            var headlightLens = Paint("HeadlightLens", new Color32(105, 135, 164, 255));
+            var headlightLens = Paint("HeadlightLens", new Color32(105, 135, 164, 255), Color.white);
+            var brakeLens = Paint("BrakeLens", new Color32(183, 37, 55, 255), new Color(1f, .11f, .055f));
             var windows = Paint("TintedGlass", new Color32(26, 66, 91, 255));
             var rear = Paint("TailLamp", new Color32(183, 37, 55, 255));
             var tire = Paint("Tire", new Color32(52, 59, 81, 255));
@@ -139,7 +147,7 @@ namespace CarMatch.Editor.Art
                 {
                     string suffix = side < 0 ? "Left" : "Right";
                     Part(chassis, "Headlight" + suffix, lamp, headlightLens, HeadlightPosition(side), Vector3.one);
-                    Part(chassis, "TailLight" + suffix, lamp, rear,
+                    Part(chassis, "TailLight" + suffix, lamp, brakeLens,
                         new(side * .173f, .21f, -.378f), new(.86f, 1, .86f));
                 }
             });

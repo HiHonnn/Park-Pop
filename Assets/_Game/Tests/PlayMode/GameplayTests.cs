@@ -502,7 +502,7 @@ namespace CarMatch.Tests.PlayMode
             var state = State;
             var visual = Field<Transform>(Car(7).GetComponent("CarView"), "visualRoot");
             var start = visual.localPosition;
-            Assert.That(Field<GameObject>(Cars[7], "readyLights").activeSelf, Is.False);
+            CheckLenses(7, false);
             var finger = new TouchState { touchId = 1, position = Center(7), phase = TouchPhase.Began };
             yield return WaitForInputWindow();
             InputSystem.QueueStateEvent(touch, finger);
@@ -523,7 +523,7 @@ namespace CarMatch.Tests.PlayMode
             yield return Move(5);
             Assert.That(Pathfinder.GetLegalMoves(Level, State), Does.Contain(7));
             var chassis = Field<Transform>(Cars[7], "chassis");
-            Assert.That(Field<GameObject>(Cars[7], "readyLights").activeInHierarchy, Is.True);
+            CheckLitEnds(7);
             var atRest = Car(7).position;
             var initial = chassis.localPosition;
             yield return Until(() => chassis.localPosition != initial, "ready vibration");

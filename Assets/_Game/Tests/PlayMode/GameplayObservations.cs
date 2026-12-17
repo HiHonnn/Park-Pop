@@ -24,28 +24,40 @@ namespace CarMatch.Tests.PlayMode
         string violation, lastStage, captureLabel, evidence;
         float closest;
 
-        // Quan sát cả hai renderer thật. So độ sáng tương đối để tách phanh
-        // khỏi hiệu ứng tăng sáng chung khi xe vừa sẵn sàng.
-        float CheckLitEnds(int id)
+        // Đo bốn mặt kính theo mức HDR của từng vật liệu. Tỉ lệ sau/trước
+        // tách hiệu ứng phanh khỏi quá trình tăng sáng khi xe vừa mở đường.
+        float CheckLitEnds(int id) => CheckLenses(id, true);
+
+        float CheckLenses(int id, bool lit)
         {
-            var lights = Field<GameObject>(Cars[id], "readyLights");
-            Assert.That(lights.activeInHierarchy, Is.True, $"ReadyLights car {id}");
-            var front = lights.GetComponent<MeshRenderer>();
-            var rear = lights.transform.Find("RearLights").GetComponent<MeshRenderer>();
+            var body = Car(id).Find("VisualRoot/CarVisual/Body");
+            Assert.That(body.Find("ReadyLights").gameObject.activeSelf, Is.False, "Quầng cũ phải tắt");
             var block = new MaterialPropertyBlock();
-            float Alpha(MeshRenderer lamp)
+            float Intensity(string name)
             {
+                var lamp = body.Find(name).GetComponent<MeshRenderer>();
                 Assert.That(lamp.enabled && lamp.gameObject.activeInHierarchy, Is.True, lamp.name);
+                Assert.That(lamp.sharedMaterial.IsKeywordEnabled("_EMISSION"), Is.True, name);
+                Color peak = lamp.sharedMaterial.GetColor("_EmissionColor");
+                Assert.That(peak.maxColorComponent, Is.Positive, name);
                 lamp.GetPropertyBlock(block);
-                float alpha = block.GetColor("_BaseColor").a;
-                Assert.That(alpha, Is.Positive, $"car {id} {lamp.name}");
-                return alpha;
+                Assert.That(block.HasVector("_EmissionColor"), Is.True, name);
+                Color actual = block.GetVector("_EmissionColor");
+                float strength = actual.maxColorComponent / peak.maxColorComponent;
+                if (lit) Assert.That(strength, Is.Positive, name);
+                else Assert.That(strength, Is.Zero, name);
+                Assert.That(actual.r, Is.EqualTo(peak.r * strength).Within(.0001f), name);
+                Assert.That(actual.g, Is.EqualTo(peak.g * strength).Within(.0001f), name);
+                Assert.That(actual.b, Is.EqualTo(peak.b * strength).Within(.0001f), name);
+                return strength;
             }
 
-            float head = Alpha(front);
-            float tail = Alpha(rear);
-            Debug.Log($"U3-V f={Time.frameCount} id={id} front={head:F3} rear={tail:F3} waiting={Waiting(id)}");
-            return tail / head;
+            float head = Intensity("HeadlightLeft");
+            float tail = Intensity("TailLightLeft");
+            Assert.That(Intensity("HeadlightRight"), Is.EqualTo(head).Within(.0001f));
+            Assert.That(Intensity("TailLightRight"), Is.EqualTo(tail).Within(.0001f));
+            Debug.Log($"Car {id} f={Time.frameCount} front={head:F3} rear={tail:F3}");
+            return lit ? tail / head : 0f;
         }
 
         void StartRecording()

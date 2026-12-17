@@ -33,6 +33,32 @@ Tên file `CarMatchArtGenerator.cs`, đặt `Assets/_Game/Editor/Art/`. Menu `To
 - Kiểm tra shader URP có sẵn; nếu không tìm thấy báo lỗi rõ, không tự cài package. Mesh tự sinh cần normals/bounds đúng; tránh nhiều polygon/texture lớn. PNG icon nhỏ, alpha trong suốt khi cần, import Sprite (2D and UI) đúng settings. Không cần texture cho thân xe nếu material đủ.
 - Chủ dự án chạy menu, xem preview bằng camera Unity, kiểm tra model/palette, chụp screenshot cho Codex nếu không có quyền xem Editor. Chỉ báo pass khi đã kiểm tra thật. Commit source generator, asset và `.meta`. Không commit Library hoặc build cache. Bản Web dùng asset đã sinh, không chạy Editor Tool.
 
+## Đèn xe mặc định sau Upgrade 04
+
+Mở `Assets/_Game/Prefabs/Art/CarVisual.prefab` trong Prefab Mode. Giữ `Body/ReadyLights` tắt. Chọn một trong bốn khối đèn dưới `Body`, mở material ở cuối Inspector rồi chỉnh **Surface Inputs → Emission → HDR**. Chọn màu và kéo **Intensity**. Để chỉnh kích thước và vị trí từng khối, dùng Transform ngay trên khối đó.
+
+| Khối | Material trong `Assets/_Game/Art/Generated/Materials` | Mức xem trong prefab |
+|---|---|---|
+| HeadlightLeft, HeadlightRight | HeadlightLens.mat | Đèn trắng khi xe đã sẵn sàng |
+| TailLightLeft, TailLightRight | BrakeLens.mat | Đèn đỏ khi phanh hết mức |
+
+Hai bên cùng cặp và mọi màu xe dùng chung material. Base Map là màu kính khi tắt. Xe chạy ngang dùng vật liệu riêng. Không bật Bloom hoặc thêm nguồn sáng. Giữ dấu chọn Emission để shader hỗ trợ phát sáng. Lưu bằng Ctrl+S.
+
+Trong game, CarView chỉnh `_EmissionColor` qua MaterialPropertyBlock của từng mặt kính. Xe bị chặn hoặc đã đỗ có mức phát sáng bằng 0. Khi mở đường, đèn trước tăng đến 100%, đèn sau đến 20% mức HDR. Xe chạy giữ đèn, xe phanh tăng đèn sau đến 100%. Có thể tinh chỉnh HDR ngay trong Play Mode, thay đổi trên material có thể được giữ khi thoát. Thử màn 5 khi mở đường và màn 6 khi chờ xe ngang.
+
+## Quầng đèn cũ để đối chiếu trong Prefab Mode
+
+Các bước sau chỉ dùng để xem lại lớp quầng cũ. CarView luôn tắt lớp này khi khởi tạo xe trong game.
+
+1. Thoát Play Mode. Mở `Assets/_Game/Prefabs/Art/CarVisual.prefab`, chọn `Body → ReadyLights` và bật đối tượng để xem trước. Chọn `RearLights` bên dưới nếu chỉnh đèn sau.
+2. Dùng bảng **Quầng đèn trước** hoặc **Quầng đèn sau** trong Inspector. Có thể mở bảng riêng tại **Tools → Car Match → Art → Chỉnh quầng đèn**. Bảng chỉ hoạt động với prefab, mesh và material của xe chính.
+3. Chọn **Đối xứng** để chỉnh hai bên cùng lúc, hoặc **Trái** hay **Phải** để chỉnh riêng. Khi nhập số ở chế độ đối xứng, bên phải là mẫu. Thay đổi tiếp theo sẽ phản chiếu cả vị trí, kích thước và độ sáng sang trái.
+4. Kéo chấm xanh trong Scene trên mặt XZ hoặc nhập X ngang, Y cao, Z dọc theo Body. Chỉnh chiều rộng X và chiều dài Z của quầng. Giữ Y cao hơn mặt kính một chút để tránh nhấp nháy. Giữ nguyên Transform của ReadyLights vì đèn sau cũng nằm dưới nó.
+5. Độ sáng 0 ẩn quầng, 1 dùng mức gốc, trên 1 tăng sáng chủ yếu ở rìa nếu tâm đã trắng. Dùng **Ctrl+Z** để hoàn tác hoặc **Mặc định U4** để đưa các thông số bên đang chọn về giá trị gốc.
+6. Bấm **Lưu quầng đèn** cho cặp đang chỉnh trước khi chuyển sang cặp kia. Tắt lại ReadyLights rồi lưu prefab. Kiểm tra xe bị chặn và xe vừa được mở đường ở màn 5, xe phanh ở màn 6.
+
+Thay đổi áp dụng cho mọi màu xe. Công cụ sửa hai vùng bốn đỉnh trên mesh tương ứng trong `Art/Generated/Meshes`. Lần đầu chỉnh độ sáng khác 1, công cụ dùng màu đỉnh và chuyển material cùng tên trong `Art/Generated/Materials` sang URP Particles/Unlit để nhân với texture và màu động của xe. Giữ cả mesh và material khi đưa thay đổi vào Git. Nút mặc định phục hồi hình dạng và độ sáng, vẫn giữ shader hỗ trợ màu đỉnh.
+
 ## Thời lượng và nghiệm thu
 A01 tối đa 1 giờ owner: tạo visual tối thiểu; A02 tối đa 1 giờ owner: tích hợp/chỉnh hình ảnh và test Web. Nếu A01 chậm, dùng cube từ V01; không chặn Core/Presentation. Có thể chuyển giờ E01 (Editor tùy chọn) sang art nếu đã có Solver và bản nộp ổn định, không lấy giờ buffer.
 
