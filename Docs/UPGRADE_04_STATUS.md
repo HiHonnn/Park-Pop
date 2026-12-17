@@ -10,12 +10,12 @@ Thư mục Input được dựng lại ở `E:/VNGGAME/CarMatch/Builds/Upgrade04
 |---|---|---|---|---|---|---|---|
 | U4-00 | 00 | — | Mốc và trách nhiệm | VERIFIED | 8558047 | b1b74c0 | Đã đối chiếu Git, 8 ảnh, renderer và 4 nhóm. |
 | U4-Q0 | 06 | 00 | Mốc ảnh trước, hồ sơ thử | VERIFIED | 1c71353 | ada3ca2 → 5ca13c5 | QA/Q0/Before/Run01 · Unity exit 0, 191 ảnh, 7 hồ sơ, 850 khung, 3.501 kiểm tra probe. UnityEditor.Search báo ngoại lệ khởi động, probe hoàn tất. |
-| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | IMPLEMENTED | 1c71353 | 1b88fdc → 8f9abc2, a073cd7 → f02ef7a | ArtAsset/VerifyFinal.log · 20 tổ hợp màu và hướng. Hai lượt sinh giữ 84/84 tệp, 58 fileID. Stripe/Geometry.csv · 125 chiều rộng. Xác nhận sọc và sao trong V. |
-| U4-H | 03 UI | 00 | Thẻ, HUD, popup và sao | IMPLEMENTED | 1c71353 | 966b65f → 537b7cb | UI/compile.log và geometry.log · biên dịch Roslyn Editor và define WebGL đạt. Hình học mô phỏng 9/9 đổi sao và 3/3 huy hiệu. Chờ kiểm ảnh ở V và Q. |
+| U4-A | 07 + 03 | 00 | Đèn và bộ sinh, phối hợp sao và thanh | VERIFIED | 1c71353 | 1b88fdc → 8f9abc2, a073cd7 → f02ef7a | ArtAsset/VerifyFinal.log · 20 tổ hợp màu và hướng. Hai lượt sinh giữ 84/84 tệp, 58 fileID. Stripe/Geometry.csv · 125 chiều rộng. V/ui.log ghi hai hàng pixel rõ ở 640×308. |
+| U4-H | 03 UI | 00 | Thẻ, HUD, popup và sao | VERIFIED | 1c71353 | 966b65f → 537b7cb | Đã xem sảnh bốn trạng thái và HUD. V/ui.log có khoảng trống 10 px giữa bóng và chữ ở 1911×870, 4 px ở 640×308. Q đối chiếu 191 ảnh. |
 | U4-C | 03 | 00 | Thử cắt xe và bóng hai mép | VERIFIED | 1c71353 | bec2a45 → d904307 | C04.csv · 56 cặp, 28 khung và 6 ca dự phòng. Không mất điểm tương phản cao, ngoài biên còn 52 điểm lệch tối đa 1/255. Giữa làn cũng thấy sai khác viền ở 03. Chốt 18,917684 s ở 30/60 Hz. Xem báo cáo và kiểm lại tại V, W. |
-| U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | IN_PROGRESS | 8f9abc2 | Cần sửa bóng Mobile | PC kiểm 56 cặp, 30/60 Hz, V/Edges. Chặn đóng gói do V/WebQuality còn chênh 8/255 sát mép trái tại 1280×720. Đang sửa 03 và chờ chạy lại V14. |
+| U4-V | 03 | A, H, C | Gắn hình, thanh sọc, xem lại trong game | VERIFIED | 8f9abc2 | 3fb54e7 → 65b0452 | Lùi biên bóng chiếu từ 0,08 sang 0,15 ô sau lỗi 8/255. V/Edges và V/WebQuality mỗi cấu hình 172 cặp, chênh cực đại ngoài mép 1/255. UI, Replay chờ và thời gian 30/60 Hz đạt. |
 | U4-S | 03 | — | Âm thanh và nút loa | SKIPPED_BY_SCOPE | — | — | S01, S02, S03, S04 đều SKIPPED_BY_SCOPE. Không nhập hoặc thử âm. |
-| U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | WAITING_DEPENDENCY | — | — | — |
+| U4-Q | 06 | Q0, V | V01–V15, Editor, Replay và hồi quy | IN_PROGRESS | 65b0452 | — | 06 kiểm ma trận, bộ test và ảnh. 05 chạy V14 riêng trên đúng mã tích hợp. |
 | U4-W | 01 + 06 | Q, 00 duyệt | Một gói chung, hai trình duyệt | WAITING_DEPENDENCY | — | — | — |
 | U4-END | 00 | W | Chứng cứ và bàn giao | WAITING_DEPENDENCY | — | — | — |
 
