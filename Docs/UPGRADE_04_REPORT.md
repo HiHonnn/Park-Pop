@@ -1,6 +1,21 @@
 # Car Match · Upgrade 04 · Phương án A
 
-**Đang kiểm chứng.** [Bảng tiến độ](UPGRADE_04_STATUS.md) · [Yêu cầu](CARMATCH_UPGRADE_04.md) · [Ma trận QA](QA_REPORT.md).
+**Đã nghiệm thu cục bộ ngày 17/12/2026.** [Bảng tiến độ](UPGRADE_04_STATUS.md) · [Yêu cầu](CARMATCH_UPGRADE_04.md) · [Ma trận QA](QA_REPORT.md).
+
+[Chơi ngay](http://127.0.0.1:8695/) · [Iframe](http://127.0.0.1:8695/embed.html) · [79 tệp minh họa](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade04/index.html) · [Tua từng khung](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade04/Frames.html) · [Clip trái](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade04/U4-Left.apng) · [Clip phải](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade04/U4-Right.apng) · [WebM Chrome](file:///E:/VNGGAME/CarMatch-Release/Builds/Upgrade04/20c0d656169ff6cf81ec832ef21587625d8df3ec/Chrome-campaign-clip/traffic.webm) · [WebM Edge](file:///E:/VNGGAME/CarMatch-Release/Builds/Upgrade04/20c0d656169ff6cf81ec832ef21587625d8df3ec/Edge-campaign-clip/traffic.webm)
+
+**Kết quả** · Đã hoàn tất 9 task hình ảnh và kiểm chứng, U4-S bỏ theo phạm vi. Đạt 425 EditMode, 49 Play Mode và 4 lượt QA Web chính, dùng một bản build. Không phát hiện lỗi P0/P1 ở phạm vi đã đo. Còn P2 về cache tài nguyên và giới hạn nhìn sọc ở khung nhỏ. Không nhập vào develop hoặc main, không push hay phát hành.
+
+| Mốc | Commit |
+|---|---|
+| Nền Upgrade 03 | `855804787585ec2c29eeeaedbe55aecefaaeab40` |
+| Kế hoạch riêng và U4-00 | b1b74c0 và 1c71353 |
+| Mã hình ảnh tích hợp | `65b0452d3e50298c4caadaee68b84591caba7a43` |
+| Hai bộ test Unity | `87493bbc2416a70ca30d7eba42007f3515c227a5` |
+| Nguồn Web | `20c0d656169ff6cf81ec832ef21587625d8df3ec` |
+| Báo cáo QA Web | 82a89f49e2a294e22b73027ced0b211d7348664b → bad73dab72ae98045f21fd179df2598784f3bea4 |
+
+Các commit sau nguồn Web chỉ cập nhật tài liệu. Bảng tiến độ ghi commit báo cáo. SHA cuối và kết quả rà soát nằm trong [Final-audit.log](file:///E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade04/Final-audit.log).
 
 ## Phạm vi và cách đối chiếu
 
@@ -76,3 +91,18 @@ Dùng Chrome 159.0.8154.60 và Edge 159.0.4402.55 trên Windows, điều khiển
 - So với 03, vẫn có ba dòng ERROR: Shader của CoreCopy, StencilDitherMaskSeed, HDRDebugView và sáu INVALID_ENUM mỗi lần tải. Nhóm chính và iframe có tám INVALID_OPERATION và bốn cảnh báo framebuffer khi có hai chu kỳ fullscreen mỗi nhóm. Chưa thấy shader hồng, lỗi che sân, mất dữ liệu, kẹt xe hay ngoại lệ JavaScript. Còn thông báo AudioContext trước tương tác và JS_FileSystem_Sync. Phương án A không đánh giá nghe.
 - Cache.put() báo NetworkError với Web.data.br ở cả hai trình duyệt. Trong lượt kiểm riêng bằng hồ sơ mới, 03 và 04 cùng tái hiện trên cả Chrome và Edge. Cả tám lượt vào được sảnh. Mỗi lần tải lại 04 có thể phải nhận lại 5.694.422 byte dữ liệu nén. Chưa xác định nguyên nhân. Đã kiểm độc lập dữ liệu tiến độ sau tải lại, không thấy mất hồ sơ. Xem compare.txt và hai tệp cache.ndjson.
 - Đây là kiểm thử trên máy tính, mạng loopback và iframe cùng nguồn. Chưa kiểm trên điện thoại thật, GPU khác, iframe khác nguồn hay máy chủ công khai.
+
+## Kiểm độc lập · 06 và 00
+
+06 dùng chính ZIP của 01. Bằng chứng nhỏ tại [QA Web](file:///E:/VNGGAME/CarMatch-QA/Builds/Upgrade04/W-20c0d65/) và bốn lượt đầy đủ tại [thư mục Runs tạm](file:///C:/Users/hoang/AppData/Local/Temp/CarMatch-U4W-QA-20c0d65/Runs/). Nếu cần lưu dài hạn, giữ các thư mục bằng chứng cùng cấu trúc đường dẫn vì các chỉ mục ảnh dùng tệp cục bộ. Bằng chứng trên ổ tạm có thể bị Windows dọn.
+
+- Browser06.csv và Independent.log ghi mỗi tổ hợp Chrome/Edge × trực tiếp/iframe có 124 lệnh, trong đó 87 lệnh cho các chuỗi thắng, 37 lệnh cho các chuỗi thua. Đã đối chiếu 116 trạng thái chuẩn bị bàn từ bốn lượt. Có 24 trace giữ chuột, nhả ở tab khác và trở lại, gồm trước lượt đầu, khi xe ngang đi qua và khi mở hộp thoại. Không phát sinh lệnh tự động. Hồ sơ 18/18 sao được giữ sau tải lại ở 4/4 lượt.
+- Giữ riêng Edge-direct-full-1797491873194, công cụ bấm Màn tiếp sớm khi xe chưa đỗ xong. Không tính lượt này vào kết quả. Ở Chrome trực tiếp, ảnh thứ 285 chụp lúc xe đỏ vẫn đang trên đường. Không dùng ảnh chuyển động đó để kết luận khay đã ghép. Ba lượt còn lại và cả hai ảnh parked.png của 01 xác nhận BBGY khi đã đỗ.
+- 06 kiểm 206 khung quanh mép. Trong 148 khung có thanh chắn, không thấy thay đổi màu ngoài mép ở vùng đo so với khung đối chứng. Ba trong bốn lần tải lại của QA báo lưu được cache. Edge trong iframe báo lỗi lưu lại. Hai hồ sơ đo sao riêng cũng gặp cảnh báo. Lưu tiến độ và lưu tệp Web.data.br là hai phép kiểm khác nhau.
+
+## Gợi ý chơi thử
+
+1. Chọn **Chơi**, mở sảnh. Xem nền vàng khi màn chưa thắng, ba vị trí sao, tâm tiêu đề và khoảng trống với ổ khóa. Sau một lượt chậm, chơi lại nhanh hơn rồi kiểm số sao và kỷ lục.
+2. Vào màn 5 và so đèn giữa xe có đường đi với xe bị chặn. Ở cột giữa, thử xe thứ hai rồi chọn xe trước nó. Quan sát cặp đèn trước khi nhả đường và lúc xe rẽ.
+3. Vào màn 6. Chờ trước lượt đầu để kiểm đồng hồ vẫn 00:00. Chọn một xe, quan sát biển báo từ giây 5, thanh sọc từ giây 7 và mũi, đuôi xe ngang ở hai mép. Thử chơi lại giữa đợt và so cảnh hẹp với toàn màn hình.
+4. Trong iframe, cuộn tới màn 10, ngừng cuộn rồi trở lại màn 1. Thử đổi tab khi đang giữ chuột và nhả ở tab khác. Quay lại, rê qua xe rồi mới bấm. Tải lại trang và so tiến độ trong cùng hồ sơ.
