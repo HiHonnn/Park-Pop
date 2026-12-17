@@ -24,6 +24,8 @@ namespace CarMatch.Presentation
         private float engineAngle;
         private Transform content;
         private Transform crossing;
+        private Bounds laneBounds;
+        private CrossingClip crossingClip;
         private int width;
         internal Camera BoardCamera => cameraFit.GetComponent<Camera>();
 
@@ -31,6 +33,7 @@ namespace CarMatch.Presentation
         {
             crossing = Instantiate(crossTrafficPrefab, Vector3.zero, Quaternion.LookRotation(Vector3.right), content);
             crossing.gameObject.SetActive(false);
+            crossingClip = new CrossingClip(crossing, laneBounds);
             Bay.BuildStopLine(width);
         }
 
@@ -44,6 +47,7 @@ namespace CarMatch.Presentation
                 float half = (float)CarView.HalfLength;
                 float x = -.5f - half + progress * (width + 2 * half);
                 crossing.position = new Vector3(x, 0f, 1f);
+                crossingClip.Move(x);
             }
             if (crossing.gameObject.activeSelf != visible)
                 crossing.gameObject.SetActive(visible);
@@ -96,8 +100,12 @@ namespace CarMatch.Presentation
             Destroy(car.gameObject);
         }
 
+        private void OnDestroy() => crossingClip?.Release();
+
         internal void Clear()
         {
+            crossingClip?.Release();
+            crossingClip = null;
             foreach (CarView car in cars.Values)
                 if (car != null)
                     car.ClearEffects();
@@ -155,7 +163,9 @@ namespace CarMatch.Presentation
                 Instantiate(wallPrefab, World(layout.ToDisplay(wall)), Quaternion.identity, content);
 
             Bay = content.gameObject.AddComponent<ParkingBayView>();
-            Bay.Build(layout, lane.GetComponentInChildren<MeshRenderer>());
+            var surface = lane.GetComponentInChildren<MeshRenderer>();
+            laneBounds = surface.bounds;
+            Bay.Build(layout, surface);
 
             foreach (int id in state.RemainingCarIds)
             {
