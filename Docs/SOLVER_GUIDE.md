@@ -27,7 +27,7 @@ Mỗi lệnh hợp lệ đưa đúng một xe khỏi sân và xe không quay l�
 
 ### Thử dữ liệu tách biệt
 
-Qua **Đổi thư mục JSON**, chọn thư mục `Levels` có thư mục `Scoring` ngang cấp. Đặt từng JSON màn trong `Levels` và hai bảng `Stars.json`, `Traffic.json` trong `Scoring`. Với bộ thử của 00, chọn lần lượt `E:/VNGGAME/CarMatch/Builds/Coordination/Upgrade03/Fixture07-81b7d12/On/Levels` và `Off/Levels` cùng thư mục cha của On. Giải lại mỗi lần và chọn `qa_seven`. Cả hai biến thể có 3 xe và ngưỡng 11, 17 giây. Bản On cảnh báo từ giây 1, đóng sau 0,5 giây, chạy ngang trong 0,9 giây rồi mở ít nhất 2 giây. Bản Off không có lịch. Trở lại **Màn dự án** và giải lại sáu màn. Giữ bộ thử ngoài Assets.
+Qua **Đổi thư mục JSON**, chọn thư mục `Levels` có thư mục `Scoring` ngang cấp. Đặt từng JSON màn trong `Levels` và hai bảng `Stars.json`, `Traffic.json` trong `Scoring`. Nếu có bộ thử cục bộ `Builds/Coordination/Upgrade03/Fixture07-81b7d12/`, chọn lần lượt `On/Levels` và `Off/Levels` bên trong thư mục đó. Giải lại mỗi lần và chọn `qa_seven`. Cả hai biến thể có 3 xe và ngưỡng 11, 17 giây. Bản On cảnh báo từ giây 1, đóng sau 0,5 giây, chạy ngang trong 0,9 giây rồi mở ít nhất 2 giây. Bản Off không có lịch. Trở lại **Màn dự án** và giải lại sáu màn. Giữ bộ thử ngoài Assets.
 
 ## Demo một phút ở màn 3
 

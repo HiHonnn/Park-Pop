@@ -2,7 +2,7 @@
 
 ## Upgrade 03
 
-[Thiết kế đã duyệt](CARMATCH_UPGRADE_03.md) mục 3–9 và phần này thay thế chấm bước, lưu lúc Win logic, cấu hình v1 và các quy ước cũ mâu thuẫn. Giữ luật puzzle, ID, BFS, DFS, 7 ô, giới hạn 120 ms, tối đa 7 lệnh chưa trình diễn, nhóm màu theo seq, bảo vệ đổi tab và một scene. [Trạng thái](UPGRADE_03_STATUS.md).
+Thiết kế đã duyệt ở mục 3–9 của Upgrade 03 và phần này thay thế chấm bước, lưu lúc Win logic, cấu hình v1 và các quy ước cũ mâu thuẫn. Giữ luật puzzle, ID, BFS, DFS, 7 ô, giới hạn 120 ms, tối đa 7 lệnh chưa trình diễn, nhóm màu theo seq, bảo vệ đổi tab và một scene.
 
 ### 02 và 04 · Luật theo dữ liệu
 
@@ -26,7 +26,7 @@
 
 ## Upgrade 02
 
-[Quyết định đã duyệt](CARMATCH_UPGRADE_02.md) thay phần vào màn 1, HUD, tiến độ và demo dưới đây. Giữ luật, DFS, ID và một scene Gameplay. Chơi mở Sảnh. Bảng xác nhận rời tạm ngừng đúng phiên, hủy thì tiếp tục. Thắng đã chốt ưu tiên luồng kết quả. Dùng Pathfinder.GetLegalMoves khi đổi trạng thái, không tính lại mỗi khung.
+Quyết định đã duyệt trong Upgrade 02 thay phần vào màn 1, HUD, tiến độ và demo dưới đây. Giữ luật, DFS, ID và một scene Gameplay. Chơi mở Sảnh. Bảng xác nhận rời tạm ngừng đúng phiên, hủy thì tiếp tục. Thắng đã chốt ưu tiên luồng kết quả. Dùng Pathfinder.GetLegalMoves khi đổi trạng thái, không tính lại mỗi khung.
 
 - 02 cung cấp `CarMatch.Domain.StarScoring.Calculate(GameStatus status, int steps, int minimum, int a, int b)` trả int 0–3 theo D2. Sai tham số hoặc Win mà S < M báo ArgumentException hoặc lớp con. 04 cung cấp duy nhất Resources/Scoring/Stars.json dạng `{"version":1,"levels":[{"id":"level_01","a":0,"b":1}]}` với đủ năm ID theo D2. 03 đọc bằng JsonUtility, ID lạ dùng (0,1), chặn cấu hình sai. Không đặt cấu hình trong Levels.
 - 03 dùng seq của phiên làm S ngay khi chấp nhận lệnh. Thắng cần S = N = số xe ban đầu. Chụp kết quả và lưu một lần khi logic thắng. Sai số liệu phải cảnh báo và không ghi kỷ lục. Chỉ hiện kết quả sau khi trình diễn xong. Dùng PlayerPrefs khóa CarMatch.Progress.v1, JSON version 1 gồm lastWonId và danh sách records theo levelId, bestStars, bestSteps, won. Thứ tự hiển thị và mở khóa theo danh mục thật. Lỗi lưu vẫn cho chơi trong RAM. QA dùng dữ liệu riêng, không ghi đè tiến độ thật.
@@ -36,7 +36,7 @@
 
 ## 0. Hợp đồng UPGRADE 01 · v1.1
 
-Trong đợt [UPGRADE 01](CARMATCH_UPGRADE_01.md), phần này thay thế quy ước khóa input suốt Resolving, tự vào màn và khay Canvas ở mục 4 của MVP. Các phần dữ liệu, luật chuyển trạng thái, ưu tiên kết quả, ID, API cũ và Solver giữ nguyên.
+Trong đợt UPGRADE 01, phần này thay thế quy ước khóa input suốt Resolving, tự vào màn và khay Canvas ở mục 4 của MVP. Các phần dữ liệu, luật chuyển trạng thái, ưu tiên kết quả, ID, API cũ và Solver giữ nguyên.
 
 ### Bố trí và đường đi · Core
 

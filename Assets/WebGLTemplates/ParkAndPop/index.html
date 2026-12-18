@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{{ PRODUCT_NAME }}}</title>
+  <!-- Unity thay dấu & bằng _ trong biến tên sản phẩm khi xuất Web. -->
+  <title>Park &amp; Pop</title>
   <link rel="icon" href="data:,">
   <style>
     body {
@@ -55,7 +56,7 @@
 </head>
 <body>
   <main>
-    <canvas id="unity-canvas" tabindex="0" aria-label="{{{ PRODUCT_NAME }}}"></canvas>
+    <canvas id="unity-canvas" tabindex="0" aria-label="Park &amp; Pop"></canvas>
     <footer>
       <span role="status">Đang tải…</span>
       <button id="unity-fullscreen-button" type="button">Toàn màn hình</button>
@@ -101,7 +102,7 @@
 #endif
           streamingAssetsUrl: "StreamingAssets",
           companyName: {{{ JSON.stringify(COMPANY_NAME) }}},
-          productName: {{{ JSON.stringify(PRODUCT_NAME) }}},
+          productName: document.title,
           productVersion: {{{ JSON.stringify(PRODUCT_VERSION) }}}
         }, progress => {
           statusText.textContent = "Đang tải " + Math.round(progress * 100) + "%";

@@ -1,10 +1,10 @@
 # Kiến trúc kỹ thuật
 
-> **Upgrade 03** · Áp dụng [kế hoạch mục 3–12](CARMATCH_UPGRADE_03.md), [API 1.3](API_CONTRACT.md) và [phân công](UPGRADE_03_STATUS.md). Tính giờ từ lệnh hợp lệ đầu tới xe cuối vào ô, giữ sao cũ, thêm màn Nhường đường bằng JSON. Giao thông chỉ điều phối hiển thị. Kiểm T01–T26 trước bàn giao. Chỉ 00 tích hợp vào upgrade/03-integration. Các đợt dưới đây là lịch sử.
+> **Upgrade 03** · Áp dụng [API 1.3](API_CONTRACT.md). Tính giờ từ lệnh hợp lệ đầu tới xe cuối vào ô, giữ sao cũ, thêm màn Nhường đường bằng JSON. Giao thông chỉ điều phối hiển thị. Kiểm T01–T26 trước bàn giao. Chỉ 00 tích hợp vào upgrade/03-integration. Các đợt dưới đây là lịch sử.
 
-> **Upgrade 02** · Áp dụng [kế hoạch II và III](CARMATCH_UPGRADE_02.md), [quyền ghi và tiến độ](UPGRADE_02_STATUS.md) cùng [hợp đồng 1.2](API_CONTRACT.md). Chơi vào sảnh. Sao theo lệnh thắng. Demo chỉ trong Editor. Các đợt trước là lịch sử. Chỉ 00 tích hợp vào upgrade/02-integration.
+> **Upgrade 02** · Áp dụng [hợp đồng 1.2](API_CONTRACT.md). Chơi vào sảnh. Sao theo lệnh thắng. Demo chỉ trong Editor. Các đợt trước là lịch sử. Chỉ 00 tích hợp vào upgrade/02-integration.
 
-> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · GameController quản lý phiên, thứ tự lệnh, state dự kiến và phiên bản đã trình diễn. Presentation điều phối quyền chiếm ô, đường đi và đích. Domain cung cấp ParkingLayout và đường hiển thị, giữ nguyên luật. Bãi đỗ 3D thay HolderView Canvas. Mục Đồng thời bên dưới là lịch sử MVP. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+> UPGRADE 01 · GameController quản lý phiên, thứ tự lệnh, state dự kiến và phiên bản đã trình diễn. Presentation điều phối quyền chiếm ô, đường đi và đích. Domain cung cấp ParkingLayout và đường hiển thị, giữ nguyên luật. Bãi đỗ 3D thay HolderView Canvas. Mục Đồng thời bên dưới là lịch sử MVP. Xem [hợp đồng v1.1](API_CONTRACT.md).
 
 ## Các module
 - Domain: LevelDefinition, Cell, CarDefinition, PuzzleState, PuzzleRules, Pathfinder, HolderRules, MoveResolver, MoveResult. C# thuần, xác định (deterministic), không phụ thuộc UnityEngine. BFS kiểm tra đường đi; resolver là nguồn luật duy nhất.
@@ -34,7 +34,7 @@ Assets/_Game/
   Prefabs/Art/
   Art/Generated/
 ```
-Git giữ thư mục lá bằng `.gitkeep` và giữ nguyên mọi `.meta` do Unity tạo. Đường dẫn và quyền ghi theo [THREADS.md](THREADS.md).
+Chỉ dùng `.gitkeep` khi cần giữ thư mục trống trong Git. Giữ tệp `.meta` đi cùng mỗi asset và thư mục Unity.
 
 ## Assembly và namespace
 

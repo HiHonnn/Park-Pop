@@ -1,6 +1,6 @@
 # Quy trình Codex tự tạo asset
 
-> [UPGRADE 01](CARMATCH_UPGRADE_01.md) · Cho phép hình nguyên bản tạo bằng AI ở ngoài Assets trước khi import Sprite. Giữ GUID, pivot, Body và material. Bảy vạch đỗ trong world thay UI HolderSlotVisual. Không tải tài nguyên ngoài. Xem [hợp đồng v1.1](API_CONTRACT.md) và [tiến độ](UPGRADE_01_STATUS.md).
+> UPGRADE 01 · Cho phép hình nguyên bản tạo bằng AI ở ngoài Assets trước khi import Sprite. Giữ GUID, pivot, Body và material. Bảy vạch đỗ trong world thay UI HolderSlotVisual. Không tải tài nguyên ngoài. Xem [hợp đồng v1.1](API_CONTRACT.md).
 
 ## Phương án chính
 Codex viết C# Editor Tool để tạo tài nguyên thực sự trong Unity: mesh `.asset` hoặc primitive ghép, material `.mat`, visual prefab `.prefab`, texture/sprite PNG nếu cần. Không yêu cầu AI tạo ảnh trực tiếp, không phụ thuộc Text-to-3D, Blender, API trả phí hoặc model tải ngoài. Với hình ảnh 2D đơn giản, tạo PNG bằng Texture2D/EncodeToPNG hoặc code vẽ hình; import sprite bằng Editor. Tạo hình phức tạp bằng công cụ chuyên biệt chỉ khi chủ dự án duyệt và công cụ thực sự có sẵn. Không tuyên bố Codex đã tạo/render asset trước khi chạy công cụ và xem kết quả.
@@ -65,7 +65,7 @@ A01 tối đa 1 giờ owner: tạo visual tối thiểu; A02 tối đa 1 giờ o
 A01 đạt khi có model một kiểu với 5 màu, road/wall/holder/exit, đúng pivot/forward/footprint, không có gameplay logic. A02 đạt khi gắn vào game, dễ phân biệt màu, không lỗi material/mesh, không regression khi click/di chuyển/match và Web chạy thật. Test A01–A05 trong TEST_CASES.md.
 
 ## Bàn giao A01
-Dùng prompt 07 tại [THREADS.md](THREADS.md). Kiểm tra A01–A03 ở mức asset. A04–A05 cần bản tích hợp gameplay và Web.
+Kiểm tra A01–A03 ở mức asset. A04–A05 cần bản tích hợp gameplay và Web.
 
 ## Ghi nhận nguồn và AI
 Ghi asset nào được Codex tạo bằng code, phần chủ dự án kiểm tra/chỉnh, tên generator và đường dẫn. Ghi vào AI_LOG.md trong 5–15 dòng tổng của cả project; ghi Credits trong README. Nếu có ngoại lệ tài nguyên bên ngoài được duyệt (kể cả font có license riêng), ghi nguồn/license thực tế; không tự nhận toàn bộ asset đã được tạo nếu chưa làm.

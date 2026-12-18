@@ -2,7 +2,7 @@
 
 ## U3-B · Nhóm 04 · Đo thời gian bằng Mono · 17/12/2026
 
-**PROVISIONAL · 0 mẫu người chơi trên từng màn 01–06.** Giữ nguyên ngưỡng sao và lịch giao thông. Cả sáu màn đều đạt được ba mức sao trên cùng lời giải. Màn 06 có lượt đạt 3 sao sau đúng một đợt phải đợi. Đây là kết quả mô phỏng theo [§3.5](CARMATCH_UPGRADE_03.md) tại `9b5054a4f3889581484c460ebcd8d3ff3d9acc39`. Chưa đủ căn cứ kết luận độ khó với người mới.
+**PROVISIONAL · 0 mẫu người chơi trên từng màn 01–06.** Giữ nguyên ngưỡng sao và lịch giao thông. Cả sáu màn đều đạt được ba mức sao trên cùng lời giải. Màn 06 có lượt đạt 3 sao sau đúng một đợt phải đợi. Đây là kết quả mô phỏng theo §3.5 của Upgrade 03 tại `9b5054a4f3889581484c460ebcd8d3ff3d9acc39`. Chưa đủ căn cứ kết luận độ khó với người mới.
 
 ### Cùng lời giải, chỉ đổi thời điểm chọn xe cuối
 
@@ -69,7 +69,7 @@ Bằng chứng cục bộ trong `Builds/Upgrade03/U3-B-level/` gồm `Run.log`, 
 
 ### Thời gian và giao thông
 
-[Stars.json](../Assets/_Game/Resources/Scoring/Stars.json) v2 tra đúng `levelId` theo [API v1.3](API_CONTRACT.md) và [§3.4](CARMATCH_UPGRADE_03.md). Mỗi ngưỡng tính bằng phần trăm giây (cs), gồm cả giá trị biên. Khi thắng, lấy mức cao nhất thỏa điều kiện, trên T2 được 1 sao. Đang chơi hoặc thua được 0 sao.
+[Stars.json](../Assets/_Game/Resources/Scoring/Stars.json) v2 tra đúng `levelId` theo [API v1.3](API_CONTRACT.md) và §3.4 của Upgrade 03. Mỗi ngưỡng tính bằng phần trăm giây (cs), gồm cả giá trị biên. Khi thắng, lấy mức cao nhất thỏa điều kiện, trên T2 được 1 sao. Đang chơi hoặc thua được 0 sao.
 
 | ID | Xe | T3 (cs) | T2 (cs) | T3 / T2 (giây) | Giao thông |
 |---|---:|---:|---:|---:|---|
@@ -153,7 +153,7 @@ Sau lượt 6, cả `6 7 8` đều đi được. Thử hai lệnh trên cùng tr
 
 **Với cách chấm theo bước của UPGRADE 02, mọi lần thắng đều đạt 3 sao.** Gọi N là số xe ban đầu, S là số lệnh chọn xe hợp lệ được nhận trong riêng lần chơi này và M là số lệnh tối thiểu để thắng. Sau k lệnh còn N − k xe trên sân. Mỗi lệnh lấy đúng một xe, không sinh thêm xe. Muốn thắng phải dọn hết cả sân lẫn bãi. Replay thắng chứng minh mỗi màn dưới đây có lời giải, do đó **S = M = N**. Đỉnh bãi, thời gian, xe bị chặn và các lần chơi trước không tham gia tính điểm.
 
-Ở U2-L, `Stars.json` dùng `version = 1` theo [API v1.2](API_CONTRACT.md) và [mục II.D2](CARMATCH_UPGRADE_02.md). Tra theo `id` của màn, độc lập với `order`. Hai số nguyên `a` và `b` là mức dư so với M, thỏa `0 ≤ a < b`. Với lần thắng, `S − M` từ 0 đến a được 3 sao, trên a đến b được 2 sao, trên b được 1 sao. Thua hoặc bỏ lượt nhận 0 sao. Nếu thắng mà S khác N, cần báo lỗi đếm và không ghi kỷ lục.
+Ở U2-L, `Stars.json` dùng `version = 1` theo [API v1.2](API_CONTRACT.md) và mục II.D2 của Upgrade 02. Tra theo `id` của màn, độc lập với `order`. Hai số nguyên `a` và `b` là mức dư so với M, thỏa `0 ≤ a < b`. Với lần thắng, `S − M` từ 0 đến a được 3 sao, trên a đến b được 2 sao, trên b được 1 sao. Thua hoặc bỏ lượt nhận 0 sao. Nếu thắng mà S khác N, cần báo lỗi đếm và không ghi kỷ lục.
 
 | ID | Thử thách thiết kế | M | (a, b) | S cho 3 sao | S cho 2 sao | S cho 1 sao | Replay thắng đã kiểm |
 |---|---|---:|---|---:|---:|---:|---|
@@ -177,7 +177,7 @@ Tại SHA gốc `27b4face75aa05fb965cae012a3d9645e49eec2f`, chạy `pwsh -NoProf
 
 **Giữ nguyên cả năm JSON.** Mỗi màn có một cửa ở đáy và cả hàng đáy trống liên tục. Có thể nối xuống làn từ mọi ô của hàng này trong phạm vi puzzle gốc. Màn 5 có những lượt cần đi qua cửa giữa do tường và xe còn trên sân. Không cần ép mọi xe qua cửa giữa ở bất kỳ màn nào.
 
-### Bảng chuyển đổi theo [API v1.1](API_CONTRACT.md) và [mục 3](CARMATCH_UPGRADE_01.md)
+### Bảng chuyển đổi theo [API v1.1](API_CONTRACT.md) và mục 3 của Upgrade 01
 
 Tọa độ tính từ 0, gốc dưới trái. Bù theo thứ tự trái / phải / trên. `W` là chiều rộng lẻ nhỏ nhất ≥ cả 7 và chiều rộng gốc. Bù cột dư bên phải, bù một hàng trên nếu chiều cao gốc chẵn. Từ ô logic `(x,y)`, cộng `(bù trái,2)` cho mọi xe, tường và cửa. Hàng đáy logic `y=0` thành `y=2`, làn ngang trống chiếm toàn bộ `y=1`, bãi ở `y=0`.
 
